@@ -41,4 +41,37 @@
     <string name="dest_leaderboard_desc">Peringkat skor lokal dan tab Global (Segera Hadir di v1.1).</string>
     <string name="dest_settings_title">Profil &amp; Pengaturan (S12)</string>
     <string name="dest_settings_desc">Atur nickname lokal, suara, musik, info tema aktif, dan reset data.</string>
+
+    <!-- S3 Level Select -->
+    <string name="s3_title">Pilih Level</string>
+    <string name="s3_legend_hint">Tap level untuk pratinjau arah gerak sebelum bermain</string>
+    <string name="s3_level_label">Lv %1$d</string>
+    <string name="s3_best_score">Skor: %1$d</string>
+    <string name="s3_status_ready">Siap main</string>
+    <string name="s3_status_locked">Terkunci</string>
+    <string name="s3_locked_tooltip">Level %1$d terkunci. Selesaikan Level %2$d terlebih dahulu!</string>
+    <string name="s3_preview_header">Level %1$d · %2$s</string>
+    <string name="s3_preview_preparing">Menyiapkan papan…</string>
+
+    <!-- 10 Mekanik Level (PRD §8) -->
+    <string name="mech_1_short">Diam</string>
+    <string name="mech_1_desc">Tile diam di tempat setelah match.</string>
+    <string name="mech_2_short">Bawah</string>
+    <string name="mech_2_desc">Semua tile bergeser turun ke bawah.</string>
+    <string name="mech_3_short">Atas</string>
+    <string name="mech_3_desc">Semua tile bergeser naik ke atas.</string>
+    <string name="mech_4_short">Kanan</string>
+    <string name="mech_4_desc">Semua tile bergeser ke kanan.</string>
+    <string name="mech_5_short">Kiri</string>
+    <string name="mech_5_desc">Semua tile bergeser ke kiri.</string>
+    <string name="mech_6_short">Belah H</string>
+    <string name="mech_6_desc">Baris atas ke kanan, baris bawah ke kiri.</string>
+    <string name="mech_7_short">Belah V</string>
+    <string name="mech_7_desc">Kolom kiri ke atas, kolom kanan ke bawah.</string>
+    <string name="mech_8_short">Konvergen H</string>
+    <string name="mech_8_desc">Kolom kiri &amp; kanan merapat ke tengah.</string>
+    <string name="mech_9_short">Konvergen V</string>
+    <string name="mech_9_desc">Baris atas &amp; bawah merapat ke tengah.</string>
+    <string name="mech_10_short">Diagonal</string>
+    <string name="mech_10_desc">Tile bergeser diagonal ke atas-kanan.</string>
 </resources>

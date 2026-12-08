@@ -74,11 +74,7 @@ class MainActivity : AppCompatActivity(), AppNavigator {
     }
 
     override fun openLevelSelect() {
-        navigateTo(
-            DestinationPlaceholderFragment.newInstance(
-                DestinationPlaceholderFragment.Destination.LEVEL_SELECT
-            )
-        )
+        navigateTo(LevelSelectFragment())
     }
 
     override fun openThemeList() {
@@ -110,7 +106,7 @@ class MainActivity : AppCompatActivity(), AppNavigator {
     }
 
     private fun navigateTo(fragment: Fragment) {
-        supportFragmentManager.commit {
+        supportFragmentManager.commit(allowStateLoss = true) {
             setReorderingAllowed(true)
             replace(R.id.fragment_container, fragment)
             addToBackStack(null)

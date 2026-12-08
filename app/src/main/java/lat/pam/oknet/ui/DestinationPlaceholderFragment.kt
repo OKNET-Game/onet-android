@@ -17,7 +17,6 @@ class DestinationPlaceholderFragment : Fragment() {
 
     enum class Destination {
         GAMEPLAY,
-        LEVEL_SELECT,
         THEME_LIST,
         LEADERBOARD,
         SETTINGS
@@ -45,9 +44,6 @@ class DestinationPlaceholderFragment : Fragment() {
         val (title, description) = when (destination) {
             Destination.GAMEPLAY -> {
                 getString(R.string.dest_gameplay_title) to getString(R.string.dest_gameplay_desc, level)
-            }
-            Destination.LEVEL_SELECT -> {
-                getString(R.string.dest_level_select_title) to getString(R.string.dest_level_select_desc)
             }
             Destination.THEME_LIST -> {
                 getString(R.string.dest_themes_title) to getString(R.string.dest_themes_desc)

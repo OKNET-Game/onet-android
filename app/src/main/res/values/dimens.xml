@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- S3 Level Select (Phone 915x412) -->
+    <dimen name="s3_screen_pad_h">20dp</dimen>
+    <dimen name="s3_screen_pad_v">10dp</dimen>
+    <dimen name="s3_grid_gap">8dp</dimen>
+    <dimen name="s3_card_pad">8dp</dimen>
+    <dimen name="s3_mech_icon_size">34dp</dimen>
+    <dimen name="s3_status_icon_size">18dp</dimen>
+    <dimen name="s3_card_level_text">13sp</dimen>
+    <dimen name="s3_card_mech_text">11sp</dimen>
+    <dimen name="s3_card_score_text">10sp</dimen>
+    <dimen name="s3_preview_tile_size">36dp</dimen>
+</resources>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/card_root"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_level_card_unlocked"
+    android:clickable="true"
+    android:focusable="true"
+    android:padding="@dimen/s3_card_pad">
+
+    <TextView
+        android:id="@+id/tv_level_number"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/on_surface"
+        android:textSize="@dimen/s3_card_level_text"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Lv 1" />
+
+    <ImageView
+        android:id="@+id/iv_status_icon"
+        android:layout_width="@dimen/s3_status_icon_size"
+        android:layout_height="@dimen/s3_status_icon_size"
+        android:contentDescription="@null"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:src="@drawable/ic_check_circle" />
+
+    <ImageView
+        android:id="@+id/iv_mechanic_icon"
+        android:layout_width="@dimen/s3_mech_icon_size"
+        android:layout_height="@dimen/s3_mech_icon_size"
+        android:contentDescription="@null"
+        app:layout_constraintBottom_toTopOf="@id/tv_mechanic_name"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tv_level_number"
+        app:layout_constraintVertical_chainStyle="packed"
+        tools:src="@drawable/ic_mech_static" />
+
+    <TextView
+        android:id="@+id/tv_mechanic_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/on_surface"
+        android:textSize="@dimen/s3_card_mech_text"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toTopOf="@id/tv_best_score"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/iv_mechanic_icon"
+        tools:text="Diam" />
+
+    <TextView
+        android:id="@+id/tv_best_score"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/on_surface_muted"
+        android:textSize="@dimen/s3_card_score_text"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:text="Skor: 1280" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
