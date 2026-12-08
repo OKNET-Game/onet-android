@@ -1,0 +1,86 @@
+package lat.pam.oknet.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.first
+import java.util.UUID
+
+private val Context.oknetDataStore: DataStore<Preferences> by preferencesDataStore(name = "oknet_prefs")
+
+/**
+ * Mengelola penyimpanan data lokal pengguna (profil guest, skor, progres level, dan tema aktif).
+ */
+class UserPreferencesRepository(private val context: Context) {
+
+    private object Keys {
+        val LOCAL_ID = stringPreferencesKey("local_id")
+        val NICKNAME = stringPreferencesKey("nickname")
+        val IS_GUEST = booleanPreferencesKey("is_guest")
+        val CUMULATIVE_SCORE = intPreferencesKey("cumulative_score")
+        val UNLOCKED_LEVEL = intPreferencesKey("unlocked_level")
+        val ACTIVE_THEME_ID = stringPreferencesKey("active_theme_id")
+        val ACTIVE_THEME_NAME = stringPreferencesKey("active_theme_name")
+        val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
+        val MUSIC_ENABLED = booleanPreferencesKey("music_enabled")
+    }
+
+    /**
+     * Memastikan data lokal tersedia saat Splash (S1) dan mengembalikan state pengguna terkini.
+     */
+    suspend fun loadOrInitialize(): LocalUserData {
+        val current = context.oknetDataStore.data.first()
+        val resolved = if (current[Keys.LOCAL_ID].isNullOrBlank()) {
+            val generatedId = UUID.randomUUID().toString()
+            context.oknetDataStore.edit { prefs ->
+                prefs[Keys.LOCAL_ID] = generatedId
+                prefs[Keys.NICKNAME] = DEFAULT_NICKNAME
+                prefs[Keys.IS_GUEST] = true
+                prefs[Keys.CUMULATIVE_SCORE] = 0
+                prefs[Keys.UNLOCKED_LEVEL] = 1
+                prefs[Keys.ACTIVE_THEME_ID] = DEFAULT_THEME_ID
+                prefs[Keys.ACTIVE_THEME_NAME] = DEFAULT_THEME_NAME
+                prefs[Keys.SOUND_ENABLED] = true
+                prefs[Keys.MUSIC_ENABLED] = true
+            }
+        } else {
+            current
+        }
+        return mapPreferences(resolved)
+    }
+
+    /**
+     * Menghapus seluruh data lokal dan mengembalikan pengaturan awal guest.
+     */
+    suspend fun resetAllData(): LocalUserData {
+        context.oknetDataStore.edit { it.clear() }
+        return loadOrInitialize()
+    }
+
+    private fun mapPreferences(prefs: Preferences): LocalUserData {
+        val unlockedLevel = (prefs[Keys.UNLOCKED_LEVEL] ?: 1).coerceIn(1, MAX_LEVEL)
+        return LocalUserData(
+            localId = prefs[Keys.LOCAL_ID].orEmpty(),
+            nickname = prefs[Keys.NICKNAME]?.ifBlank { DEFAULT_NICKNAME } ?: DEFAULT_NICKNAME,
+            isGuest = prefs[Keys.IS_GUEST] ?: true,
+            cumulativeScore = (prefs[Keys.CUMULATIVE_SCORE] ?: 0).coerceAtLeast(0),
+            unlockedLevel = unlockedLevel,
+            activeThemeId = prefs[Keys.ACTIVE_THEME_ID]?.ifBlank { DEFAULT_THEME_ID } ?: DEFAULT_THEME_ID,
+            activeThemeName = prefs[Keys.ACTIVE_THEME_NAME]?.ifBlank { DEFAULT_THEME_NAME } ?: DEFAULT_THEME_NAME,
+            soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
+            musicEnabled = prefs[Keys.MUSIC_ENABLED] ?: true
+        )
+    }
+
+    companion object {
+        const val DEFAULT_NICKNAME = "Guest"
+        const val DEFAULT_THEME_ID = "default_characters"
+        const val DEFAULT_THEME_NAME = "Karakter Default"
+        const val MAX_LEVEL = 10
+    }
+}

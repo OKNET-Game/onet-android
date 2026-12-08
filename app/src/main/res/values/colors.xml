@@ -2,4 +2,19 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- OKnet Design Tokens (PRD §10, latar gelap + frame krem tebal + aksen emas) -->
+    <color name="bg">#FF14182E</color>
+    <color name="surface">#FF1E2342</color>
+    <color name="surface_variant">#FF2C325C</color>
+    <color name="primary">#FF4E5CE6</color>
+    <color name="primary_dark">#FF3B47BD</color>
+    <color name="accent">#FF3EC9A7</color>
+    <color name="palu">#FFF4B829</color>
+    <color name="on_surface">#FFF5F7FF</color>
+    <color name="on_surface_muted">#FFAAB3DA</color>
+    <color name="tile_bg">#FFFFF3D6</color>
+    <color name="tile_border">#FFE6C57F</color>
+    <color name="danger">#FFEF5350</color>
+    <color name="warning">#FFFFB74D</color>
 </resources>
