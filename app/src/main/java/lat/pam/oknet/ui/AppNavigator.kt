@@ -1,0 +1,20 @@
+package lat.pam.oknet.ui
+
+import lat.pam.oknet.data.LocalUserData
+import lat.pam.oknet.theme.ActiveTheme
+
+/**
+ * Kontrak navigasi utama antar layar dari Splash (S1) dan Home (S2).
+ */
+interface AppNavigator {
+    val currentUserData: LocalUserData?
+    val currentTheme: ActiveTheme?
+
+    fun onSplashReady(userData: LocalUserData, activeTheme: ActiveTheme)
+    fun openGameplay(level: Int)
+    fun openLevelSelect()
+    fun openThemeList()
+    fun openLeaderboard()
+    fun openSettings()
+    fun navigateBack()
+}

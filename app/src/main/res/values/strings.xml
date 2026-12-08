@@ -1,3 +1,44 @@
 <resources>
     <string name="app_name">OKnet</string>
+    <string name="app_tagline">Puzzle Onet 16×8</string>
+
+    <!-- S1 Splash -->
+    <string name="splash_loading">Memuat data lokal &amp; tema…</string>
+    <string name="splash_error">Gagal memuat data lokal. Silakan coba lagi atau reset data.</string>
+    <string name="action_retry">Coba Lagi</string>
+    <string name="action_reset_data">Reset Data</string>
+
+    <!-- S2 Home -->
+    <string name="default_guest_nickname">Guest</string>
+    <string name="badge_guest">Guest</string>
+    <string name="badge_logged_in">Akun</string>
+    <string name="btn_play">Main</string>
+    <string name="btn_play_with_level">Main · Lanjut Level %1$d</string>
+    <string name="btn_level_select">Pilih Level</string>
+    <string name="btn_themes">Tema</string>
+    <string name="btn_leaderboard">Leaderboard</string>
+    <string name="btn_settings">Pengaturan</string>
+    <string name="label_cumulative_score">Skor Kumulatif</string>
+    <string name="label_active_theme">Tema Aktif</string>
+    <string name="label_current_level">Level Saat Ini</string>
+    <string name="label_level_value">Level %1$d</string>
+    <string name="default_theme_name">Karakter Default</string>
+
+    <!-- Guest Profile Dialog (v1.1 preview per PRD §2 & §11) -->
+    <string name="dialog_guest_title">Masuk untuk simpan skor &amp; ikut leaderboard</string>
+    <string name="dialog_guest_message">Kamu sedang bermain sebagai Guest. Semua skor dan tema tetap tersimpan di perangkat ini. Fitur masuk dengan Play Games hadir di versi 1.1.</string>
+    <string name="dialog_guest_later">Nanti saja</string>
+
+    <!-- Navigation Placeholder Destinations -->
+    <string name="action_back">Kembali</string>
+    <string name="dest_gameplay_title">Gameplay (S4)</string>
+    <string name="dest_gameplay_desc">Papan permainan 16×8 untuk Level %1$d siap dihubungkan dengan engine Onet.</string>
+    <string name="dest_level_select_title">Pilih Level (S3)</string>
+    <string name="dest_level_select_desc">Grid 5×2 untuk memilih Level 1–10 dan pratinjau mekanik gerak tile.</string>
+    <string name="dest_themes_title">Daftar Tema (S7)</string>
+    <string name="dest_themes_desc">Kelola tema Karakter Default dan tema custom lokal (8–24 gambar).</string>
+    <string name="dest_leaderboard_title">Leaderboard (S11)</string>
+    <string name="dest_leaderboard_desc">Peringkat skor lokal dan tab Global (Segera Hadir di v1.1).</string>
+    <string name="dest_settings_title">Profil &amp; Pengaturan (S12)</string>
+    <string name="dest_settings_desc">Atur nickname lokal, suara, musik, info tema aktif, dan reset data.</string>
 </resources>
