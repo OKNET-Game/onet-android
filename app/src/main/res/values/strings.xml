@@ -23,6 +23,15 @@
     <string name="label_current_level">Level Saat Ini</string>
     <string name="label_level_value">Level %1$d</string>
     <string name="default_theme_name">Karakter Default</string>
+    <string name="label_score_prefix">Skor: </string>
+    <string name="label_theme_prefix">Tema: </string>
+    <string name="btn_start_game">Mulai Game</string>
+    <string name="placeholder_logo_splash">OK</string>
+    <string name="splash_error_title">Gagal Memuat Data</string>
+    <string name="splash_error_body">Terjadi kesalahan saat memuat data lokal. Silakan coba lagi atau reset data.</string>
+    <string name="confirm_reset_title">Reset Data?</string>
+    <string name="confirm_reset_body">Semua progres dan skor lokal akan dihapus. Yakin ingin melanjutkan?</string>
+    <string name="action_cancel">Batal</string>
 
     <!-- Guest Profile Dialog (v1.1 preview per PRD §2 & §11) -->
     <string name="dialog_guest_title">Masuk untuk simpan skor &amp; ikut leaderboard</string>

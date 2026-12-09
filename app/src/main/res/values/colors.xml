@@ -17,4 +17,13 @@
     <color name="tile_border">#FFE6C57F</color>
     <color name="danger">#FFEF5350</color>
     <color name="warning">#FFFFB74D</color>
+
+    <!-- Aliases used by layouts -->
+    <color name="ok_bg">#FF14182E</color>
+    <color name="ok_bg_deep">#FF0E1122</color>
+    <color name="ok_accent">#FF3EC9A7</color>
+    <color name="ok_on_surface">#FFF5F7FF</color>
+    <color name="ok_on_surface_muted">#FFAAB3DA</color>
+    <color name="ok_on_primary">#FFFFFFFF</color>
+    <color name="ok_success">#FF4CAF50</color>
 </resources>

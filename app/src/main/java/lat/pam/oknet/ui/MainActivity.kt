@@ -4,7 +4,9 @@ import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import lat.pam.oknet.R
@@ -28,12 +30,34 @@ class MainActivity : AppCompatActivity(), AppNavigator {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        hideSystemBars()
         applySafeAreaInsets()
 
         if (savedInstanceState == null) {
             supportFragmentManager.commit {
                 replace(R.id.fragment_container, SplashFragment())
             }
+        }
+    }
+
+    private fun hideSystemBars() {
+        // Membiarkan konten menggambar di balik area system bars
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+
+        val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
+        // Mengatur perilaku agar bar tetap tersembunyi dan muncul sementara jika di-swipe
+        windowInsetsController.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+
+        // Menyembunyikan status bar (atas) dan navigation bar (bawah)
+        windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
+    }
+
+    // Memastikan mode full screen kembali aktif saat user kembali ke game
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            hideSystemBars()
         }
     }
 
