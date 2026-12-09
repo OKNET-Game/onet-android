@@ -46,6 +46,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
+                android:fontFamily="@font/fredoka_bold"
                 android:text="@string/app_name"
                 android:textColor="@color/on_surface"
                 android:textSize="20sp"
@@ -167,6 +168,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_semibold"
                     android:text="@string/label_score_prefix"
                     android:textColor="@color/accent"
                     android:textSize="12sp" />
@@ -175,9 +177,9 @@
                     android:id="@+id/tv_cumulative_score"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_semibold"
                     android:textColor="@color/accent"
                     android:textSize="12sp"
-                    android:textStyle="bold"
                     tools:text="12,480" />
             </LinearLayout>
 
@@ -194,6 +196,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_semibold"
                     android:text="@string/label_theme_prefix"
                     android:textColor="@color/on_surface_muted"
                     android:textSize="12sp" />
@@ -202,9 +205,9 @@
                     android:id="@+id/tv_active_theme"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_semibold"
                     android:textColor="@color/on_surface"
                     android:textSize="12sp"
-                    android:textStyle="bold"
                     tools:text="Classic" />
             </LinearLayout>
 
@@ -221,9 +224,9 @@
                     android:id="@+id/tv_current_level"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_semibold"
                     android:textColor="@color/on_surface"
                     android:textSize="12sp"
-                    android:textStyle="bold"
                     tools:text="Level 4 / 10" />
             </LinearLayout>
         </LinearLayout>
@@ -279,20 +282,21 @@
                     android:id="@+id/tv_nickname"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_semibold"
                     android:textColor="@color/on_surface"
                     android:textSize="13sp"
-                    android:textStyle="bold"
-                    tools:text="Player_4821" />
+                    tools:text="@string/default_guest_nickname" />
 
                 <TextView
                     android:id="@+id/tv_account_badge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:fontFamily="@font/inter_semibold"
                     android:paddingHorizontal="6dp"
                     android:paddingVertical="1dp"
                     android:textColor="@color/on_surface"
-                    android:textSize="11sp"
+                    android:textSize="10sp"
                     tools:text="Guest" />
             </LinearLayout>
 
@@ -310,6 +314,7 @@
             android:layout_height="60dp"
             android:layout_marginBottom="16dp"
             android:background="@drawable/bg_btn_play"
+            android:fontFamily="@font/inter_semibold"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:paddingBottom="5dp"
@@ -318,7 +323,6 @@
             android:textAllCaps="false"
             android:textColor="@color/black"
             android:textSize="16sp"
-            android:textStyle="bold"
             app:backgroundTint="@null"
             app:icon="@drawable/ic_play"
             app:iconGravity="textStart"
