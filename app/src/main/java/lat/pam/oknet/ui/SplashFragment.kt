@@ -81,6 +81,6 @@ class SplashFragment : Fragment() {
     }
 
     companion object {
-        private const val SPLASH_MIN_DURATION_MS = 700L
+        private const val SPLASH_MIN_DURATION_MS = 2000L
     }
 }

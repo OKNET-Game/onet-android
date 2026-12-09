@@ -12,4 +12,12 @@
     </style>
 
     <style name="Theme.OKnet" parent="Base.Theme.OKnet" />
+
+    <style name="Widget.OKnet.ButtonText" parent="Widget.Material3.Button.TextButton">
+        <item name="android:gravity">center</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:paddingVertical">8dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 </resources>
