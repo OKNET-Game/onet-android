@@ -12,15 +12,19 @@
     android:paddingEnd="@dimen/screen_padding_h"
     android:paddingBottom="@dimen/screen_padding_bottom">
 
-    <TextView
+    <FrameLayout
         android:id="@+id/logo"
-        android:layout_width="@dimen/splash_logo_size"
-        android:layout_height="@dimen/splash_logo_size"
-        android:background="@drawable/bg_logo_splash"
-        android:gravity="center"
-        android:text="@string/placeholder_logo_splash"
-        android:textColor="@color/ok_on_surface_muted"
-        android:textSize="@dimen/text_placeholder" />
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:background="@drawable/bg_tile_frame"
+        android:padding="8dp">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/tile_default_01" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/wordmark"

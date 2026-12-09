@@ -168,7 +168,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/label_score_prefix"
-                    android:textColor="@color/on_surface_muted"
+                    android:textColor="@color/accent"
                     android:textSize="12sp" />
 
                 <TextView
@@ -221,7 +221,7 @@
                     android:id="@+id/tv_current_level"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/palu"
+                    android:textColor="@color/on_surface"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     tools:text="Level 4 / 10" />
@@ -259,7 +259,6 @@
             <FrameLayout
                 android:layout_width="32dp"
                 android:layout_height="32dp"
-                android:background="@drawable/bg_tile_frame"
                 android:padding="6dp">
 
                 <ImageView
@@ -290,7 +289,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:background="@drawable/bg_badge_guest"
                     android:paddingHorizontal="6dp"
                     android:paddingVertical="1dp"
                     android:textColor="@color/on_surface"
