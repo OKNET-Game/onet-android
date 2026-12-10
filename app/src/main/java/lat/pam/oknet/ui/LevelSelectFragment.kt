@@ -68,6 +68,8 @@ class LevelSelectFragment : Fragment() {
                 (activity as? AppNavigator)?.navigateBack()
             }
         }
+        val score = (activity as? AppNavigator)?.currentUserData?.cumulativeScore ?: 0L
+        binding.tvScoreChipValue.text = java.text.NumberFormat.getIntegerInstance().format(score)
         renderLevelGrid()
     }
 
@@ -120,23 +122,32 @@ class LevelSelectFragment : Fragment() {
                 card.root.alpha = 1f
                 card.ivStatusIcon.setImageResource(R.drawable.ic_check_circle)
                 card.ivStatusIcon.isVisible = true
-                card.tvBestScore.text = getString(R.string.s3_best_score, bestScore)
+                card.tvBestScore.text = java.text.NumberFormat.getIntegerInstance().format(bestScore)
                 card.tvBestScore.setTextColor(ContextCompat.getColor(requireContext(), R.color.accent))
+                card.tvStars.text = "★★★"
+                card.tvStars.setTextColor(ContextCompat.getColor(requireContext(), R.color.palu))
+                card.tvStars.alpha = 1f
             }
             LevelStatus.UNLOCKED -> {
                 card.root.setBackgroundResource(R.drawable.bg_level_card_unlocked)
                 card.root.alpha = 1f
                 card.ivStatusIcon.isVisible = false
-                card.tvBestScore.text = getString(R.string.s3_status_ready)
-                card.tvBestScore.setTextColor(ContextCompat.getColor(requireContext(), R.color.palu))
+                card.tvBestScore.text = "Unlocked"
+                card.tvBestScore.setTextColor(ContextCompat.getColor(requireContext(), R.color.on_surface_muted))
+                card.tvStars.text = "☆☆☆"
+                card.tvStars.setTextColor(ContextCompat.getColor(requireContext(), R.color.palu))
+                card.tvStars.alpha = 0.55f
             }
             LevelStatus.LOCKED -> {
                 card.root.setBackgroundResource(R.drawable.bg_level_card_locked)
-                card.root.alpha = 0.6f
+                card.root.alpha = 0.65f
                 card.ivStatusIcon.setImageResource(R.drawable.ic_lock)
                 card.ivStatusIcon.isVisible = true
-                card.tvBestScore.text = getString(R.string.s3_status_locked)
-                card.tvBestScore.setTextColor(ContextCompat.getColor(requireContext(), R.color.on_surface_muted))
+                card.tvBestScore.text = "Locked"
+                card.tvBestScore.setTextColor(0xFF8A94C0.toInt())
+                card.tvStars.text = "☆☆☆"
+                card.tvStars.setTextColor(ContextCompat.getColor(requireContext(), R.color.palu))
+                card.tvStars.alpha = 0.45f
             }
         }
 
@@ -175,14 +186,15 @@ class LevelSelectFragment : Fragment() {
         tooltipJob?.cancel()
         binding.tooltipBanner.isVisible = false
 
-        binding.ivPreviewMechanic.setImageResource(info.iconRes)
-        binding.tvPreviewTitle.text = getString(
-            R.string.s3_preview_header,
-            info.level,
-            getString(info.shortNameRes)
-        )
-        binding.tvPreviewDesc.setText(info.descriptionRes)
+        binding.tvPreviewTitle.text = getString(R.string.s3_level_label, info.level)
+        binding.tvPreviewDesc.text = "1-second preview: ${getString(info.shortNameRes)} →"
         binding.previewOverlay.isVisible = true
+
+        binding.previewProgress.progress = 0
+        ObjectAnimator.ofInt(binding.previewProgress, "progress", 0, 100).apply {
+            duration = PREVIEW_TOTAL_DURATION_MS
+            start()
+        }
 
         val animators = buildMiniBoardPreview(info.mechanic)
         previewAnimator?.cancel()
@@ -205,70 +217,83 @@ class LevelSelectFragment : Fragment() {
         val tileSize = resources.getDimensionPixelSize(R.dimen.s3_preview_tile_size)
         val gap = (tileSize * 0.14f).toInt().coerceAtLeast(4)
         val stepPx = (tileSize + gap).toFloat()
-        val boardSize = tileSize * MINI_GRID_SIZE + gap * (MINI_GRID_SIZE - 1)
+        val rows = 3
+        val cols = 6
+        val boardWidth = tileSize * cols + gap * (cols - 1)
+        val boardHeight = tileSize * rows + gap * (rows - 1)
 
         val board = binding.miniBoardContainer
         board.removeAllViews()
         board.layoutParams = board.layoutParams.apply {
-            width = boardSize + board.paddingStart + board.paddingEnd
-            height = boardSize + board.paddingTop + board.paddingBottom
+            width = boardWidth + board.paddingStart + board.paddingEnd
+            height = boardHeight + board.paddingTop + board.paddingBottom
         }
 
-        // Gambar latar 4x4 slot kosong agar pergerakan tile terlihat jelas
-        for (r in 0 until MINI_GRID_SIZE) {
-            for (c in 0 until MINI_GRID_SIZE) {
-                val slot = View(requireContext()).apply {
-                    setBackgroundColor(0x22FFFFFF)
+        val themeTiles = (activity as? AppNavigator)?.currentTheme?.tileDrawables.orEmpty()
+        fun tileRes(i: Int): Int = themeTiles.getOrElse(i % themeTiles.size.coerceAtLeast(1)) { R.drawable.tile_default_01 }
+
+        val tilePad = (tileSize * 0.14f).toInt().coerceAtLeast(4)
+        val animators = mutableListOf<ObjectAnimator>()
+
+        // Isi SEMUA slot 3x6 dengan tile agar tidak ada kotak kosong
+        for (r in 0 until rows) {
+            for (c in 0 until cols) {
+                val drawable = tileRes((r * cols + c) % 4)
+                val tileContainer = FrameLayout(requireContext()).apply {
+                    setBackgroundResource(R.drawable.bg_tile_frame)
+                    setPadding(tilePad, tilePad, tilePad, tilePad)
                     layoutParams = FrameLayout.LayoutParams(tileSize, tileSize).apply {
                         leftMargin = (c * stepPx).toInt()
                         topMargin = (r * stepPx).toInt()
                     }
+                    addView(
+                        ImageView(requireContext()).apply {
+                            setImageResource(drawable)
+                            layoutParams = FrameLayout.LayoutParams(
+                                FrameLayout.LayoutParams.MATCH_PARENT,
+                                FrameLayout.LayoutParams.MATCH_PARENT
+                            )
+                        }
+                    )
                 }
-                board.addView(slot)
-            }
-        }
+                board.addView(tileContainer)
 
-        val themeTiles = (activity as? AppNavigator)?.currentTheme?.tileDrawables.orEmpty()
-        fun tileRes(i: Int): Int = themeTiles.getOrElse(i) { R.drawable.tile_default_01 }
-
-        val placements = placementsForMechanic(mechanic, ::tileRes)
-        val tilePad = (tileSize * 0.14f).toInt().coerceAtLeast(4)
-        val animators = mutableListOf<ObjectAnimator>()
-
-        placements.forEach { item ->
-            val tileContainer = FrameLayout(requireContext()).apply {
-                setBackgroundResource(R.drawable.bg_tile_frame)
-                setPadding(tilePad, tilePad, tilePad, tilePad)
-                layoutParams = FrameLayout.LayoutParams(tileSize, tileSize).apply {
-                    leftMargin = (item.col * stepPx).toInt()
-                    topMargin = (item.row * stepPx).toInt()
-                }
-                addView(
-                    ImageView(requireContext()).apply {
-                        setImageResource(item.drawableRes)
-                        layoutParams = FrameLayout.LayoutParams(
-                            FrameLayout.LayoutParams.MATCH_PARENT,
-                            FrameLayout.LayoutParams.MATCH_PARENT
-                        )
+                // Tentukan arah gerak tiap tile sesuai mekanik level
+                val (dx, dy) = shiftVectorFor(mechanic, r, c, rows, cols)
+                if (dx == 0 && dy == 0) {
+                    animators += ObjectAnimator.ofFloat(tileContainer, View.SCALE_X, 1f, 1.06f, 1f)
+                    animators += ObjectAnimator.ofFloat(tileContainer, View.SCALE_Y, 1f, 1.06f, 1f)
+                } else {
+                    if (dx != 0) {
+                        animators += ObjectAnimator.ofFloat(tileContainer, View.TRANSLATION_X, 0f, dx * (stepPx * 0.35f))
                     }
-                )
-            }
-            board.addView(tileContainer)
-
-            if (item.dx == 0 && item.dy == 0) {
-                animators += ObjectAnimator.ofFloat(tileContainer, View.SCALE_X, 1f, 1.08f, 1f)
-                animators += ObjectAnimator.ofFloat(tileContainer, View.SCALE_Y, 1f, 1.08f, 1f)
-            } else {
-                if (item.dx != 0) {
-                    animators += ObjectAnimator.ofFloat(tileContainer, View.TRANSLATION_X, 0f, item.dx * stepPx)
-                }
-                if (item.dy != 0) {
-                    animators += ObjectAnimator.ofFloat(tileContainer, View.TRANSLATION_Y, 0f, item.dy * stepPx)
+                    if (dy != 0) {
+                        animators += ObjectAnimator.ofFloat(tileContainer, View.TRANSLATION_Y, 0f, dy * (stepPx * 0.35f))
+                    }
                 }
             }
         }
 
         return animators
+    }
+
+    private fun shiftVectorFor(
+        mechanic: LevelMechanic,
+        row: Int,
+        col: Int,
+        rows: Int,
+        cols: Int
+    ): Pair<Int, Int> = when (mechanic) {
+        LevelMechanic.STATIC -> 0 to 0
+        LevelMechanic.DOWN -> 0 to 1
+        LevelMechanic.UP -> 0 to -1
+        LevelMechanic.RIGHT -> 1 to 0
+        LevelMechanic.LEFT -> -1 to 0
+        LevelMechanic.SPLIT_HORIZONTAL -> if (row < rows / 2) (1 to 0) else (-1 to 0)
+        LevelMechanic.SPLIT_VERTICAL -> if (col < cols / 2) (0 to -1) else (0 to 1)
+        LevelMechanic.CONVERGE_HORIZONTAL -> if (col < cols / 2) (1 to 0) else (-1 to 0)
+        LevelMechanic.CONVERGE_VERTICAL -> if (row < rows / 2) (0 to 1) else (0 to -1)
+        LevelMechanic.DIAGONAL_UP_RIGHT -> 1 to -1
     }
 
     private fun placementsForMechanic(
@@ -349,7 +374,7 @@ class LevelSelectFragment : Fragment() {
         private const val COLUMNS_PER_ROW = 5
         private const val MINI_GRID_SIZE = 4
         private const val TOOLTIP_DURATION_MS = 2400L
-        private const val MECHANIC_ANIMATION_MS = 800L
-        private const val PREVIEW_TOTAL_DURATION_MS = 1000L
+        private const val MECHANIC_ANIMATION_MS = 1400L
+        private const val PREVIEW_TOTAL_DURATION_MS = 1800L
     }
 }

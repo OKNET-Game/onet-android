@@ -52,35 +52,39 @@
     <string name="dest_settings_desc">Atur nickname lokal, suara, musik, info tema aktif, dan reset data.</string>
 
     <!-- S3 Level Select -->
-    <string name="s3_title">Pilih Level</string>
-    <string name="s3_legend_hint">Tap level untuk pratinjau arah gerak sebelum bermain</string>
-    <string name="s3_level_label">Lv %1$d</string>
-    <string name="s3_best_score">Skor: %1$d</string>
-    <string name="s3_status_ready">Siap main</string>
-    <string name="s3_status_locked">Terkunci</string>
-    <string name="s3_locked_tooltip">Level %1$d terkunci. Selesaikan Level %2$d terlebih dahulu!</string>
+    <string name="s3_title">Select Level</string>
+    <string name="s3_legend_hint">Tap a level to preview movement direction before playing</string>
+    <string name="s3_level_label">Level %1$d</string>
+    <string name="s3_best_score">Score: %1$d</string>
+    <string name="s3_status_ready">Ready to play</string>
+    <string name="s3_status_locked">Locked</string>
+    <string name="s3_locked_tooltip">Level %1$d is locked. Complete Level %2$d first!</string>
     <string name="s3_preview_header">Level %1$d · %2$s</string>
-    <string name="s3_preview_preparing">Menyiapkan papan…</string>
+    <string name="s3_preview_preparing">Preparing board…</string>
+    <string name="level_cd_back">Back</string>
+    <string name="symbol_arrow_left">←</string>
+    <string name="level_select_title">Select Level</string>
+    <string name="level_preview_starting">Starting Level...</string>
 
     <!-- 10 Mekanik Level (PRD §8) -->
-    <string name="mech_1_short">Diam</string>
-    <string name="mech_1_desc">Tile diam di tempat setelah match.</string>
-    <string name="mech_2_short">Bawah</string>
-    <string name="mech_2_desc">Semua tile bergeser turun ke bawah.</string>
-    <string name="mech_3_short">Atas</string>
-    <string name="mech_3_desc">Semua tile bergeser naik ke atas.</string>
-    <string name="mech_4_short">Kanan</string>
-    <string name="mech_4_desc">Semua tile bergeser ke kanan.</string>
-    <string name="mech_5_short">Kiri</string>
-    <string name="mech_5_desc">Semua tile bergeser ke kiri.</string>
-    <string name="mech_6_short">Belah H</string>
-    <string name="mech_6_desc">Baris atas ke kanan, baris bawah ke kiri.</string>
-    <string name="mech_7_short">Belah V</string>
-    <string name="mech_7_desc">Kolom kiri ke atas, kolom kanan ke bawah.</string>
-    <string name="mech_8_short">Konvergen H</string>
-    <string name="mech_8_desc">Kolom kiri &amp; kanan merapat ke tengah.</string>
-    <string name="mech_9_short">Konvergen V</string>
-    <string name="mech_9_desc">Baris atas &amp; bawah merapat ke tengah.</string>
+    <string name="mech_1_short">Static</string>
+    <string name="mech_1_desc">Tiles stay in place after a match.</string>
+    <string name="mech_2_short">Down</string>
+    <string name="mech_2_desc">All tiles shift down.</string>
+    <string name="mech_3_short">Up</string>
+    <string name="mech_3_desc">All tiles shift up.</string>
+    <string name="mech_4_short">Right</string>
+    <string name="mech_4_desc">All tiles shift right.</string>
+    <string name="mech_5_short">Left</string>
+    <string name="mech_5_desc">All tiles shift left.</string>
+    <string name="mech_6_short">Split H</string>
+    <string name="mech_6_desc">Top row shifts right, bottom row shifts left.</string>
+    <string name="mech_7_short">Split V</string>
+    <string name="mech_7_desc">Left column shifts up, right column shifts down.</string>
+    <string name="mech_8_short">Converge H</string>
+    <string name="mech_8_desc">Left &amp; right columns converge toward the center.</string>
+    <string name="mech_9_short">Converge V</string>
+    <string name="mech_9_desc">Top &amp; bottom rows converge toward the center.</string>
     <string name="mech_10_short">Diagonal</string>
-    <string name="mech_10_desc">Tile bergeser diagonal ke atas-kanan.</string>
+    <string name="mech_10_desc">Tiles shift diagonally up-right.</string>
 </resources>

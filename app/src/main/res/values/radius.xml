@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="radius_logo_splash">16dp</dimen>
+    <dimen name="radius_logo_small">12dp</dimen>
+    <dimen name="radius_hero">16dp</dimen>
+    <dimen name="radius_dialog">16dp</dimen>
+    <dimen name="radius_banner">8dp</dimen>
+    <dimen name="radius_banner_btn">12dp</dimen>
+    <dimen name="radius_loading_bar">3dp</dimen>
+    <dimen name="radius_pill">100dp</dimen>
+</resources>
