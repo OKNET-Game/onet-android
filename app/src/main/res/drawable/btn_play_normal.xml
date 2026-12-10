@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Bibir bawah tombol (warna kuning gelap) -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#C79100" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+    <!-- Permukaan atas tombol -->
+    <item android:bottom="5dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/palu" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+</layer-list>

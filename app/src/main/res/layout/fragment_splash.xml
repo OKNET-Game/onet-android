@@ -1,157 +1,128 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!-- S1 — Splash (Loading + Data load error). Phone 915×412 / Tablet 1280×800. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/splashRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
-    android:paddingHorizontal="24dp"
-    android:paddingVertical="16dp">
+    android:background="@color/ok_bg"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_padding_h"
+    android:paddingTop="@dimen/screen_padding_top"
+    android:paddingEnd="@dimen/screen_padding_h"
+    android:paddingBottom="@dimen/screen_padding_bottom">
 
-    <LinearLayout
-        android:id="@+id/logo_group"
+    <FrameLayout
+        android:id="@+id/logo"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:background="@drawable/bg_tile_frame"
+        android:padding="8dp">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/tile_default_01" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/wordmark"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="vertical"
-        app:layout_constraintBottom_toTopOf="@id/loading_group"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed">
+        android:layout_marginTop="@dimen/splash_gap"
+        android:fontFamily="@font/fredoka_bold"
+        android:includeFontPadding="false"
+        android:text="@string/app_name"
+        android:textColor="@color/ok_on_surface"
+        android:textSize="@dimen/text_wordmark_splash" />
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="horizontal">
+    <!-- State: Loading -->
+    <LinearLayout
+        android:id="@+id/loadingGroup"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
 
-            <FrameLayout
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_marginEnd="10dp"
-                android:background="@drawable/bg_tile_frame"
-                android:padding="8dp">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="@string/app_name"
-                    android:src="@drawable/tile_default_01" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:background="@drawable/bg_tile_frame"
-                android:padding="6dp">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="@string/app_name"
-                    android:src="@drawable/tile_hammer_gold" />
-            </FrameLayout>
-        </LinearLayout>
+        <ProgressBar
+            android:id="@+id/loadingBar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="@dimen/loading_bar_width"
+            android:layout_height="20dp"
+            android:layout_marginTop="@dimen/splash_gap"
+            android:indeterminate="true"
+            android:max="100"
+            android:maxHeight="@dimen/loading_bar_height"
+            android:minHeight="@dimen/loading_bar_height"
+            android:progressDrawable="@drawable/progress_loading" />
 
         <TextView
+            android:id="@+id/loadingText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:letterSpacing="0.06"
-            android:text="@string/app_name"
-            android:textColor="@color/on_surface"
-            android:textSize="32sp"
+            android:layout_marginTop="@dimen/splash_gap"
+            android:fontFamily="@font/inter"
+            android:text="@string/splash_loading"
+            android:textColor="@color/ok_on_surface_muted"
+            android:textSize="@dimen/text_loading" />
+    </LinearLayout>
+
+    <!-- State: Data load error -->
+    <LinearLayout
+        android:id="@+id/errorGroup"
+        android:layout_width="@dimen/dialog_width"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/splash_gap"
+        android:background="@drawable/bg_dialog"
+        android:elevation="6dp"
+        android:orientation="vertical"
+        android:padding="@dimen/dialog_padding"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/splash_error_title"
+            android:textColor="@color/ok_on_surface"
+            android:textSize="@dimen/text_dialog_title"
             android:textStyle="bold" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="@string/app_tagline"
-            android:textColor="@color/on_surface_muted"
-            android:textSize="14sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/loading_group"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:gravity="center"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/logo_group">
-
-        <ProgressBar
-            style="?android:attr/progressBarStyleSmall"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:indeterminateTint="@color/palu" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:text="@string/splash_loading"
-            android:textColor="@color/on_surface_muted"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/error_group"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/logo_group">
-
-        <TextView
-            android:id="@+id/tv_error_message"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="@string/splash_error"
-            android:textColor="@color/danger"
-            android:textSize="13sp" />
+            android:layout_marginTop="@dimen/dialog_gap"
+            android:text="@string/splash_error_body"
+            android:textColor="@color/ok_on_surface_muted"
+            android:textSize="@dimen/text_dialog_body" />
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="@dimen/dialog_gap"
+            android:gravity="end"
             android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_retry"
+            <TextView
+                android:id="@+id/btnResetData"
+                style="@style/Widget.OKnet.ButtonText"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:layout_marginEnd="10dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="@string/action_retry"
-                android:textAllCaps="false"
-                app:backgroundTint="@color/primary"
-                app:cornerRadius="12dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_reset_data"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
+                android:layout_height="@dimen/btn_height"
+                android:background="@drawable/bg_danger_pill"
                 android:text="@string/action_reset_data"
-                android:textAllCaps="false"
-                android:textColor="@color/danger"
-                app:cornerRadius="12dp"
-                app:strokeColor="@color/danger" />
+                android:textColor="@color/ok_on_surface" />
+
+            <TextView
+                android:id="@+id/btnRetry"
+                style="@style/Widget.OKnet.ButtonText"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/btn_primary_height"
+                android:layout_marginStart="@dimen/dialog_button_gap"
+                android:background="@drawable/bg_primary_button"
+                android:paddingBottom="3dp"
+                android:text="@string/action_retry"
+                android:textColor="@color/ok_on_primary" />
         </LinearLayout>
     </LinearLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

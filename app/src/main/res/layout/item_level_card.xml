@@ -1,77 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/card_root"
+<!--
+    Kartu level (S3). Dipakai 10× oleh LevelSelectActivity.
+    Isi: nomor level, ikon mekanik, status (✓ skor / Unlocked / 🔒 Locked), bintang.
+    Background, opasitas, dan warna status diatur dari kode sesuai state (cleared / unlocked / locked).
+    Ukuran kartu (lebar/tinggi) diatur dari kode karena mode grid 5×2 vs scroll.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/card"
     android:layout_width="0dp"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_level_card_unlocked"
+    android:background="@drawable/bg_level_card_active"
     android:clickable="true"
     android:focusable="true"
-    android:padding="@dimen/s3_card_pad">
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="@dimen/level_card_pad">
 
     <TextView
-        android:id="@+id/tv_level_number"
+        android:id="@+id/levelTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/on_surface"
-        android:textSize="@dimen/s3_card_level_text"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:text="Lv 1" />
-
-    <ImageView
-        android:id="@+id/iv_status_icon"
-        android:layout_width="@dimen/s3_status_icon_size"
-        android:layout_height="@dimen/s3_status_icon_size"
-        android:contentDescription="@null"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:src="@drawable/ic_check_circle" />
-
-    <ImageView
-        android:id="@+id/iv_mechanic_icon"
-        android:layout_width="@dimen/s3_mech_icon_size"
-        android:layout_height="@dimen/s3_mech_icon_size"
-        android:contentDescription="@null"
-        app:layout_constraintBottom_toTopOf="@id/tv_mechanic_name"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tv_level_number"
-        app:layout_constraintVertical_chainStyle="packed"
-        tools:src="@drawable/ic_mech_static" />
+        android:fontFamily="sans-serif"
+        android:includeFontPadding="false"
+        android:singleLine="true"
+        android:textColor="@color/ok_on_surface"
+        android:textSize="@dimen/text_level_title"
+        android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/tv_mechanic_name"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:ellipsize="end"
+        android:id="@+id/mechanicIcon"
+        android:layout_width="@dimen/level_mech_size"
+        android:layout_height="@dimen/level_mech_size"
+        android:layout_marginTop="@dimen/level_card_gap"
+        android:background="@drawable/bg_level_mech"
         android:gravity="center"
-        android:maxLines="1"
-        android:textColor="@color/on_surface"
-        android:textSize="@dimen/s3_card_mech_text"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toTopOf="@id/tv_best_score"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/iv_mechanic_icon"
-        tools:text="Diam" />
+        android:importantForAccessibility="no"
+        android:includeFontPadding="false"
+        android:textColor="@color/ok_on_surface"
+        android:textSize="@dimen/text_level_mech"
+        android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/tv_best_score"
-        android:layout_width="0dp"
+        android:id="@+id/statusText"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="1"
-        android:textColor="@color/on_surface_muted"
-        android:textSize="@dimen/s3_card_score_text"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        tools:text="Skor: 1280" />
+        android:layout_marginTop="@dimen/level_card_gap"
+        android:fontFamily="sans-serif-medium"
+        android:includeFontPadding="false"
+        android:singleLine="true"
+        android:textSize="@dimen/text_level_status" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <TextView
+        android:id="@+id/starsText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/level_card_gap"
+        android:importantForAccessibility="no"
+        android:includeFontPadding="false"
+        android:singleLine="true"
+        android:textColor="@color/ok_star"
+        android:textSize="@dimen/text_level_stars" />
+</LinearLayout>

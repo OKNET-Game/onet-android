@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#1AFFFFFF">
+<!-- Kartu level: locked (border surfaceVariant; opasitas 60% diatur dari kode). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/ok_ripple">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#181C34" />
-            <stroke
-                android:width="1.5dp"
-                android:color="@color/surface_variant" />
-            <corners android:radius="14dp" />
+            <solid android:color="@color/ok_surface" />
+            <stroke android:width="1.5dp" android:color="@color/ok_surface_variant" />
+            <corners android:radius="@dimen/radius_level_card" />
         </shape>
     </item>
 </ripple>
