@@ -3,35 +3,35 @@
     <string name="app_tagline">Puzzle Onet 16×8</string>
 
     <!-- S1 Splash -->
-    <string name="splash_loading">Memuat data lokal &amp; tema…</string>
-    <string name="splash_error">Gagal memuat data lokal. Silakan coba lagi atau reset data.</string>
+    <string name="splash_loading">Loading local data &amp; active theme……</string>
+    <string name="splash_error">Local data can\'t be read. Nothing is deleted unless you choose Reset Data.</string>
     <string name="action_retry">Coba Lagi</string>
     <string name="action_reset_data">Reset Data</string>
 
     <!-- S2 Home -->
     <string name="default_guest_nickname">Guest</string>
     <string name="badge_guest">Guest</string>
-    <string name="badge_logged_in">Akun</string>
-    <string name="btn_play">Main</string>
-    <string name="btn_play_with_level">Main · Lanjut Level %1$d</string>
-    <string name="btn_level_select">Pilih Level</string>
-    <string name="btn_themes">Tema</string>
+    <string name="badge_logged_in">Account</string>
+    <string name="btn_play">Start Game</string>
+    <string name="btn_play_with_level">Play · Resume Level %1$d</string>
+    <string name="btn_level_select">Level Select</string>
+    <string name="btn_themes">Theme</string>
     <string name="btn_leaderboard">Leaderboard</string>
-    <string name="btn_settings">Pengaturan</string>
-    <string name="label_cumulative_score">Skor Kumulatif</string>
-    <string name="label_active_theme">Tema Aktif</string>
-    <string name="label_current_level">Level Saat Ini</string>
+    <string name="btn_settings">Settings</string>
+    <string name="label_cumulative_score">Cumulative Score</string>
+    <string name="label_active_theme">Active Theme</string>
+    <string name="label_current_level">Current Level</string>
     <string name="label_level_value">Level %1$d</string>
-    <string name="default_theme_name">Karakter Default</string>
-    <string name="label_score_prefix">Skor: </string>
-    <string name="label_theme_prefix">Tema: </string>
-    <string name="btn_start_game">Mulai Game</string>
+    <string name="default_theme_name">Classic</string>
+    <string name="label_score_prefix">Score </string>
+    <string name="label_theme_prefix">Theme: </string>
+    <string name="btn_start_game">Start Game</string>
     <string name="placeholder_logo_splash">OKnet</string>
-    <string name="splash_error_title">Gagal Memuat Data</string>
-    <string name="splash_error_body">Terjadi kesalahan saat memuat data lokal. Silakan coba lagi atau reset data.</string>
+    <string name="splash_error_title">Failed to Load Data</string>
+    <string name="splash_error_body">An error occurred while loading local data. Please try again or reset data.</string>
     <string name="confirm_reset_title">Reset Data?</string>
-    <string name="confirm_reset_body">Semua progres dan skor lokal akan dihapus. Yakin ingin melanjutkan?</string>
-    <string name="action_cancel">Batal</string>
+    <string name="confirm_reset_body">All local progress and scores will be deleted. Are you sure you want to continue?</string>
+    <string name="action_cancel">Cancel</string>
 
     <!-- Guest Profile Dialog (v1.1 preview per PRD §2 & §11) -->
     <string name="dialog_guest_title">Masuk untuk simpan skor &amp; ikut leaderboard</string>

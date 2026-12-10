@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#33000000">
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="@color/palu" />
-            <corners android:radius="28dp" />
-        </shape>
-    </item>
-</ripple>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/btn_play_pressed" android:state_pressed="true" />
+    <item android:drawable="@drawable/btn_play_normal" />
+</selector>
