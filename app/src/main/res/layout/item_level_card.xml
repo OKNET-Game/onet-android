@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/card"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_level_card_unlocked"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <!-- Level Title e.g. "Level 1" -->
+    <TextView
+        android:id="@+id/tvLevelNumber"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/inter_bold"
+        android:includeFontPadding="false"
+        android:singleLine="true"
+        android:textColor="@color/white"
+        android:textSize="15sp"
+        tools:text="Level 1" />
+
+    <!-- Circular Mechanic Badge -->
+    <FrameLayout
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_level_mech"
+        android:padding="8dp">
+
+        <ImageView
+            android:id="@+id/ivMechanicIcon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            tools:src="@drawable/ic_mech_down" />
+    </FrameLayout>
+
+    <!-- Optional Mechanic Name Text for binding compatibility -->
+    <TextView
+        android:id="@+id/tvMechanicName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+    <!-- Status Line (Checkmark / Lock + Score or Status Text) -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/ivStatusIcon"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginEnd="4dp"
+            android:contentDescription="@null"
+            tools:src="@drawable/ic_check_circle" />
+
+        <TextView
+            android:id="@+id/tvBestScore"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_semibold"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:textColor="@color/accent"
+            android:textSize="12sp"
+            tools:text="1,630" />
+    </LinearLayout>
+
+    <!-- Stars Rating Line -->
+    <TextView
+        android:id="@+id/tvStars"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:fontFamily="@font/inter"
+        android:includeFontPadding="false"
+        android:singleLine="true"
+        android:text="☆☆☆"
+        android:textColor="@color/palu"
+        android:textSize="12sp"
+        tools:text="★★★" />
+</LinearLayout>

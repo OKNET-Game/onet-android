@@ -28,6 +28,8 @@ class UserPreferencesRepository(private val context: Context) {
         val ACTIVE_THEME_NAME = stringPreferencesKey("active_theme_name")
         val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
         val MUSIC_ENABLED = booleanPreferencesKey("music_enabled")
+
+        fun bestScoreKey(level: Int) = intPreferencesKey("best_score_level_$level")
     }
 
     /**
@@ -64,12 +66,16 @@ class UserPreferencesRepository(private val context: Context) {
 
     private fun mapPreferences(prefs: Preferences): LocalUserData {
         val unlockedLevel = (prefs[Keys.UNLOCKED_LEVEL] ?: 1).coerceIn(1, MAX_LEVEL)
+        val bestScores = (1..MAX_LEVEL).associateWith { level ->
+            (prefs[Keys.bestScoreKey(level)] ?: 0).coerceAtLeast(0)
+        }
         return LocalUserData(
             localId = prefs[Keys.LOCAL_ID].orEmpty(),
             nickname = prefs[Keys.NICKNAME]?.ifBlank { DEFAULT_NICKNAME } ?: DEFAULT_NICKNAME,
             isGuest = prefs[Keys.IS_GUEST] ?: true,
             cumulativeScore = (prefs[Keys.CUMULATIVE_SCORE] ?: 0).coerceAtLeast(0),
             unlockedLevel = unlockedLevel,
+            bestScores = bestScores,
             activeThemeId = prefs[Keys.ACTIVE_THEME_ID]?.ifBlank { DEFAULT_THEME_ID } ?: DEFAULT_THEME_ID,
             activeThemeName = prefs[Keys.ACTIVE_THEME_NAME]?.ifBlank { DEFAULT_THEME_NAME } ?: DEFAULT_THEME_NAME,
             soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,

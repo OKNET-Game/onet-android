@@ -9,6 +9,7 @@ data class LocalUserData(
     val isGuest: Boolean,
     val cumulativeScore: Int,
     val unlockedLevel: Int,
+    val bestScores: Map<Int, Int> = emptyMap(),
     val activeThemeId: String,
     val activeThemeName: String,
     val soundEnabled: Boolean,

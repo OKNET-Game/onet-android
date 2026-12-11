@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <!-- Konten Utama S3: Top Bar + Grid 5x2 Tanpa Scroll -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="14dp">
+
+        <!-- Top Bar: Back Button + Select Level Title + Top-Right Score Chip -->
+        <LinearLayout
+            android:id="@+id/top_bar"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageButton
+                android:id="@+id/btn_back"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_back_button"
+                android:contentDescription="@string/action_back"
+                android:padding="10dp"
+                android:src="@drawable/ic_arrow_back"
+                app:tint="@color/white" />
+
+            <TextView
+                android:id="@+id/tvSelectLevelTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/inter_bold"
+                android:text="Select Level"
+                android:textColor="@color/white"
+                android:textSize="20sp" />
+
+            <!-- Top-Right Score Chip -->
+            <LinearLayout
+                android:id="@+id/score_chip_container"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_chip"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/tvScoreChipLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Score "
+                    android:textColor="@color/accent"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvScoreChipValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/accent"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="12,480" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Grid 5x2 (2 baris x 5 kolom) tanpa scroll -->
+        <LinearLayout
+            android:id="@+id/grid_container"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical"
+            android:weightSum="2"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/top_bar">
+
+            <LinearLayout
+                android:id="@+id/row_top"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginBottom="10dp"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:weightSum="5"
+                tools:ignore="UselessLeaf">
+
+                <!-- Design-time preview placeholders for Layout Editor -->
+                <include layout="@layout/item_level_card" tools:visibility="visible" />
+                <include layout="@layout/item_level_card" tools:visibility="visible" />
+                <include layout="@layout/item_level_card" tools:visibility="visible" />
+                <include layout="@layout/item_level_card" tools:visibility="visible" />
+                <include layout="@layout/item_level_card" tools:visibility="visible" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/row_bottom"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:weightSum="5"
+                tools:ignore="UselessLeaf">
+
+                <!-- Design-time preview placeholders for Layout Editor -->
+                <include layout="@layout/item_level_card" tools:visibility="visible" />
+                <include layout="@layout/item_level_card" tools:visibility="visible" />
+                <include layout="@layout/item_level_card" tools:visibility="visible" />
+                <include layout="@layout/item_level_card" tools:visibility="visible" />
+                <include layout="@layout/item_level_card" tools:visibility="visible" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Tooltip untuk Level Terkunci -->
+        <LinearLayout
+            android:id="@+id/tooltip_banner"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/bg_tooltip_banner"
+            android:elevation="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="8dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_lock"
+                app:tint="@color/warning" />
+
+            <TextView
+                android:id="@+id/tv_tooltip_message"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="@color/warning"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="Level 3 terkunci. Selesaikan Level 2 terlebih dahulu!" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Overlay Animasi Preview Mekanik 1 Detik sebelum masuk S4 -->
+    <FrameLayout
+        android:id="@+id/preview_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#B30D1022"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="20dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="460dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_card_surface"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- Title: e.g. "Level 4" -->
+            <TextView
+                android:id="@+id/tv_preview_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_bold"
+                android:textColor="@color/white"
+                android:textSize="18sp"
+                tools:text="Level 4" />
+
+            <!-- Hidden icon for binding compatibility -->
+            <ImageView
+                android:id="@+id/ivPreviewMechanic"
+                android:layout_width="1dp"
+                android:layout_height="1dp"
+                android:visibility="gone"
+                android:contentDescription="@null" />
+
+            <!-- Inner Preview Box with text + mini board animation -->
+            <!-- Inner Preview Box with mini board animation -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="150dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_pill_chip"
+                android:padding="12dp">
+
+                <TextView
+                    android:id="@+id/tv_preview_desc"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <!-- Mini board 4x4 untuk peragaan gerak 1 detik -->
+                <FrameLayout
+                    android:id="@+id/mini_board_container"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:background="#121528"
+                    android:padding="6dp"
+                    android:visibility="visible" />
+            </FrameLayout>
+
+            <!-- Progress Bar -->
+            <ProgressBar
+                android:id="@+id/previewProgress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:layout_marginTop="16dp"
+                android:indeterminate="false"
+                android:max="100"
+                android:progressDrawable="@drawable/progress_preview" />
+
+            <!-- Footer Text: "Starting level..." -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Starting level..."
+                android:textColor="#AAB3DA"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+</FrameLayout>

@@ -21,9 +21,19 @@
     <!-- Aliases used by layouts -->
     <color name="ok_bg">#FF14182E</color>
     <color name="ok_bg_deep">#FF0E1122</color>
+    <color name="ok_surface">#FF293056</color>
+    <color name="ok_surface_variant">#FF1F2444</color>
+    <color name="ok_ripple">#33FFFFFF</color>
     <color name="ok_accent">#FF3EC9A7</color>
     <color name="ok_on_surface">#FFF5F7FF</color>
     <color name="ok_on_surface_muted">#FFAAB3DA</color>
     <color name="ok_on_primary">#FFFFFFFF</color>
+    <color name="ok_primary">#FF4E5CE6</color>
+    <color name="ok_primary_shadow">#FF3B47BD</color>
+    <color name="ok_scrim">#80000000</color>
+    <color name="ok_star">#FFFFB800</color>
     <color name="ok_success">#FF4CAF50</color>
+    <color name="ok_danger">#FFEF5350</color>
+    <color name="ok_warning">#FFFFB74D</color>
+    <color name="ok_warning_tint">#33FFB74D</color>
 </resources>
