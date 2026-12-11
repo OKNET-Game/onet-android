@@ -55,6 +55,7 @@
     <string name="s3_title">Select Level</string>
     <string name="s3_legend_hint">Tap a level to preview movement direction before playing</string>
     <string name="s3_level_label">Level %1$d</string>
+    <string name="level_title">Level %1$d</string>
     <string name="s3_best_score">Score: %1$d</string>
     <string name="s3_status_ready">Ready to play</string>
     <string name="s3_status_locked">Locked</string>

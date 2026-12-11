@@ -1,0 +1,405 @@
+package lat.pam.oknet.ui
+
+import android.app.Application
+import androidx.annotation.StringRes
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import lat.pam.oknet.R
+import lat.pam.oknet.data.UserPreferencesRepository
+import lat.pam.oknet.game.GameSession
+import lat.pam.oknet.game.HintResult
+import lat.pam.oknet.game.Tile
+import lat.pam.oknet.game.TapResult
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class Phase { PLAYING, RESOLVING, PAUSED, DIALOG, ENDED }
+enum class Overlay { NONE, PAUSE, MIX, THEME, QUIT_CONFIRM, RESULT }
+enum class EndReason { CLEARED, TIME_UP, NO_MOVES }
+
+data class GameResult(
+    val level: Int,
+    val won: Boolean,
+    val reason: EndReason,
+    val score: Int,
+    val totalScore: Int,
+    val stars: Int,
+    val remainingMs: Long,
+    val pairsMatched: Int,
+    val hammerPairsMatched: Int,
+    val hammerPairsTotal: Int,
+    val hintsUsed: Int,
+    val mixUsed: Int,
+    val newBest: Boolean,
+    val hasNextLevel: Boolean,
+)
+
+/** Tema (PRD §6). Hanya "Classic" yang punya gambar saat ini; sisanya baru menyimpan pilihan. */
+data class ThemeOption(val name: String, val owned: Int, val total: Int, val chars: List<Int>) {
+    val complete: Boolean get() = owned >= total
+}
+
+data class GameUiState(
+    val level: Int,
+    val score: Int = 0,
+    val remainingMs: Long,
+    val totalMs: Long,
+    val frozen: Boolean = false,
+    val selectedId: Int? = null,
+    val hintsLeft: Int = 1,
+    val mixLeft: Int = 1,
+    val activeTheme: String,
+    val themes: List<ThemeOption>,
+    val soundEnabled: Boolean = true,
+    val musicEnabled: Boolean = true,
+    val vibrationEnabled: Boolean = true,
+    val phase: Phase = Phase.PLAYING,
+    val overlay: Overlay = Overlay.NONE,
+    val banner: Boolean = false,
+    val board: List<Tile?>,
+    /** Naik setiap papan harus digambar ulang paksa (restart, selesai animasi). */
+    val boardVersion: Int = 0,
+    val result: GameResult? = null,
+) {
+    val timerFraction: Float get() = (remainingMs.toFloat() / totalMs).coerceIn(0f, 1f)
+    /** PRD §4.4: sisa < 20% → merah + berdenyut. */
+    val timerLow: Boolean get() = timerFraction < LOW_TIME_FRACTION
+
+    companion object { const val LOW_TIME_FRACTION = 0.2f }
+}
+
+sealed interface GameEvent {
+    data class Matched(val result: TapResult.Matched) : GameEvent
+    data class Invalid(val firstId: Int, val secondId: Int) : GameEvent
+    data class Hint(val firstId: Int, val secondId: Int) : GameEvent
+    data class Shuffle(val newBoard: List<Tile?>) : GameEvent
+    data class Toast(@StringRes val message: Int) : GameEvent
+}
+
+class GameViewModel(
+    private val level: Int,
+    private val repository: UserPreferencesRepository,
+    private val sessionFactory: (Int) -> GameSession = { GameSession(it) },
+    private val tickMs: Long = 100L,
+) : ViewModel() {
+
+    private var session = sessionFactory(level)
+    private var pausePending = false
+    private var lastMatched: TapResult.Matched? = null
+    private var tickJob: Job? = null
+    private var shuffleBannerJob: Job? = null
+    private var baseCumulativeScore: Int = 0
+
+    private val _state = MutableStateFlow(initialState(activeTheme = DEFAULT_THEME))
+    val state: StateFlow<GameUiState> = _state.asStateFlow()
+
+    private val _events = MutableSharedFlow<GameEvent>(extraBufferCapacity = 16)
+    val events: SharedFlow<GameEvent> = _events.asSharedFlow()
+
+    init {
+        viewModelScope.launch {
+            runCatching { repository.loadOrInitialize() }.onSuccess { userData ->
+                baseCumulativeScore = userData.cumulativeScore
+                val resolvedTheme = if (userData.activeThemeName == UserPreferencesRepository.DEFAULT_THEME_NAME) {
+                    DEFAULT_THEME
+                } else {
+                    userData.activeThemeName
+                }
+                _state.update {
+                    it.copy(
+                        activeTheme = resolvedTheme,
+                        soundEnabled = userData.soundEnabled,
+                        musicEnabled = userData.musicEnabled,
+                        vibrationEnabled = userData.vibrationEnabled,
+                    )
+                }
+            }
+        }
+        startTicker()
+    }
+
+    private fun initialState(activeTheme: String) = GameUiState(
+        level = level,
+        remainingMs = LEVEL_TIME_MS,
+        totalMs = LEVEL_TIME_MS,
+        activeTheme = activeTheme,
+        themes = THEMES,
+        board = session.board.snapshot(),
+    )
+
+    // ---- Timer ----------------------------------------------------------------------------
+
+    /** Waktu hanya berkurang saat PLAYING; beku saat match/acak/dialog/jeda (PRD §4.4). */
+    private fun startTicker() {
+        tickJob?.cancel()
+        tickJob = viewModelScope.launch {
+            while (true) {
+                delay(tickMs)
+                val s = _state.value
+                if (s.phase != Phase.PLAYING) continue
+                val left = (s.remainingMs - tickMs).coerceAtLeast(0L)
+                _state.update { it.copy(remainingMs = left) }
+                if (left == 0L) { finish(EndReason.TIME_UP); break }
+            }
+        }
+    }
+
+    // ---- Input ----------------------------------------------------------------------------
+
+    fun onTap(index: Int) {
+        if (_state.value.phase != Phase.PLAYING) return // match sedang berjalan harus selesai dulu
+        when (val r = session.tap(index)) {
+            TapResult.Ignored -> Unit
+            is TapResult.Selected -> _state.update { it.copy(selectedId = r.tileId) }
+            is TapResult.Deselected -> _state.update { it.copy(selectedId = null) }
+            is TapResult.Invalid -> _events.tryEmit(GameEvent.Invalid(r.firstId, r.secondId))
+            is TapResult.Matched -> {
+                lastMatched = r
+                _state.update {
+                    it.copy(phase = Phase.RESOLVING, frozen = true, score = session.score, selectedId = null)
+                }
+                _events.tryEmit(GameEvent.Matched(r))
+            }
+        }
+    }
+
+    /** Dipanggil View setelah animasi match (jalur → hapus → geser) selesai. */
+    fun onMatchAnimationDone() {
+        val r = lastMatched ?: return
+        lastMatched = null
+        _state.update { it.copy(board = r.boardAfter, boardVersion = it.boardVersion + 1) }
+        when {
+            r.cleared -> finish(EndReason.CLEARED)
+            r.needsShuffle -> autoShuffle()
+            else -> enterPlaying()
+        }
+    }
+
+    fun onHint() {
+        if (_state.value.phase != Phase.PLAYING) return
+        when (val h = session.hint()) {
+            HintResult.NoneLeft -> _events.tryEmit(GameEvent.Toast(R.string.game_toast_no_hints))
+            HintResult.NeedsShuffle -> {
+                _state.update { it.copy(phase = Phase.RESOLVING, frozen = true) }
+                autoShuffle()
+            }
+            is HintResult.Show -> {
+                _state.update { it.copy(hintsLeft = session.hintsLeft) }
+                _events.tryEmit(GameEvent.Hint(h.firstId, h.secondId))
+            }
+        }
+    }
+
+    fun onMixClicked() {
+        if (_state.value.phase != Phase.PLAYING) return
+        if (session.mixLeft <= 0) {
+            _events.tryEmit(GameEvent.Toast(R.string.game_toast_no_mix))
+            return
+        }
+        _state.update { it.copy(phase = Phase.DIALOG, overlay = Overlay.MIX) }
+    }
+
+    fun onMixConfirm() {
+        if (_state.value.overlay != Overlay.MIX) return
+        val ok = session.mix()
+        _state.update { it.copy(overlay = Overlay.NONE, mixLeft = session.mixLeft) }
+        if (ok == true) {
+            _state.update { it.copy(phase = Phase.RESOLVING, frozen = true) }
+            _events.tryEmit(GameEvent.Shuffle(session.board.snapshot()))
+        } else finish(EndReason.NO_MOVES)
+    }
+
+    fun onMixCancel() {
+        if (_state.value.overlay == Overlay.MIX) closeDialog()
+    }
+
+    fun onThemeClicked() {
+        if (_state.value.phase != Phase.PLAYING) return
+        _state.update { it.copy(phase = Phase.DIALOG, overlay = Overlay.THEME) }
+    }
+
+    fun onThemeConfirm(name: String) {
+        if (_state.value.overlay != Overlay.THEME) return
+        val option = THEMES.firstOrNull { it.name == name }
+        if (option != null && option.complete) {
+            _state.update { it.copy(activeTheme = name) }
+            viewModelScope.launch { repository.setActiveTheme(name) }
+        }
+        closeDialog()
+    }
+
+    fun onThemeCancel() {
+        if (_state.value.overlay == Overlay.THEME) closeDialog()
+    }
+
+    fun onPauseClicked() {
+        val s = _state.value
+        when (s.phase) {
+            Phase.PLAYING -> _state.update { it.copy(phase = Phase.PAUSED, overlay = Overlay.PAUSE, frozen = true) }
+            Phase.RESOLVING -> pausePending = true // jeda setelah match/acak selesai
+            else -> Unit
+        }
+    }
+
+    fun onResume() {
+        if (_state.value.phase == Phase.PAUSED) {
+            _state.update { it.copy(phase = Phase.PLAYING, overlay = Overlay.NONE, frozen = false) }
+        }
+    }
+
+    fun onToggleSound() {
+        val next = !_state.value.soundEnabled
+        _state.update { it.copy(soundEnabled = next) }
+        viewModelScope.launch { runCatching { repository.setSoundEnabled(next) } }
+    }
+
+    fun onToggleMusic() {
+        val next = !_state.value.musicEnabled
+        _state.update { it.copy(musicEnabled = next) }
+        viewModelScope.launch { runCatching { repository.setMusicEnabled(next) } }
+    }
+
+    fun onToggleVibration() {
+        val next = !_state.value.vibrationEnabled
+        _state.update { it.copy(vibrationEnabled = next) }
+        viewModelScope.launch { runCatching { repository.setVibrationEnabled(next) } }
+    }
+
+    fun onQuitClicked() {
+        if (_state.value.overlay == Overlay.PAUSE) {
+            _state.update { it.copy(overlay = Overlay.QUIT_CONFIRM) }
+        }
+    }
+
+    fun onQuitCancel() {
+        if (_state.value.overlay == Overlay.QUIT_CONFIRM) {
+            _state.update { it.copy(overlay = Overlay.PAUSE) }
+        }
+    }
+
+    fun restart() {
+        shuffleBannerJob?.cancel()
+        lastMatched = null
+        pausePending = false
+        session = sessionFactory(level)
+        _state.update {
+            initialState(it.activeTheme).copy(
+                soundEnabled = it.soundEnabled,
+                musicEnabled = it.musicEnabled,
+                vibrationEnabled = it.vibrationEnabled,
+                boardVersion = it.boardVersion + 1,
+            )
+        }
+        startTicker()
+    }
+
+    // ---- Internal -------------------------------------------------------------------------
+
+    /** Dipanggil saat layar kembali tampil: animasi yang terhenti di background tidak boleh mengunci game. */
+    fun recoverIfStuck() {
+        if (_state.value.phase != Phase.RESOLVING) return
+        if (lastMatched != null) onMatchAnimationDone() else onShuffleAnimationDone()
+    }
+
+    private fun closeDialog() {
+        _state.update { it.copy(phase = Phase.PLAYING, overlay = Overlay.NONE) }
+    }
+
+    private fun enterPlaying() {
+        _state.update { it.copy(phase = Phase.PLAYING, frozen = false, banner = false) }
+        if (pausePending) { pausePending = false; onPauseClicked() }
+    }
+
+    /** Auto-shuffle (PRD §4.6): banner + animasi, tidak memakai waktu maupun jatah Mix. */
+    private fun autoShuffle() {
+        if (!session.shuffle()) { finish(EndReason.NO_MOVES); return }
+        _state.update { it.copy(phase = Phase.RESOLVING, frozen = true, banner = true) }
+        _events.tryEmit(GameEvent.Shuffle(session.board.snapshot()))
+    }
+
+    /** Dipanggil View setelah animasi acak selesai. */
+    fun onShuffleAnimationDone() {
+        _state.update { it.copy(board = session.board.snapshot(), boardVersion = it.boardVersion + 1) }
+        shuffleBannerJob?.cancel()
+        shuffleBannerJob = viewModelScope.launch {
+            if (_state.value.banner) delay(BANNER_HOLD_MS)
+            if (_state.value.phase == Phase.RESOLVING) enterPlaying()
+        }
+    }
+
+    private fun finish(reason: EndReason) {
+        tickJob?.cancel()
+        val won = reason == EndReason.CLEARED
+        val current = _state.value
+        val left = current.timerFraction
+        val stars = if (!won) 0 else when {
+            left >= 0.5f -> 3
+            left >= 0.25f -> 2
+            else -> 1
+        }
+        val score = session.score
+        val projectedTotal = baseCumulativeScore + if (won) score else 0
+        _state.update {
+            it.copy(
+                phase = Phase.ENDED,
+                frozen = true,
+                overlay = Overlay.RESULT,
+                banner = false,
+                score = score,
+                result = GameResult(
+                    level = level,
+                    won = won,
+                    reason = reason,
+                    score = score,
+                    totalScore = projectedTotal,
+                    stars = stars,
+                    remainingMs = current.remainingMs,
+                    pairsMatched = session.pairsMatched,
+                    hammerPairsMatched = session.hammerPairsMatched,
+                    hammerPairsTotal = session.hammerPairsTotal,
+                    hintsUsed = session.hintsUsed,
+                    mixUsed = session.mixUsed,
+                    newBest = false,
+                    hasNextLevel = level < MAX_LEVEL,
+                ),
+            )
+        }
+        if (won) viewModelScope.launch {
+            val best = runCatching { repository.recordLevelResult(level, score, stars) }.getOrDefault(false)
+            val refreshedTotal = runCatching { repository.loadOrInitialize().cumulativeScore }.getOrDefault(projectedTotal)
+            baseCumulativeScore = refreshedTotal
+            _state.update { s -> s.copy(result = s.result?.copy(newBest = best, totalScore = refreshedTotal)) }
+        }
+    }
+
+    companion object {
+        const val LEVEL_TIME_MS = 360_000L
+        const val BANNER_HOLD_MS = 1_000L
+        const val MAX_LEVEL = 10
+        const val DEFAULT_THEME = "Classic"
+
+        val THEMES = listOf(
+            ThemeOption("Classic", 24, 24, listOf(0, 1, 2, 3)),
+            ThemeOption("Cute Cats", 24, 24, listOf(4, 5, 8, 12)),
+            ThemeOption("Family", 24, 24, listOf(13, 14, 17, 19)),
+            ThemeOption("Holiday", 5, 24, listOf(20, 22, 9, 7)),
+        )
+
+        fun factory(application: Application, level: Int): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return GameViewModel(level, UserPreferencesRepository(application.applicationContext)) as T
+            }
+        }
+    }
+}

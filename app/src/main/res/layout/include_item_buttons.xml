@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tiga tombol item: Hint, Mix, Theme. Di-include ke LinearLayout (vertikal di phone, horizontal di tablet). -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <FrameLayout
+        android:id="@+id/btnHint"
+        android:layout_width="@dimen/item_button"
+        android:layout_height="@dimen/item_button"
+        android:background="@drawable/bg_item_button"
+        android:clickable="true"
+        android:focusable="true"
+        android:clipChildren="false"
+        android:contentDescription="@string/cd_hint">
+
+        <ImageView
+            android:id="@+id/iconHint"
+            android:layout_width="@dimen/item_button_icon"
+            android:layout_height="@dimen/item_button_icon"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_hint" />
+
+        <TextView
+            android:id="@+id/badgeHint"
+            style="@style/Widget.OKnet.Badge"
+            android:layout_width="@dimen/badge_size"
+            android:layout_height="@dimen/badge_size"
+            android:layout_gravity="top|end"
+            android:background="@drawable/bg_item_badge" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/btnMix"
+        android:layout_width="@dimen/item_button"
+        android:layout_height="@dimen/item_button"
+        android:background="@drawable/bg_item_button"
+        android:clickable="true"
+        android:focusable="true"
+        android:clipChildren="false"
+        android:contentDescription="@string/cd_mix">
+
+        <ImageView
+            android:id="@+id/iconMix"
+            android:layout_width="@dimen/item_button_icon"
+            android:layout_height="@dimen/item_button_icon"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_mix" />
+
+        <TextView
+            android:id="@+id/badgeMix"
+            style="@style/Widget.OKnet.Badge"
+            android:layout_width="@dimen/badge_size"
+            android:layout_height="@dimen/badge_size"
+            android:layout_gravity="top|end"
+            android:background="@drawable/bg_item_badge" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/btnTheme"
+        android:layout_width="@dimen/item_button"
+        android:layout_height="@dimen/item_button"
+        android:background="@drawable/bg_item_button"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="@string/cd_theme">
+
+        <ImageView
+            android:layout_width="@dimen/item_button_icon"
+            android:layout_height="@dimen/item_button_icon"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_palette" />
+    </FrameLayout>
+</merge>

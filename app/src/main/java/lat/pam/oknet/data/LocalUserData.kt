@@ -13,5 +13,6 @@ data class LocalUserData(
     val activeThemeId: String,
     val activeThemeName: String,
     val soundEnabled: Boolean,
-    val musicEnabled: Boolean
+    val musicEnabled: Boolean,
+    val vibrationEnabled: Boolean = true
 )

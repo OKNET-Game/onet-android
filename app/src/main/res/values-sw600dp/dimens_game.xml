@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S4, S5, S6 TABLET (1280×800 / sw600dp+) -->
+<resources>
+    <dimen name="game_pad_h">32dp</dimen>
+    <dimen name="game_pad_top">10dp</dimen>
+    <dimen name="game_pad_bottom">13dp</dimen>
+
+    <dimen name="hud_height">48dp</dimen>
+    <dimen name="hud_gap">12dp</dimen>
+    <dimen name="hud_pause_hit">44dp</dimen>
+    <dimen name="hud_pause_visible">44dp</dimen>
+    <dimen name="hud_pause_icon">22dp</dimen>
+    <dimen name="hud_pause_inset">0dp</dimen>
+    <dimen name="hud_pause_margin">0dp</dimen>
+    <dimen name="text_hud_level">15sp</dimen>
+    <dimen name="timer_width">760dp</dimen>
+    <dimen name="timer_height">8dp</dimen>
+    <dimen name="radius_timer">4dp</dimen>
+    <dimen name="text_hud_time">13sp</dimen>
+    <dimen name="text_hud_label">11sp</dimen>
+    <dimen name="text_hud_score">17sp</dimen>
+    <dimen name="hud_score_gap">4dp</dimen>
+    <dimen name="hud_body_gap">8dp</dimen>
+    <dimen name="hud_time_min_width">56dp</dimen>
+
+    <dimen name="tile_size">64dp</dimen>
+    <dimen name="tile_gap">2dp</dimen>
+    <dimen name="board_pad_h">8dp</dimen>
+    <dimen name="board_pad_v">8dp</dimen>
+    <dimen name="board_radius">12dp</dimen>
+    <dimen name="tile_letter_size">26sp</dimen>
+    <dimen name="text_float_score">25sp</dimen>
+    <dimen name="text_float_score_big">32sp</dimen>
+
+    <dimen name="item_button">44dp</dimen>
+    <dimen name="item_button_icon">22dp</dimen>
+    <dimen name="item_button_gap">10dp</dimen>
+    <dimen name="rail_gap">0dp</dimen>
+    <dimen name="badge_size">18dp</dimen>
+    <dimen name="text_badge">10sp</dimen>
+
+    <dimen name="banner_top">74dp</dimen>
+    <dimen name="toast_bottom">14dp</dimen>
+    <dimen name="text_banner">15sp</dimen>
+    <dimen name="overlay_pad_h">20dp</dimen>
+    <dimen name="overlay_pad_v">10dp</dimen>
+    <dimen name="radius_toast">15dp</dimen>
+
+    <dimen name="mix_dialog_width">450dp</dimen>
+    <dimen name="theme_dialog_width">575dp</dimen>
+    <dimen name="theme_dialog_padding">25dp</dimen>
+    <dimen name="theme_card_width">124dp</dimen>
+    <dimen name="theme_card_height">148dp</dimen>
+    <dimen name="theme_card_gap">10dp</dimen>
+    <dimen name="theme_card_pad">10dp</dimen>
+    <dimen name="theme_thumb_cell">23dp</dimen>
+    <dimen name="theme_thumb_gap">4dp</dimen>
+    <dimen name="text_theme_title">22sp</dimen>
+    <dimen name="text_theme_name">15sp</dimen>
+    <dimen name="text_theme_sub">11sp</dimen>
+    <dimen name="radius_theme_card">15dp</dimen>
+
+    <!-- S5 Pause Overlay -->
+    <dimen name="pause_dialog_width">360dp</dimen>
+    <dimen name="pause_dialog_pad_h">20dp</dimen>
+    <dimen name="pause_dialog_pad_v">18dp</dimen>
+    <dimen name="pause_title_size">20sp</dimen>
+    <dimen name="pause_btn_height">58dp</dimen>
+    <dimen name="pause_btn_primary_height">61dp</dimen>
+    <dimen name="pause_btn_text">12sp</dimen>
+    <dimen name="pause_toggle_size">58dp</dimen>
+    <dimen name="pause_toggle_icon">24dp</dimen>
+
+    <!-- S6 Result -->
+    <dimen name="result_col_gap">25dp</dimen>
+    <dimen name="result_title_size">38sp</dimen>
+    <dimen name="result_sub_size">16sp</dimen>
+    <dimen name="result_stars_size">38sp</dimen>
+    <dimen name="result_score_label_size">14sp</dimen>
+    <dimen name="result_score_size">35sp</dimen>
+    <dimen name="result_total_size">15sp</dimen>
+    <dimen name="result_detail_width">264dp</dimen>
+    <dimen name="result_detail_gap">13dp</dimen>
+    <dimen name="result_stats_pad">18dp</dimen>
+    <dimen name="result_stats_radius">16dp</dimen>
+    <dimen name="result_stats_text">15sp</dimen>
+    <dimen name="result_cta_height">61dp</dimen>
+    <dimen name="result_cta_text">16sp</dimen>
+    <dimen name="result_circle_btn">58dp</dimen>
+    <dimen name="result_circle_icon">22dp</dimen>
+    <dimen name="text_result_score">34sp</dimen>
+</resources>

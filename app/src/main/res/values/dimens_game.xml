@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S4, S5, S6 PHONE (915×412). Tablet di values-sw600dp/dimens_game.xml. -->
+<resources>
+    <dimen name="game_pad_h">36dp</dimen>
+    <dimen name="game_pad_top">6dp</dimen>
+    <dimen name="game_pad_bottom">7dp</dimen>
+
+    <!-- HUD -->
+    <dimen name="hud_height">32dp</dimen>
+    <dimen name="hud_gap">10dp</dimen>
+    <dimen name="hud_pause_hit">44dp</dimen>
+    <dimen name="hud_pause_visible">32dp</dimen>
+    <dimen name="hud_pause_icon">18dp</dimen>
+    <dimen name="hud_pause_inset">6dp</dimen>
+    <dimen name="hud_pause_margin">-6dp</dimen>
+    <dimen name="text_hud_level">15sp</dimen>
+    <dimen name="timer_width">300dp</dimen>
+    <dimen name="timer_height">6dp</dimen>
+    <dimen name="radius_timer">3dp</dimen>
+    <dimen name="text_hud_time">13sp</dimen>
+    <dimen name="text_hud_label">11sp</dimen>
+    <dimen name="text_hud_score">17sp</dimen>
+    <dimen name="hud_score_gap">4dp</dimen>
+    <dimen name="hud_body_gap">4dp</dimen>
+    <dimen name="hud_time_min_width">44dp</dimen>
+
+    <!-- Papan 16×8 -->
+    <dimen name="tile_size">44dp</dimen>
+    <dimen name="tile_gap">1dp</dimen>
+    <dimen name="board_pad_h">4dp</dimen>
+    <dimen name="board_pad_v">2dp</dimen>
+    <dimen name="board_radius">12dp</dimen>
+    <dimen name="tile_letter_size">18sp</dimen>
+    <dimen name="text_float_score">20sp</dimen>
+    <dimen name="text_float_score_big">26sp</dimen>
+
+    <!-- Rail tombol item (phone) / HUD kanan (tablet) -->
+    <dimen name="item_button">44dp</dimen>
+    <dimen name="item_button_icon">22dp</dimen>
+    <dimen name="item_button_gap">14dp</dimen>
+    <dimen name="rail_gap">8dp</dimen>
+    <dimen name="badge_size">18dp</dimen>
+    <dimen name="text_badge">10sp</dimen>
+
+    <!-- Banner & toast -->
+    <dimen name="banner_top">52dp</dimen>
+    <dimen name="toast_bottom">9dp</dimen>
+    <dimen name="text_banner">12sp</dimen>
+    <dimen name="overlay_pad_h">16dp</dimen>
+    <dimen name="overlay_pad_v">8dp</dimen>
+    <dimen name="radius_toast">12dp</dimen>
+
+    <!-- Dialog Mix & Theme -->
+    <dimen name="mix_dialog_width">360dp</dimen>
+    <dimen name="theme_dialog_width">460dp</dimen>
+    <dimen name="theme_dialog_padding">20dp</dimen>
+    <dimen name="theme_card_width">99dp</dimen>
+    <dimen name="theme_card_height">118dp</dimen>
+    <dimen name="theme_card_gap">8dp</dimen>
+    <dimen name="theme_card_pad">8dp</dimen>
+    <dimen name="theme_thumb_cell">18dp</dimen>
+    <dimen name="theme_thumb_gap">3dp</dimen>
+    <dimen name="text_theme_title">18sp</dimen>
+    <dimen name="text_theme_name">12sp</dimen>
+    <dimen name="text_theme_sub">9sp</dimen>
+    <dimen name="radius_theme_card">12dp</dimen>
+
+    <!-- S5 Pause Overlay -->
+    <dimen name="pause_dialog_width">320dp</dimen>
+    <dimen name="pause_dialog_pad_h">20dp</dimen>
+    <dimen name="pause_dialog_pad_v">18dp</dimen>
+    <dimen name="pause_title_size">20sp</dimen>
+    <dimen name="pause_btn_height">48dp</dimen>
+    <dimen name="pause_btn_primary_height">51dp</dimen>
+    <dimen name="pause_btn_text">12sp</dimen>
+    <dimen name="pause_toggle_size">48dp</dimen>
+    <dimen name="pause_toggle_icon">24dp</dimen>
+
+    <!-- S6 Result -->
+    <dimen name="result_col_gap">20dp</dimen>
+    <dimen name="result_title_size">30sp</dimen>
+    <dimen name="result_sub_size">13sp</dimen>
+    <dimen name="result_stars_size">30sp</dimen>
+    <dimen name="result_score_label_size">11sp</dimen>
+    <dimen name="result_score_size">28sp</dimen>
+    <dimen name="result_total_size">12sp</dimen>
+    <dimen name="result_detail_width">216dp</dimen>
+    <dimen name="result_detail_gap">10dp</dimen>
+    <dimen name="result_stats_pad">14dp</dimen>
+    <dimen name="result_stats_radius">12dp</dimen>
+    <dimen name="result_stats_text">12sp</dimen>
+    <dimen name="result_cta_height">51dp</dimen>
+    <dimen name="result_cta_text">12sp</dimen>
+    <dimen name="result_circle_btn">48dp</dimen>
+    <dimen name="result_circle_icon">22dp</dimen>
+    <dimen name="text_result_score">28sp</dimen>
+</resources>

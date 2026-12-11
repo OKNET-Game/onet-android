@@ -28,6 +28,7 @@ class UserPreferencesRepository(private val context: Context) {
         val ACTIVE_THEME_NAME = stringPreferencesKey("active_theme_name")
         val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
         val MUSIC_ENABLED = booleanPreferencesKey("music_enabled")
+        val VIBRATION_ENABLED = booleanPreferencesKey("vibration_enabled")
 
         fun bestScoreKey(level: Int) = intPreferencesKey("best_score_level_$level")
     }
@@ -49,6 +50,7 @@ class UserPreferencesRepository(private val context: Context) {
                 prefs[Keys.ACTIVE_THEME_NAME] = DEFAULT_THEME_NAME
                 prefs[Keys.SOUND_ENABLED] = true
                 prefs[Keys.MUSIC_ENABLED] = true
+                prefs[Keys.VIBRATION_ENABLED] = true
             }
         } else {
             current
@@ -62,6 +64,54 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun resetAllData(): LocalUserData {
         context.oknetDataStore.edit { it.clear() }
         return loadOrInitialize()
+    }
+
+    /**
+     * Menyimpan hasil penyelesaian level (skor & progres unlock level berikutnya).
+     */
+    suspend fun recordLevelResult(level: Int, scoreGained: Int, stars: Int): Boolean {
+        var isNewBest = false
+        context.oknetDataStore.edit { prefs ->
+            val oldBest = prefs[Keys.bestScoreKey(level)] ?: 0
+            if (scoreGained > oldBest) {
+                prefs[Keys.bestScoreKey(level)] = scoreGained
+                isNewBest = true
+            }
+            val currentUnlocked = prefs[Keys.UNLOCKED_LEVEL] ?: 1
+            if (level >= currentUnlocked && level < MAX_LEVEL) {
+                prefs[Keys.UNLOCKED_LEVEL] = level + 1
+            }
+            val currentScore = prefs[Keys.CUMULATIVE_SCORE] ?: 0
+            prefs[Keys.CUMULATIVE_SCORE] = currentScore + scoreGained
+        }
+        return isNewBest
+    }
+
+    /**
+     * Mengganti nama tema aktif.
+     */
+    suspend fun setActiveTheme(themeName: String) {
+        context.oknetDataStore.edit { prefs ->
+            prefs[Keys.ACTIVE_THEME_NAME] = themeName
+        }
+    }
+
+    suspend fun setSoundEnabled(enabled: Boolean) {
+        context.oknetDataStore.edit { prefs ->
+            prefs[Keys.SOUND_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setMusicEnabled(enabled: Boolean) {
+        context.oknetDataStore.edit { prefs ->
+            prefs[Keys.MUSIC_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setVibrationEnabled(enabled: Boolean) {
+        context.oknetDataStore.edit { prefs ->
+            prefs[Keys.VIBRATION_ENABLED] = enabled
+        }
     }
 
     private fun mapPreferences(prefs: Preferences): LocalUserData {
@@ -79,7 +129,8 @@ class UserPreferencesRepository(private val context: Context) {
             activeThemeId = prefs[Keys.ACTIVE_THEME_ID]?.ifBlank { DEFAULT_THEME_ID } ?: DEFAULT_THEME_ID,
             activeThemeName = prefs[Keys.ACTIVE_THEME_NAME]?.ifBlank { DEFAULT_THEME_NAME } ?: DEFAULT_THEME_NAME,
             soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
-            musicEnabled = prefs[Keys.MUSIC_ENABLED] ?: true
+            musicEnabled = prefs[Keys.MUSIC_ENABLED] ?: true,
+            vibrationEnabled = prefs[Keys.VIBRATION_ENABLED] ?: true
         )
     }
 

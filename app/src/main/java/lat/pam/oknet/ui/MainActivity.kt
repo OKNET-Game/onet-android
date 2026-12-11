@@ -1,5 +1,6 @@
 package lat.pam.oknet.ui
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -8,9 +9,13 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import lat.pam.oknet.R
 import lat.pam.oknet.data.LocalUserData
+import lat.pam.oknet.data.UserPreferencesRepository
 import lat.pam.oknet.databinding.ActivityMainBinding
 import lat.pam.oknet.theme.ActiveTheme
 
@@ -89,12 +94,7 @@ class MainActivity : AppCompatActivity(), AppNavigator {
     }
 
     override fun openGameplay(level: Int) {
-        navigateTo(
-            DestinationPlaceholderFragment.newInstance(
-                DestinationPlaceholderFragment.Destination.GAMEPLAY,
-                level
-            )
-        )
+        startActivity(GameActivity.newIntent(this, level))
     }
 
     override fun openLevelSelect() {
@@ -129,11 +129,48 @@ class MainActivity : AppCompatActivity(), AppNavigator {
         supportFragmentManager.popBackStack()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (currentUserData != null) {
+            lifecycleScope.launch {
+                runCatching { UserPreferencesRepository(applicationContext).loadOrInitialize() }
+                    .onSuccess { updated ->
+                        currentUserData = updated
+                        when (val current = supportFragmentManager.findFragmentById(R.id.fragment_container)) {
+                            is HomeFragment -> current.refreshUserData()
+                            is LevelSelectFragment -> current.refreshUserData()
+                        }
+                    }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        when (intent.getStringExtra(EXTRA_RETURN_DEST)) {
+            DEST_HOME -> supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+            DEST_LEVELS -> {
+                val top = supportFragmentManager.findFragmentById(R.id.fragment_container)
+                if (top !is LevelSelectFragment) {
+                    supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                    openLevelSelect()
+                }
+            }
+        }
+    }
+
     private fun navigateTo(fragment: Fragment) {
         supportFragmentManager.commit(allowStateLoss = true) {
             setReorderingAllowed(true)
             replace(R.id.fragment_container, fragment)
             addToBackStack(null)
         }
+    }
+
+    companion object {
+        const val EXTRA_RETURN_DEST = "return_dest"
+        const val DEST_HOME = "home"
+        const val DEST_LEVELS = "levels"
     }
 }

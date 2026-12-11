@@ -3,7 +3,7 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- OKnet Design Tokens (Mockup exact colors) -->
+    <!-- OKnet Design Tokens (Home & Level Select) -->
     <color name="bg">#FF14182E</color>
     <color name="surface">#FF293056</color>
     <color name="surface_variant">#FF1F2444</color>
@@ -13,27 +13,32 @@
     <color name="palu">#FFFFB800</color>
     <color name="on_surface">#FFF5F7FF</color>
     <color name="on_surface_muted">#FFAAB3DA</color>
-    <color name="tile_bg">#FFFFF3D6</color>
-    <color name="tile_border">#FFE6C57F</color>
     <color name="danger">#FFEF5350</color>
     <color name="warning">#FFFFB74D</color>
 
-    <!-- Aliases used by layouts -->
-    <color name="ok_bg">#FF14182E</color>
-    <color name="ok_bg_deep">#FF0E1122</color>
-    <color name="ok_surface">#FF293056</color>
-    <color name="ok_surface_variant">#FF1F2444</color>
+    <!-- Figma Design Tokens (S1, S4, S5, S6 exact values) -->
+    <color name="tile_bg">#FFFFF4E0</color>
+    <color name="tile_border">#FFE8D9BD</color>
+    <color name="tile_palu">#FFFFC83D</color>
+    <color name="tile_palu_border">#FFB8860B</color>
+    <color name="tile_palu_fill">#FFFFE9A8</color>
+    <color name="ok_timer_low">#FFFF4D6D</color>
+
+    <color name="ok_bg">#FF1E2140</color>
+    <color name="ok_bg_deep">#FF161934</color>
+    <color name="ok_surface">#FF2A2E55</color>
+    <color name="ok_surface_variant">#FF353A6B</color>
     <color name="ok_ripple">#33FFFFFF</color>
-    <color name="ok_accent">#FF3EC9A7</color>
-    <color name="ok_on_surface">#FFF5F7FF</color>
-    <color name="ok_on_surface_muted">#FFAAB3DA</color>
-    <color name="ok_on_primary">#FFFFFFFF</color>
-    <color name="ok_primary">#FF4E5CE6</color>
-    <color name="ok_primary_shadow">#FF3B47BD</color>
-    <color name="ok_scrim">#80000000</color>
-    <color name="ok_star">#FFFFB800</color>
-    <color name="ok_success">#FF4CAF50</color>
-    <color name="ok_danger">#FFEF5350</color>
-    <color name="ok_warning">#FFFFB74D</color>
-    <color name="ok_warning_tint">#33FFB74D</color>
+    <color name="ok_accent">#FF35C2B5</color>
+    <color name="ok_on_surface">#FFFFFFFF</color>
+    <color name="ok_on_surface_muted">#FFB7BBE0</color>
+    <color name="ok_on_primary">#FF1E2140</color>
+    <color name="ok_primary">#FFFFB300</color>
+    <color name="ok_primary_shadow">#FFB37D00</color>
+    <color name="ok_scrim">#A30B0D1F</color>
+    <color name="ok_star">#FFFFC857</color>
+    <color name="ok_success">#FF4ADE80</color>
+    <color name="ok_danger">#FFFF4D6D</color>
+    <color name="ok_warning">#FFFFC857</color>
+    <color name="ok_warning_tint">#33FFC857</color>
 </resources>

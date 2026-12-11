@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- S4 Gameplay -->
+    <string name="game_score_label">Score</string>
+    <string name="game_toast_no_hints">No hints left for this level.</string>
+    <string name="game_toast_no_mix">Mix can be used only once per level.</string>
+    <string name="game_toast_hammer_tip">Gold-framed tiles are worth 40 pts. Match the pair!</string>
+    <string name="game_banner_shuffling">↻  No pairs left. Shuffling the board…</string>
+    <string name="game_mix_title">Shuffle all tiles?</string>
+    <string name="game_mix_body">Mix can be used only once per level.</string>
+    <string name="game_mix_confirm">Shuffle</string>
+    <string name="game_theme_title">Change theme</string>
+    <string name="game_theme_sub">Tile positions stay the same. Only the pictures change.</string>
+    <string name="game_theme_use">Use theme</string>
+    <string name="theme_default_tag">Default</string>
+    <string name="theme_active">Active</string>
+    <string name="theme_progress">%1$d/%2$d images</string>
+    <string name="theme_incomplete">%1$d/%2$d · Incomplete</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_hint">Hint</string>
+    <string name="cd_mix">Mix</string>
+    <string name="cd_theme">Change theme</string>
+
+    <!-- S5 Pause Overlay -->
+    <string name="game_pause_title">Paused</string>
+    <string name="game_resume">Resume</string>
+    <string name="game_restart">Restart</string>
+    <string name="game_quit">Exit to Levels</string>
+    <string name="game_quit_confirm_title">Exit this level?</string>
+    <string name="game_quit_confirm_body">Current progress in this level will be lost.</string>
+    <string name="game_quit_confirm_action">Exit</string>
+    <string name="cd_sound_toggle">Toggle sound effects</string>
+    <string name="cd_music_toggle">Toggle music</string>
+    <string name="cd_vibration_toggle">Toggle vibration</string>
+
+    <!-- S6 Result -->
+    <string name="result_win_heading">YOU WIN!</string>
+    <string name="result_final_heading">CONGRATS!</string>
+    <string name="result_lose_heading">TIME\'S UP</string>
+    <string name="result_no_moves_heading">NO MOVES</string>
+    <string name="result_win_sub">Level %1$d complete</string>
+    <string name="result_final_sub">Final level complete</string>
+    <string name="result_lose_sub">Level %1$d failed</string>
+    <string name="result_level_score_label">Level score</string>
+    <string name="result_level_score_value">+ %1$s</string>
+    <string name="result_total_score">Total score  %1$s</string>
+    <string name="result_stat_time_left">Time left</string>
+    <string name="result_stat_matches">Matches</string>
+    <string name="result_stat_hammer">Hammer pairs</string>
+    <string name="result_stat_items">Items used</string>
+    <string name="result_items_value">Hint %1$d · Mix %2$d</string>
+    <string name="result_new_best">New best!</string>
+    <string name="result_next">Next Level</string>
+    <string name="result_retry">Retry Level</string>
+    <string name="cd_result_restart">Restart level</string>
+    <string name="cd_result_levels">Level select</string>
+    <string name="cd_result_home">Home</string>
+</resources>

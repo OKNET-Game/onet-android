@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Area sentuh 44 dp, lingkaran terlihat lebih kecil (phone 32 dp, tablet 44 dp). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/ok_ripple">
+    <item>
+        <inset
+            android:insetLeft="@dimen/hud_pause_inset"
+            android:insetTop="@dimen/hud_pause_inset"
+            android:insetRight="@dimen/hud_pause_inset"
+            android:insetBottom="@dimen/hud_pause_inset">
+            <shape android:shape="oval">
+                <solid android:color="@color/ok_surface_variant" />
+            </shape>
+        </inset>
+    </item>
+</ripple>

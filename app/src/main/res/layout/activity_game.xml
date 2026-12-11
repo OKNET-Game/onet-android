@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S4 Gameplay (phone 915×412). Padding root diatur di GameActivity (game_pad_* + safe area). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/gameRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ok_bg"
+    android:clipChildren="false">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical">
+
+        <!-- Top HUD -->
+        <LinearLayout
+            android:id="@+id/hud"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/hud_height"
+            android:clipChildren="false"
+            android:divider="@drawable/divider_hud_gap"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:showDividers="middle">
+
+            <ImageButton
+                android:id="@+id/btnPause"
+                android:layout_width="@dimen/hud_pause_hit"
+                android:layout_height="@dimen/hud_pause_hit"
+                android:layout_marginStart="@dimen/hud_pause_margin"
+                android:layout_marginEnd="@dimen/hud_pause_margin"
+                android:background="@drawable/bg_pause_button"
+                android:contentDescription="@string/cd_pause"
+                android:scaleType="center"
+                android:src="@drawable/ic_pause" />
+
+            <TextView
+                android:id="@+id/txtLevel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_bold"
+                android:includeFontPadding="false"
+                android:textColor="@color/ok_on_surface"
+                android:textSize="@dimen/text_hud_level"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:divider="@drawable/divider_hud_gap"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:showDividers="middle">
+
+                <ProgressBar
+                    android:id="@+id/timerBar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/timer_height"
+                    android:layout_weight="1"
+                    android:max="1000"
+                    android:progress="1000"
+                    android:progressDrawable="@drawable/progress_timer" />
+
+                <TextView
+                    android:id="@+id/txtTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_bold"
+                    android:includeFontPadding="false"
+                    android:minWidth="@dimen/hud_time_min_width"
+                    android:textColor="@color/ok_on_surface"
+                    android:textSize="@dimen/text_hud_time"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:divider="@drawable/divider_score_gap"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:showDividers="middle">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter"
+                    android:includeFontPadding="false"
+                    android:text="@string/game_score_label"
+                    android:textColor="@color/ok_on_surface_muted"
+                    android:textSize="@dimen/text_hud_label" />
+
+                <TextView
+                    android:id="@+id/txtScore"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_bold"
+                    android:includeFontPadding="false"
+                    android:text="0"
+                    android:textColor="@color/ok_on_surface"
+                    android:textSize="@dimen/text_hud_score"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Body: Board 16×8 + Right rail (Hint, Mix, Theme) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/hud_body_gap"
+            android:layout_weight="1"
+            android:clipChildren="false"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:id="@+id/boardHost"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clipChildren="false">
+
+                <lat.pam.oknet.ui.BoardView
+                    android:id="@+id/board"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:id="@+id/rail"
+                android:layout_width="@dimen/item_button"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/rail_gap"
+                android:clipChildren="false"
+                android:divider="@drawable/divider_item_gap"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:showDividers="middle">
+
+                <include layout="@layout/include_item_buttons" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <include layout="@layout/include_game_overlays" />
+</FrameLayout>

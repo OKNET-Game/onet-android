@@ -1,28 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PLACEHOLDER: timpa dengan export SVG Figma node "icon/levels" (74:5192). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="26dp"
-    android:height="26dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:width="22dp"
+    android:height="22dp"
+    android:viewportWidth="22"
+    android:viewportHeight="22">
     <path
-        android:pathData="M5,4 h4 a1,1 0 0 1 1,1 v4 a1,1 0 0 1 -1,1 h-4 a1,1 0 0 1 -1,-1 v-4 a1,1 0 0 1 1,-1 z"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="1.8"
+        android:pathData="M4.5833,3.6667H8.25C8.7563,3.6667 9.1667,4.0771 9.1667,4.5833V8.25C9.1667,8.7563 8.7563,9.1667 8.25,9.1667H4.5833C4.0771,9.1667 3.6667,8.7563 3.6667,8.25V4.5833C3.6667,4.0771 4.0771,3.6667 4.5833,3.6667Z"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M15,4 h4 a1,1 0 0 1 1,1 v4 a1,1 0 0 1 -1,1 h-4 a1,1 0 0 1 -1,-1 v-4 a1,1 0 0 1 1,-1 z"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="1.8"
+        android:pathData="M13.75,3.6667H17.4167C17.9229,3.6667 18.3333,4.0771 18.3333,4.5833V8.25C18.3333,8.7563 17.9229,9.1667 17.4167,9.1667H13.75C13.2437,9.1667 12.8333,8.7563 12.8333,8.25V4.5833C12.8333,4.0771 13.2437,3.6667 13.75,3.6667Z"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M5,14 h4 a1,1 0 0 1 1,1 v4 a1,1 0 0 1 -1,1 h-4 a1,1 0 0 1 -1,-1 v-4 a1,1 0 0 1 1,-1 z"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="1.8"
+        android:pathData="M4.5833,12.8333H8.25C8.7563,12.8333 9.1667,13.2437 9.1667,13.75V17.4167C9.1667,17.9229 8.7563,18.3333 8.25,18.3333H4.5833C4.0771,18.3333 3.6667,17.9229 3.6667,17.4167V13.75C3.6667,13.2437 4.0771,12.8333 4.5833,12.8333Z"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M15,14 h4 a1,1 0 0 1 1,1 v4 a1,1 0 0 1 -1,1 h-4 a1,1 0 0 1 -1,-1 v-4 a1,1 0 0 1 1,-1 z"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="1.8"
+        android:pathData="M13.75,12.8333H17.4167C17.9229,12.8333 18.3333,13.2437 18.3333,13.75V17.4167C18.3333,17.9229 17.9229,18.3333 17.4167,18.3333H13.75C13.2437,18.3333 12.8333,17.9229 12.8333,17.4167V13.75C12.8333,13.2437 13.2437,12.8333 13.75,12.8333Z"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

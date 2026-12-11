@@ -1,17 +1,22 @@
 package lat.pam.oknet
 
+import lat.pam.oknet.game.GameSession
 import org.junit.Test
-
 import org.junit.Assert.*
 
-/**
- * Example local unit test, which will execute on the development machine (host).
- *
- * See [testing documentation](http://d.android.com/tools/testing).
- */
 class ExampleUnitTest {
     @Test
     fun addition_isCorrect() {
         assertEquals(4, 2 + 2)
+    }
+
+    @Test
+    fun gameSession_initialization_succeedsForAllLevels() {
+        for (level in 1..10) {
+            val session = GameSession(level)
+            assertNotNull(session.board)
+            assertEquals(128, session.board.tileCount)
+            assertFalse(session.isCleared)
+        }
     }
 }
