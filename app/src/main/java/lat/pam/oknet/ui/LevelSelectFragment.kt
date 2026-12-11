@@ -73,6 +73,14 @@ class LevelSelectFragment : Fragment() {
         renderLevelGrid()
     }
 
+    fun refreshUserData() {
+        if (_binding != null) {
+            val score = (activity as? AppNavigator)?.currentUserData?.cumulativeScore ?: 0L
+            binding.tvScoreChipValue.text = java.text.NumberFormat.getIntegerInstance().format(score)
+            renderLevelGrid()
+        }
+    }
+
     private fun renderLevelGrid() {
         val navigator = activity as? AppNavigator
         val userData = navigator?.currentUserData

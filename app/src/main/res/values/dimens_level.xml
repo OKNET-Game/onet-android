@@ -1,35 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- S3 Level Select — ukuran PHONE (915×412). Tablet: values-sw800dp/dimens_level.xml -->
+<!-- S3 Level Select — ukuran TABLET (1280×800), nilai dari frame Figma. -->
 <resources>
-    <!-- Top bar -->
-    <dimen name="back_button_size">44dp</dimen>
-    <dimen name="topbar_gap">10dp</dimen>
-    <dimen name="topbar_pad_bottom">2dp</dimen>
-    <dimen name="level_top_gap">6dp</dimen>
-    <dimen name="text_back_arrow">16sp</dimen>
-    <dimen name="text_screen_title">18sp</dimen>
+    <dimen name="back_button_size">55dp</dimen>
+    <dimen name="topbar_gap">13dp</dimen>
+    <dimen name="topbar_pad_bottom">3dp</dimen>
+    <dimen name="level_top_gap">8dp</dimen>
+    <dimen name="text_back_arrow">20sp</dimen>
+    <dimen name="text_screen_title">23sp</dimen>
 
-    <!-- Grid & kartu -->
-    <dimen name="level_grid_gap">10dp</dimen>
-    <dimen name="level_card_pad">8dp</dimen>
-    <dimen name="level_card_gap">3dp</dimen>
-    <dimen name="level_mech_size">40dp</dimen>
-    <dimen name="text_level_title">13sp</dimen>
-    <dimen name="text_level_mech">17sp</dimen>
-    <dimen name="text_level_mech_small">13sp</dimen> <!-- ikon 2 simbol: →← ↑↓ -->
-    <dimen name="text_level_status">11sp</dimen>
-    <dimen name="text_level_stars">11sp</dimen>
-    <dimen name="radius_level_card">12dp</dimen>
+    <dimen name="level_grid_gap">13dp</dimen>
+    <dimen name="level_card_pad">10dp</dimen>
+    <dimen name="level_card_gap">4dp</dimen>
+    <dimen name="level_mech_size">50dp</dimen>
+    <dimen name="text_level_title">16sp</dimen>
+    <dimen name="text_level_mech">21sp</dimen>
+    <dimen name="text_level_mech_small">16sp</dimen>
+    <dimen name="text_level_status">14sp</dimen>
+    <dimen name="text_level_stars">14sp</dimen>
+    <dimen name="radius_level_card">16dp</dimen>
 
-    <!-- Preview mekanik 1 detik -->
-    <dimen name="preview_width">420dp</dimen>
-    <dimen name="preview_pad">16dp</dimen>
-    <dimen name="preview_gap">10dp</dimen>
-    <dimen name="preview_anim_width">380dp</dimen>
-    <dimen name="preview_anim_height">110dp</dimen>
-    <dimen name="preview_bar_height">6dp</dimen>
-    <dimen name="radius_preview_anim">12dp</dimen>
-    <dimen name="text_preview_title">15sp</dimen>
-    <dimen name="text_preview_anim">9sp</dimen>
-    <dimen name="text_preview_status">11sp</dimen>
+    <dimen name="preview_width">525dp</dimen>
+    <dimen name="preview_pad">20dp</dimen>
+    <dimen name="preview_gap">12.5dp</dimen>
+    <dimen name="preview_anim_width">475dp</dimen>
+    <dimen name="preview_anim_height">138dp</dimen>
+    <dimen name="preview_bar_height">8dp</dimen>
+    <dimen name="radius_preview_anim">15dp</dimen>
+    <dimen name="text_preview_title">19sp</dimen>
+    <dimen name="text_preview_anim">11sp</dimen>
+    <dimen name="text_preview_status">14sp</dimen>
 </resources>

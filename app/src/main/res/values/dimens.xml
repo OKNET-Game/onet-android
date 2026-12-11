@@ -29,5 +29,7 @@
     <dimen name="dialog_gap">12dp</dimen>
     <dimen name="btn_height">40dp</dimen>
     <dimen name="btn_primary_height">44dp</dimen>
+    <dimen name="btn_pad_h">16dp</dimen>
+    <dimen name="text_btn">14sp</dimen>
     <dimen name="dialog_button_gap">8dp</dimen>
 </resources>

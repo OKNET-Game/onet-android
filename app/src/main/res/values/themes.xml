@@ -30,4 +30,13 @@
         <item name="android:textSize">12sp</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
+
+    <style name="Widget.OKnet.Badge" parent="">
+        <item name="android:layout_width">@dimen/badge_size</item>
+        <item name="android:layout_height">@dimen/badge_size</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/ok_on_primary</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 </resources>

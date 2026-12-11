@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/themeCard"
+    android:layout_width="@dimen/theme_card_width"
+    android:layout_height="@dimen/theme_card_height"
+    android:background="@drawable/bg_theme_card"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="@dimen/theme_card_pad">
+
+    <lat.pam.oknet.ui.ThemeThumbView
+        android:id="@+id/themeThumb"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/themeName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="@color/ok_on_surface"
+        android:textSize="@dimen/text_theme_name"
+        android:fontFamily="sans-serif-medium"
+        android:includeFontPadding="false" />
+
+    <TextView
+        android:id="@+id/themeSub"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="@color/ok_on_surface_muted"
+        android:textSize="@dimen/text_theme_sub"
+        android:includeFontPadding="false" />
+
+    <TextView
+        android:id="@+id/themeBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_theme_badge"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:paddingTop="1dp"
+        android:paddingBottom="1dp"
+        android:text="@string/theme_active"
+        android:textColor="@color/ok_on_primary"
+        android:textSize="@dimen/text_theme_sub"
+        android:textStyle="bold"
+        android:includeFontPadding="false" />
+</LinearLayout>

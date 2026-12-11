@@ -38,6 +38,13 @@ class HomeFragment : Fragment() {
         startTileIdleAnimation()
     }
 
+    fun refreshUserData() {
+        if (_binding != null) {
+            bindUserState()
+            setupNavigation()
+        }
+    }
+
     private fun bindUserState() {
         val navigator = activity as? AppNavigator
         val user = navigator?.currentUserData

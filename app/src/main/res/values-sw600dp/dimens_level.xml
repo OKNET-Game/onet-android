@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S3 Level Select (Tablet 1280x800, skala ~1.25x sesuai PRD §7) -->
+<resources>
+    <dimen name="s3_screen_pad_h">32dp</dimen>
+    <dimen name="s3_screen_pad_v">20dp</dimen>
+    <dimen name="s3_grid_gap">14dp</dimen>
+    <dimen name="s3_card_pad">14dp</dimen>
+    <dimen name="s3_mech_icon_size">52dp</dimen>
+    <dimen name="s3_status_icon_size">24dp</dimen>
+    <dimen name="s3_card_level_text">18sp</dimen>
+    <dimen name="s3_card_mech_text">14sp</dimen>
+    <dimen name="s3_card_score_text">13sp</dimen>
+    <dimen name="s3_preview_tile_size">48dp</dimen>
+
+    <!-- Top bar -->
+    <dimen name="back_button_size">44dp</dimen>
+    <dimen name="topbar_gap">10dp</dimen>
+    <dimen name="topbar_pad_bottom">2dp</dimen>
+    <dimen name="level_top_gap">6dp</dimen>
+    <dimen name="text_back_arrow">16sp</dimen>
+    <dimen name="text_screen_title">18sp</dimen>
+
+    <!-- Grid & kartu -->
+    <dimen name="level_grid_gap">10dp</dimen>
+    <dimen name="level_card_pad">8dp</dimen>
+    <dimen name="level_card_gap">3dp</dimen>
+    <dimen name="level_mech_size">40dp</dimen>
+    <dimen name="text_level_title">13sp</dimen>
+    <dimen name="text_level_mech">17sp</dimen>
+    <dimen name="text_level_mech_small">13sp</dimen>
+    <dimen name="text_level_status">11sp</dimen>
+    <dimen name="text_level_stars">11sp</dimen>
+    <dimen name="radius_level_card">12dp</dimen>
+
+    <!-- Preview mekanik 1 detik -->
+    <dimen name="preview_width">420dp</dimen>
+    <dimen name="preview_pad">16dp</dimen>
+    <dimen name="preview_gap">10dp</dimen>
+    <dimen name="preview_anim_width">380dp</dimen>
+    <dimen name="preview_anim_height">110dp</dimen>
+    <dimen name="preview_bar_height">6dp</dimen>
+    <dimen name="radius_preview_anim">12dp</dimen>
+    <dimen name="text_preview_title">15sp</dimen>
+    <dimen name="text_preview_anim">9sp</dimen>
+    <dimen name="text_preview_status">11sp</dimen>
+</resources>

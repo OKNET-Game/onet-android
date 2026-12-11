@@ -1,0 +1,770 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Overlay S4 (banner, toast, Mix, Theme, QuitConfirm) + S5 Pause Overlay + S6 Result. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <TextView
+        android:id="@+id/bannerShuffle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="@dimen/banner_top"
+        android:background="@drawable/bg_banner_pill"
+        android:fontFamily="@font/inter_semibold"
+        android:includeFontPadding="false"
+        android:paddingStart="@dimen/overlay_pad_h"
+        android:paddingTop="@dimen/overlay_pad_v"
+        android:paddingEnd="@dimen/overlay_pad_h"
+        android:paddingBottom="@dimen/overlay_pad_v"
+        android:text="@string/game_banner_shuffling"
+        android:textColor="@color/ok_on_surface"
+        android:textSize="@dimen/text_banner"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/toast"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="@dimen/toast_bottom"
+        android:background="@drawable/bg_toast"
+        android:fontFamily="@font/inter"
+        android:includeFontPadding="false"
+        android:paddingStart="@dimen/overlay_pad_h"
+        android:paddingTop="@dimen/overlay_pad_v"
+        android:paddingEnd="@dimen/overlay_pad_h"
+        android:paddingBottom="@dimen/overlay_pad_v"
+        android:textColor="@color/ok_on_surface"
+        android:textSize="@dimen/text_banner"
+        android:visibility="gone" />
+
+    <!-- Dialog Mix -->
+    <FrameLayout
+        android:id="@+id/overlayMix"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ok_scrim"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="@dimen/mix_dialog_width"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_dialog"
+            android:divider="@drawable/divider_dialog_gap"
+            android:elevation="8dp"
+            android:orientation="vertical"
+            android:padding="@dimen/dialog_padding"
+            android:showDividers="middle">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_bold"
+                android:text="@string/game_mix_title"
+                android:textColor="@color/ok_on_surface"
+                android:textSize="@dimen/text_dialog_title"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter"
+                android:text="@string/game_mix_body"
+                android:textColor="@color/ok_on_surface_muted"
+                android:textSize="@dimen/text_dialog_body" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:divider="@drawable/divider_dialog_button_gap"
+                android:gravity="end"
+                android:orientation="horizontal"
+                android:showDividers="middle">
+
+                <TextView
+                    android:id="@+id/btnMixCancel"
+                    style="@style/Widget.OKnet.ButtonText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/btn_height"
+                    android:background="@drawable/bg_secondary_button"
+                    android:fontFamily="@font/inter_semibold"
+                    android:text="@string/action_cancel"
+                    android:textColor="@color/ok_on_surface" />
+
+                <TextView
+                    android:id="@+id/btnMixConfirm"
+                    style="@style/Widget.OKnet.ButtonText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/btn_primary_height"
+                    android:background="@drawable/bg_primary_button"
+                    android:fontFamily="@font/inter_semibold"
+                    android:paddingBottom="3dp"
+                    android:text="@string/game_mix_confirm"
+                    android:textColor="@color/ok_on_primary" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Dialog Theme -->
+    <FrameLayout
+        android:id="@+id/overlayTheme"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ok_scrim"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="@dimen/theme_dialog_width"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_dialog"
+            android:divider="@drawable/divider_dialog_gap"
+            android:elevation="8dp"
+            android:orientation="vertical"
+            android:padding="@dimen/theme_dialog_padding"
+            android:showDividers="middle">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_bold"
+                android:text="@string/game_theme_title"
+                android:textColor="@color/ok_on_surface"
+                android:textSize="@dimen/text_theme_title"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter"
+                android:text="@string/game_theme_sub"
+                android:textColor="@color/ok_on_surface_muted"
+                android:textSize="@dimen/text_dialog_body" />
+
+            <LinearLayout
+                android:id="@+id/themeList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:divider="@drawable/divider_theme_gap"
+                android:gravity="center_horizontal"
+                android:orientation="horizontal"
+                android:showDividers="middle" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:divider="@drawable/divider_dialog_button_gap"
+                android:gravity="end|center_vertical"
+                android:orientation="horizontal"
+                android:showDividers="middle">
+
+                <TextView
+                    android:id="@+id/btnThemeCancel"
+                    style="@style/Widget.OKnet.ButtonText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/btn_height"
+                    android:fontFamily="@font/inter_semibold"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:text="@string/action_cancel"
+                    android:textColor="@color/ok_accent" />
+
+                <TextView
+                    android:id="@+id/btnThemeUse"
+                    style="@style/Widget.OKnet.ButtonText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/btn_primary_height"
+                    android:background="@drawable/bg_primary_button"
+                    android:fontFamily="@font/inter_semibold"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:paddingBottom="3dp"
+                    android:text="@string/game_theme_use"
+                    android:textColor="@color/ok_on_primary" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- S5 Pause Overlay -->
+    <FrameLayout
+        android:id="@+id/overlayPause"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ok_scrim"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="@dimen/pause_dialog_width"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_dialog"
+            android:elevation="10dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/pause_dialog_pad_h"
+            android:paddingTop="@dimen/pause_dialog_pad_v"
+            android:paddingEnd="@dimen/pause_dialog_pad_h"
+            android:paddingBottom="@dimen/pause_dialog_pad_v">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_bold"
+                android:includeFontPadding="false"
+                android:text="@string/game_pause_title"
+                android:textColor="@color/ok_on_surface"
+                android:textSize="@dimen/pause_title_size"
+                android:textStyle="bold" />
+
+            <!-- Main actions: Restart + Resume -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/btnPauseRestart"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/pause_btn_height"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_secondary_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_restart" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:includeFontPadding="false"
+                        android:text="@string/game_restart"
+                        android:textColor="@color/ok_on_surface"
+                        android:textSize="@dimen/pause_btn_text" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/btnPauseResume"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/pause_btn_primary_height"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_primary_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingBottom="3dp">
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_play" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:includeFontPadding="false"
+                        android:text="@string/game_resume"
+                        android:textColor="@color/ok_on_primary"
+                        android:textSize="@dimen/pause_btn_text" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Quick toggles: Sound, Music, Vibration -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/btnPauseSound"
+                    android:layout_width="@dimen/pause_toggle_size"
+                    android:layout_height="@dimen/pause_toggle_size"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_secondary_button"
+                    android:clickable="true"
+                    android:contentDescription="@string/cd_sound_toggle"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:id="@+id/iconPauseSound"
+                        android:layout_width="@dimen/pause_toggle_icon"
+                        android:layout_height="@dimen/pause_toggle_icon"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_sound" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/btnPauseMusic"
+                    android:layout_width="@dimen/pause_toggle_size"
+                    android:layout_height="@dimen/pause_toggle_size"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_secondary_button"
+                    android:clickable="true"
+                    android:contentDescription="@string/cd_music_toggle"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:id="@+id/iconPauseMusic"
+                        android:layout_width="@dimen/pause_toggle_icon"
+                        android:layout_height="@dimen/pause_toggle_icon"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_music" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/btnPauseVibration"
+                    android:layout_width="@dimen/pause_toggle_size"
+                    android:layout_height="@dimen/pause_toggle_size"
+                    android:background="@drawable/bg_secondary_button"
+                    android:clickable="true"
+                    android:contentDescription="@string/cd_vibration_toggle"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:id="@+id/iconPauseVibration"
+                        android:layout_width="@dimen/pause_toggle_icon"
+                        android:layout_height="@dimen/pause_toggle_icon"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_vibration" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <!-- Exit to Levels (subtle link so user can leave level via confirmation dialog) -->
+            <TextView
+                android:id="@+id/btnPauseQuit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/inter_semibold"
+                android:gravity="center"
+                android:minHeight="44dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="@string/game_quit"
+                android:textColor="@color/ok_on_surface_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- S14 Confirm Quit during gameplay -->
+    <FrameLayout
+        android:id="@+id/overlayQuitConfirm"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ok_scrim"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="@dimen/mix_dialog_width"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_dialog"
+            android:divider="@drawable/divider_dialog_gap"
+            android:elevation="12dp"
+            android:orientation="vertical"
+            android:padding="@dimen/dialog_padding"
+            android:showDividers="middle">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_bold"
+                android:text="@string/game_quit_confirm_title"
+                android:textColor="@color/ok_on_surface"
+                android:textSize="@dimen/text_dialog_title"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter"
+                android:text="@string/game_quit_confirm_body"
+                android:textColor="@color/ok_on_surface_muted"
+                android:textSize="@dimen/text_dialog_body" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:divider="@drawable/divider_dialog_button_gap"
+                android:gravity="end"
+                android:orientation="horizontal"
+                android:showDividers="middle">
+
+                <TextView
+                    android:id="@+id/btnQuitCancel"
+                    style="@style/Widget.OKnet.ButtonText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/btn_height"
+                    android:background="@drawable/bg_secondary_button"
+                    android:fontFamily="@font/inter_semibold"
+                    android:text="@string/action_cancel"
+                    android:textColor="@color/ok_on_surface" />
+
+                <TextView
+                    android:id="@+id/btnQuitConfirm"
+                    style="@style/Widget.OKnet.ButtonText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/btn_height"
+                    android:background="@drawable/bg_danger_pill"
+                    android:fontFamily="@font/inter_semibold"
+                    android:text="@string/game_quit_confirm_action"
+                    android:textColor="@color/ok_on_surface" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- S6 Result (Full screen 2-column landscape) -->
+    <FrameLayout
+        android:id="@+id/overlayResult"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ok_bg"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/resultContent"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/game_pad_h"
+            android:paddingTop="@dimen/game_pad_top"
+            android:paddingEnd="@dimen/game_pad_h"
+            android:paddingBottom="@dimen/game_pad_bottom">
+
+            <!-- Left Column: Status, Stars, Scores -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/txtResultTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_bold"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/ok_primary"
+                    android:textSize="@dimen/result_title_size"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtResultSubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/inter"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/ok_on_surface_muted"
+                    android:textSize="@dimen/result_sub_size" />
+
+                <TextView
+                    android:id="@+id/txtResultStars"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/fredoka_bold"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/ok_warning"
+                    android:textSize="@dimen/result_stars_size" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/inter"
+                    android:includeFontPadding="false"
+                    android:text="@string/result_level_score_label"
+                    android:textColor="@color/ok_on_surface_muted"
+                    android:textSize="@dimen/result_score_label_size" />
+
+                <TextView
+                    android:id="@+id/txtResultScore"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/fredoka_bold"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/ok_on_surface"
+                    android:textSize="@dimen/result_score_size"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtResultTotalScore"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/inter"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/ok_on_surface"
+                    android:textSize="@dimen/result_total_size" />
+
+                <TextView
+                    android:id="@+id/txtResultBest"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_theme_badge"
+                    android:fontFamily="@font/inter_bold"
+                    android:includeFontPadding="false"
+                    android:paddingStart="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
+                    android:text="@string/result_new_best"
+                    android:textColor="@color/ok_on_primary"
+                    android:textSize="11sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Right Column: Stats Card + Primary CTA + Secondary Icon Circles -->
+            <LinearLayout
+                android:layout_width="@dimen/result_detail_width"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/result_col_gap"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <!-- Stats Card -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_stats_card"
+                    android:orientation="vertical"
+                    android:padding="@dimen/result_stats_pad">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/inter"
+                            android:includeFontPadding="false"
+                            android:text="@string/result_stat_time_left"
+                            android:textColor="@color/ok_on_surface_muted"
+                            android:textSize="@dimen/result_stats_text" />
+
+                        <TextView
+                            android:id="@+id/txtResultStatTime"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter_semibold"
+                            android:includeFontPadding="false"
+                            android:textColor="@color/ok_on_surface"
+                            android:textSize="@dimen/result_stats_text" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/inter"
+                            android:includeFontPadding="false"
+                            android:text="@string/result_stat_matches"
+                            android:textColor="@color/ok_on_surface_muted"
+                            android:textSize="@dimen/result_stats_text" />
+
+                        <TextView
+                            android:id="@+id/txtResultStatMatches"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter_semibold"
+                            android:includeFontPadding="false"
+                            android:textColor="@color/ok_on_surface"
+                            android:textSize="@dimen/result_stats_text" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/inter"
+                            android:includeFontPadding="false"
+                            android:text="@string/result_stat_hammer"
+                            android:textColor="@color/ok_on_surface_muted"
+                            android:textSize="@dimen/result_stats_text" />
+
+                        <TextView
+                            android:id="@+id/txtResultStatHammer"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter_semibold"
+                            android:includeFontPadding="false"
+                            android:textColor="@color/ok_on_surface"
+                            android:textSize="@dimen/result_stats_text" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/inter"
+                            android:includeFontPadding="false"
+                            android:text="@string/result_stat_items"
+                            android:textColor="@color/ok_on_surface_muted"
+                            android:textSize="@dimen/result_stats_text" />
+
+                        <TextView
+                            android:id="@+id/txtResultStatItems"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter_semibold"
+                            android:includeFontPadding="false"
+                            android:textColor="@color/ok_on_surface"
+                            android:textSize="@dimen/result_stats_text" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Primary CTA: Next Level (Win) or Retry Level (Lose); GONE on Final Win -->
+                <LinearLayout
+                    android:id="@+id/btnResultPrimary"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/result_cta_height"
+                    android:layout_marginTop="@dimen/result_detail_gap"
+                    android:background="@drawable/bg_primary_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingBottom="3dp">
+
+                    <ImageView
+                        android:id="@+id/iconResultPrimary"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_next" />
+
+                    <TextView
+                        android:id="@+id/txtResultPrimary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:includeFontPadding="false"
+                        android:text="@string/result_next"
+                        android:textColor="@color/ok_on_primary"
+                        android:textSize="@dimen/result_cta_text" />
+                </LinearLayout>
+
+                <!-- Secondary Circular Icon Buttons: Restart (hidden on Lose), Levels, Home -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/result_detail_gap"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:id="@+id/btnResultRestart"
+                        android:layout_width="@dimen/result_circle_btn"
+                        android:layout_height="@dimen/result_circle_btn"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/bg_secondary_button"
+                        android:clickable="true"
+                        android:contentDescription="@string/cd_result_restart"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:layout_width="@dimen/result_circle_icon"
+                            android:layout_height="@dimen/result_circle_icon"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_restart" />
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/btnResultLevels"
+                        android:layout_width="@dimen/result_circle_btn"
+                        android:layout_height="@dimen/result_circle_btn"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/bg_secondary_button"
+                        android:clickable="true"
+                        android:contentDescription="@string/cd_result_levels"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:layout_width="@dimen/result_circle_icon"
+                            android:layout_height="@dimen/result_circle_icon"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_levels" />
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/btnResultHome"
+                        android:layout_width="@dimen/result_circle_btn"
+                        android:layout_height="@dimen/result_circle_btn"
+                        android:background="@drawable/bg_secondary_button"
+                        android:clickable="true"
+                        android:contentDescription="@string/cd_result_home"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:layout_width="@dimen/result_circle_icon"
+                            android:layout_height="@dimen/result_circle_icon"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_home" />
+                    </FrameLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+</merge>
