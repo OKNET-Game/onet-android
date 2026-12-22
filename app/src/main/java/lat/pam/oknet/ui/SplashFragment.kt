@@ -36,6 +36,7 @@ class SplashFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         repository = UserPreferencesRepository(requireContext().applicationContext)
 
+        binding.btnRetry.enablePrimaryPressShift()
         binding.btnRetry.setOnClickListener { loadStartupData(resetFirst = false) }
         binding.btnResetData.setOnClickListener { loadStartupData(resetFirst = true) }
 

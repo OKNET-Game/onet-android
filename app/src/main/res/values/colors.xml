@@ -20,7 +20,7 @@
     <color name="tile_bg">#FFFFF4E0</color>
     <color name="tile_border">#FFE8D9BD</color>
     <color name="tile_palu">#FFFFC83D</color>
-    <color name="tile_palu_border">#FFB8860B</color>
+    <color name="tile_palu_border">#B8860B</color>
     <color name="tile_palu_fill">#FFFFE9A8</color>
     <color name="ok_timer_low">#FFFF4D6D</color>
 

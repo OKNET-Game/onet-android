@@ -162,7 +162,10 @@ class GameViewModel(
             TapResult.Ignored -> Unit
             is TapResult.Selected -> _state.update { it.copy(selectedId = r.tileId) }
             is TapResult.Deselected -> _state.update { it.copy(selectedId = null) }
-            is TapResult.Invalid -> _events.tryEmit(GameEvent.Invalid(r.firstId, r.secondId))
+            is TapResult.Invalid -> {
+                _state.update { it.copy(selectedId = null) }
+                _events.tryEmit(GameEvent.Invalid(r.firstId, r.secondId))
+            }
             is TapResult.Matched -> {
                 lastMatched = r
                 _state.update {

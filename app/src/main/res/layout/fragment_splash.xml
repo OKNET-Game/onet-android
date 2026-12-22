@@ -120,6 +120,7 @@
                 android:layout_height="@dimen/btn_primary_height"
                 android:layout_marginStart="@dimen/dialog_button_gap"
                 android:background="@drawable/bg_primary_button"
+                android:paddingTop="0dp"
                 android:paddingBottom="3dp"
                 android:text="@string/action_retry"
                 android:textColor="@color/ok_on_primary" />
