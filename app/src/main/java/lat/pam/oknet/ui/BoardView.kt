@@ -53,6 +53,7 @@ class BoardView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     var onCellTap: ((Int) -> Unit)? = null
+
     /** Animasi match/acak sedang berjalan (input diabaikan). */
     val isAnimating: Boolean get() = matchAnimator != null || shuffleAnimator != null
 
@@ -89,15 +90,34 @@ class BoardView @JvmOverloads constructor(
     private val hammerIcon = AppCompatResources.getDrawable(context, R.drawable.ic_hammer)
 
     private val defaultTileDrawables = intArrayOf(
-        R.drawable.tile_default_01, R.drawable.tile_default_02, R.drawable.tile_default_03, R.drawable.tile_default_04,
-        R.drawable.tile_default_05, R.drawable.tile_default_06, R.drawable.tile_default_07, R.drawable.tile_default_08,
-        R.drawable.tile_default_09, R.drawable.tile_default_10, R.drawable.tile_default_11, R.drawable.tile_default_12,
-        R.drawable.tile_default_13, R.drawable.tile_default_14, R.drawable.tile_default_15, R.drawable.tile_default_16,
-        R.drawable.tile_default_17, R.drawable.tile_default_18, R.drawable.tile_default_19, R.drawable.tile_default_20,
-        R.drawable.tile_default_21, R.drawable.tile_default_22, R.drawable.tile_default_23, R.drawable.tile_default_24,
+        R.drawable.tile_default_01,
+        R.drawable.tile_default_02,
+        R.drawable.tile_default_03,
+        R.drawable.tile_default_04,
+        R.drawable.tile_default_05,
+        R.drawable.tile_default_06,
+        R.drawable.tile_default_07,
+        R.drawable.tile_default_08,
+        R.drawable.tile_default_09,
+        R.drawable.tile_default_10,
+        R.drawable.tile_default_11,
+        R.drawable.tile_default_12,
+        R.drawable.tile_default_13,
+        R.drawable.tile_default_14,
+        R.drawable.tile_default_15,
+        R.drawable.tile_default_16,
+        R.drawable.tile_default_17,
+        R.drawable.tile_default_18,
+        R.drawable.tile_default_19,
+        R.drawable.tile_default_20,
+        R.drawable.tile_default_21,
+        R.drawable.tile_default_22,
+        R.drawable.tile_default_23,
+        R.drawable.tile_default_24,
     ).map { AppCompatResources.getDrawable(context, it) }
 
-    private val hammerTileDrawable = AppCompatResources.getDrawable(context, R.drawable.tile_hammer_gold)
+    private val hammerTileDrawable =
+        AppCompatResources.getDrawable(context, R.drawable.tile_hammer_gold)
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -136,7 +156,11 @@ class BoardView @JvmOverloads constructor(
         invalidate()
     }
 
-    fun setSelected(id: Int?) { if (selectedId != id) { selectedId = id; invalidate() } }
+    fun setSelected(id: Int?) {
+        if (selectedId != id) {
+            selectedId = id; invalidate()
+        }
+    }
 
     fun showHint(a: Int, b: Int) {
         hintAnimator?.cancel()
@@ -173,7 +197,9 @@ class BoardView @JvmOverloads constructor(
             }
         }
         moveFrom.clear(); moveTo.clear()
-        for (m in result.moves) { moveFrom[m.tile.id] = m.from; moveTo[m.tile.id] = m.to }
+        for (m in result.moves) {
+            moveFrom[m.tile.id] = m.from; moveTo[m.tile.id] = m.to
+        }
         val slide = if (result.moves.isEmpty()) 0f else SLIDE_MS
         matchMs = (PATH_MS + REMOVE_MS + slide).toLong()
         var cancelled = false
@@ -185,7 +211,10 @@ class BoardView @JvmOverloads constructor(
                 (parent as? View)?.invalidate()
             }
             addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationCancel(a: Animator) { cancelled = true }
+                override fun onAnimationCancel(a: Animator) {
+                    cancelled = true
+                }
+
                 override fun onAnimationEnd(a: Animator) {
                     matchAnimator = null
                     match = null
@@ -215,11 +244,15 @@ class BoardView @JvmOverloads constructor(
                     swapped = true
                     for (i in 0 until CELL_COUNT) tiles[i] = newBoard[i]
                 }
-                shuffleScale = if (t < 0.5f) 1f - 0.6f * (t / 0.5f) else 0.4f + 0.6f * ((t - 0.5f) / 0.5f)
+                shuffleScale =
+                    if (t < 0.5f) 1f - 0.6f * (t / 0.5f) else 0.4f + 0.6f * ((t - 0.5f) / 0.5f)
                 invalidate()
             }
             addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationCancel(a: Animator) { cancelled = true }
+                override fun onAnimationCancel(a: Animator) {
+                    cancelled = true
+                }
+
                 override fun onAnimationEnd(a: Animator) {
                     shuffleAnimator = null; shuffleScale = 1f
                     for (i in 0 until CELL_COUNT) tiles[i] = newBoard[i]
@@ -241,12 +274,20 @@ class BoardView @JvmOverloads constructor(
         (parent as? View)?.invalidate()
     }
 
-    override fun onDetachedFromWindow() { cancelAnimations(); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() {
+        cancelAnimations(); super.onDetachedFromWindow()
+    }
 
     // ---- Layout & sentuhan ----
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
-        val maxW = if (MeasureSpec.getMode(widthSpec) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(widthSpec)
-        val maxH = if (MeasureSpec.getMode(heightSpec) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(heightSpec)
+        val maxW =
+            if (MeasureSpec.getMode(widthSpec) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(
+                widthSpec
+            )
+        val maxH =
+            if (MeasureSpec.getMode(heightSpec) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(
+                heightSpec
+            )
         val byW = (maxW - 2 * padH - (BOARD_COLS - 1) * gap) / BOARD_COLS
         val byH = (maxH - 2 * padV - (BOARD_ROWS - 1) * gap) / BOARD_ROWS
         tile = min(designTile, min(byW, byH)).coerceAtLeast(8f)
@@ -278,7 +319,9 @@ class BoardView @JvmOverloads constructor(
         return super.onTouchEvent(e)
     }
 
-    override fun performClick(): Boolean { super.performClick(); return true }
+    override fun performClick(): Boolean {
+        super.performClick(); return true
+    }
 
     // ---- Gambar ----
     override fun onDraw(c: Canvas) {
@@ -298,8 +341,16 @@ class BoardView @JvmOverloads constructor(
         val moving = ArrayList<Pair<Tile, Int>>()
         for (i in 0 until CELL_COUNT) {
             val t = tiles[i] ?: continue
-            if (m != null && t.id in moveFrom) { moving += t to i; continue }
-            drawOne(c, t, cellLeft(colOf(i).toFloat()), cellTop(rowOf(i).toFloat()), removeScale(t, removeT))
+            if (m != null && t.id in moveFrom) {
+                moving += t to i; continue
+            }
+            drawOne(
+                c,
+                t,
+                cellLeft(colOf(i).toFloat()),
+                cellTop(rowOf(i).toFloat()),
+                removeScale(t, removeT)
+            )
         }
         for ((t, i) in moving) {
             val to = moveTo.getValue(t.id)
@@ -451,7 +502,12 @@ class BoardView @JvmOverloads constructor(
                 }
             }
             for (cell in burstCells) {
-                c.drawCircle(centerX(cell.col), centerY(cell.row), tile * (0.5f + 0.8f * removeT), stroke)
+                c.drawCircle(
+                    centerX(cell.col),
+                    centerY(cell.row),
+                    tile * (0.5f + 0.8f * removeT),
+                    stroke
+                )
             }
             stroke.alpha = 255
         }
@@ -459,7 +515,10 @@ class BoardView @JvmOverloads constructor(
         val t = ((elapsed - PATH_MS) / (matchMs - PATH_MS)).coerceIn(0f, 1f)
         val cx = (centerX(first.col) + centerX(second.col)) / 2
         val cy = (centerY(first.row) + centerY(second.row)) / 2 - 28f * k * t
-        floatText.textSize = res.getDimension(if (m.isHammer) R.dimen.text_float_score_big else R.dimen.text_float_score) * k.coerceAtLeast(0.75f)
+        floatText.textSize =
+            res.getDimension(if (m.isHammer) R.dimen.text_float_score_big else R.dimen.text_float_score) * k.coerceAtLeast(
+                0.75f
+            )
         floatText.color = if (m.isHammer) cPrimary else cSuccess
         floatText.alpha = (255 * (1f - t * t)).toInt()
         floatText.setShadowLayer(4f * k, 0f, 2f * k, 0xB3000000.toInt())
@@ -480,14 +539,16 @@ class BoardView @JvmOverloads constructor(
 
     private inline fun ValueAnimator.doOnEnd(crossinline onEnd: () -> Unit) {
         addListener(object : AnimatorListenerAdapter() {
-            override fun onAnimationEnd(a: Animator) { onEnd() }
+            override fun onAnimationEnd(a: Animator) {
+                onEnd()
+            }
         })
     }
 
     companion object {
-        const val PATH_MS = 220f
-        const val REMOVE_MS = 120f
-        const val SLIDE_MS = 160f
+        const val PATH_MS = 260f
+        const val REMOVE_MS = 240f
+        const val SLIDE_MS = 250f
         const val SHUFFLE_MS = 350L
         const val HINT_MS = 2000L
         const val SHAKE_MS = 200L
