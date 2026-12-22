@@ -20,8 +20,8 @@ import lat.pam.oknet.game.BOARD_COLS
 import lat.pam.oknet.game.BOARD_ROWS
 import lat.pam.oknet.game.CELL_COUNT
 import lat.pam.oknet.game.Cell
-import lat.pam.oknet.game.Tile
 import lat.pam.oknet.game.TapResult
+import lat.pam.oknet.game.Tile
 import lat.pam.oknet.game.colOf
 import lat.pam.oknet.game.rowOf
 import kotlin.math.min
@@ -88,6 +88,17 @@ class BoardView @JvmOverloads constructor(
     private val cPaluFill = ContextCompat.getColor(context, R.color.tile_palu_fill)
     private val hammerIcon = AppCompatResources.getDrawable(context, R.drawable.ic_hammer)
 
+    private val defaultTileDrawables = intArrayOf(
+        R.drawable.tile_default_01, R.drawable.tile_default_02, R.drawable.tile_default_03, R.drawable.tile_default_04,
+        R.drawable.tile_default_05, R.drawable.tile_default_06, R.drawable.tile_default_07, R.drawable.tile_default_08,
+        R.drawable.tile_default_09, R.drawable.tile_default_10, R.drawable.tile_default_11, R.drawable.tile_default_12,
+        R.drawable.tile_default_13, R.drawable.tile_default_14, R.drawable.tile_default_15, R.drawable.tile_default_16,
+        R.drawable.tile_default_17, R.drawable.tile_default_18, R.drawable.tile_default_19, R.drawable.tile_default_20,
+        R.drawable.tile_default_21, R.drawable.tile_default_22, R.drawable.tile_default_23, R.drawable.tile_default_24,
+    ).map { AppCompatResources.getDrawable(context, it) }
+
+    private val hammerTileDrawable = AppCompatResources.getDrawable(context, R.drawable.tile_hammer_gold)
+
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -140,7 +151,7 @@ class BoardView @JvmOverloads constructor(
 
     fun playInvalid(a: Int, b: Int) {
         shakeAnimator?.cancel()
-        shakeIds = setOf(a, b)
+        shakeIds = setOf(b)
         shakeAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = SHAKE_MS
             addUpdateListener { shakePhase = it.animatedValue as Float; invalidate() }
@@ -149,11 +160,18 @@ class BoardView @JvmOverloads constructor(
         }
     }
 
-    /** Jalur (600 ms) → tile hilang + skor melayang (160 ms) → tile bergeser (250 ms). */
+    /** Jalur (220 ms) → tile hilang + skor melayang (120 ms) → tile bergeser (160 ms). */
     fun playMatch(result: TapResult.Matched, onDone: () -> Unit) {
         matchAnimator?.cancel()
         match = result
-        removingIds = setOf(result.first.id, result.second.id)
+        removingIds = buildSet {
+            add(result.first.id)
+            add(result.second.id)
+            result.bonusPair?.let {
+                add(it.first.id)
+                add(it.second.id)
+            }
+        }
         moveFrom.clear(); moveTo.clear()
         for (m in result.moves) { moveFrom[m.tile.id] = m.from; moveTo[m.tile.id] = m.to }
         val slide = if (result.moves.isEmpty()) 0f else SLIDE_MS
@@ -162,7 +180,10 @@ class BoardView @JvmOverloads constructor(
         matchAnimator = ValueAnimator.ofFloat(0f, matchMs.toFloat()).apply {
             duration = matchMs
             interpolator = android.view.animation.LinearInterpolator()
-            addUpdateListener { invalidate() }
+            addUpdateListener {
+                invalidate()
+                (parent as? View)?.invalidate()
+            }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationCancel(a: Animator) { cancelled = true }
                 override fun onAnimationEnd(a: Animator) {
@@ -173,6 +194,7 @@ class BoardView @JvmOverloads constructor(
                     for (i in 0 until CELL_COUNT) tiles[i] = after[i]
                     removingIds = emptySet(); moveFrom.clear(); moveTo.clear()
                     invalidate()
+                    (parent as? View)?.invalidate()
                     onDone()
                 }
             })
@@ -216,6 +238,7 @@ class BoardView @JvmOverloads constructor(
         shakeAnimator?.cancel(); shakeAnimator = null
         match = null; removingIds = emptySet(); moveFrom.clear(); moveTo.clear()
         hintIds = emptySet(); shakeIds = emptySet(); shuffleScale = 1f
+        (parent as? View)?.invalidate()
     }
 
     override fun onDetachedFromWindow() { cancelAnimations(); super.onDetachedFromWindow() }
@@ -309,42 +332,80 @@ class BoardView @JvmOverloads constructor(
         // Dasar tile + border (tile 44, radius 7, border 1; palu border 2; selected/matched/hint/invalid border 3).
         val border = when {
             invalid || matched || selected || hinted -> 3f * k
-            hammer -> 2f * k
+            hammer -> 2.91f * k
             else -> 1f * k
         }
         val borderColor = when {
             invalid -> cDanger
             matched -> cSuccess
             selected -> cAccent
-            hinted -> lerpColor(cTileBorder, cWarning, pulse())
+            hinted -> lerpColor(if (hammer) cPaluBorder else cTileBorder, cWarning, pulse())
             hammer -> cPaluBorder
             else -> cTileBorder
         }
-        fill.color = if (hammer) cPalu else cTileBg
-        c.drawRoundRect(rect, radius, radius, fill)
-        stroke.strokeWidth = border
-        stroke.color = borderColor
-        rect2.set(rect); rect2.inset(border / 2, border / 2)
-        c.drawRoundRect(rect2, radius - border / 2, radius - border / 2, stroke)
 
-        // Isi: inset 3 dp (skala k) agar bingkai krem & isi presisi sesuai Figma (38 dp di tile 44 dp).
-        val inset = 3f * k
-        rect2.set(rect); rect2.inset(inset, inset)
-        fill.color = if (hammer) cPaluFill else TileStyle.FILL[t.kind]
-        c.drawRoundRect(rect2, 5f * k, 5f * k, fill)
+        if (hammer && hammerTileDrawable != null) {
+            // 1. Gambar dasar kuning supaya biru board tidak tembus di tepi/sudut
+            fill.color = cPalu
+            c.drawRoundRect(rect, radius, radius, fill)
 
-        if (hammer) {
-            val half = 26f * k / 2
-            hammerIcon?.setBounds(
-                (rect.centerX() - half).roundToInt(), (rect.centerY() - half).roundToInt(),
-                (rect.centerX() + half).roundToInt(), (rect.centerY() + half).roundToInt(),
+            // 2. Gambar asset palu di dalam rounded rect tile
+            val clipSave = c.save()
+            androidPath.reset()
+            androidPath.addRoundRect(rect, radius, radius, android.graphics.Path.Direction.CW)
+            c.clipPath(androidPath)
+            hammerTileDrawable.setBounds(
+                rect.left.roundToInt(), rect.top.roundToInt(),
+                rect.right.roundToInt(), rect.bottom.roundToInt(),
             )
-            hammerIcon?.draw(c)
+            hammerTileDrawable.draw(c)
+            c.restoreToCount(clipSave)
+
+            // 3. Selalu gambar stroke posisi Inside (normal: #B8860B, state lain ikut berubah)
+            stroke.strokeWidth = border
+            stroke.color = borderColor
+            rect2.set(rect)
+            rect2.inset(border / 2f, border / 2f)
+            c.drawRoundRect(rect2, radius - border / 2f, radius - border / 2f, stroke)
         } else {
-            text.textSize = res.getDimension(R.dimen.tile_letter_size) * k
-            text.color = TileStyle.textColor(t.kind, cDark, cWhite)
-            val y = rect.centerY() - (text.descent() + text.ascent()) / 2
-            c.drawText(TileStyle.letter(t.kind), rect.centerX(), y, text)
+
+            fill.color = if (hammer) cPalu else cTileBg
+            c.drawRoundRect(rect, radius, radius, fill)
+            stroke.strokeWidth = border
+            stroke.color = borderColor
+            rect2.set(rect); rect2.inset(border / 2, border / 2)
+            c.drawRoundRect(rect2, radius - border / 2, radius - border / 2, stroke)
+
+            // Isi: inset 3 dp (skala k) agar bingkai krem & isi presisi sesuai Figma.
+            val inset = 3f * k
+            rect2.set(rect); rect2.inset(inset, inset)
+
+            if (hammer) {
+                fill.color = cPaluFill
+                c.drawRoundRect(rect2, 5f * k, 5f * k, fill)
+                val half = 26f * k / 2
+                hammerIcon?.setBounds(
+                    (rect.centerX() - half).roundToInt(), (rect.centerY() - half).roundToInt(),
+                    (rect.centerX() + half).roundToInt(), (rect.centerY() + half).roundToInt(),
+                )
+                hammerIcon?.draw(c)
+            } else {
+                val tileDrawable = defaultTileDrawables.getOrNull(t.kind)
+                if (tileDrawable != null) {
+                    tileDrawable.setBounds(
+                        rect2.left.roundToInt(), rect2.top.roundToInt(),
+                        rect2.right.roundToInt(), rect2.bottom.roundToInt(),
+                    )
+                    tileDrawable.draw(c)
+                } else {
+                    fill.color = TileStyle.FILL[t.kind]
+                    c.drawRoundRect(rect2, 5f * k, 5f * k, fill)
+                    text.textSize = res.getDimension(R.dimen.tile_letter_size) * k
+                    text.color = TileStyle.textColor(t.kind, cDark, cWhite)
+                    val y = rect.centerY() - (text.descent() + text.ascent()) / 2
+                    c.drawText(TileStyle.letter(t.kind), rect.centerX(), y, text)
+                }
+            }
         }
         c.restoreToCount(save)
     }
@@ -359,13 +420,13 @@ class BoardView @JvmOverloads constructor(
     }
 
     private fun drawMatchOverlay(c: Canvas, m: TapResult.Matched, elapsed: Float, removeT: Float) {
-        // Jalur hijau 4 dp; memudar saat tile mulai hilang. Titik di luar papan dijepit ke tepi view.
+        // Jalur hijau 4 dp; titik di luar papan ditarik setengah tile keluar tepi board.
         val pathAlpha = if (elapsed < PATH_MS) 1f else 1f - removeT
         if (pathAlpha > 0f) {
             androidPath.reset()
             m.path.points.forEachIndexed { i, p ->
-                val x = pointX(p).coerceIn(2f * k, width - 2f * k)
-                val y = pointY(p).coerceIn(2f * k, height - 2f * k)
+                val x = pointX(p)
+                val y = pointY(p)
                 if (i == 0) androidPath.moveTo(x, y) else androidPath.lineTo(x, y)
             }
             pathPaint.color = cSuccess
@@ -377,13 +438,22 @@ class BoardView @JvmOverloads constructor(
 
         val first = Cell(rowOf(m.firstIndex), colOf(m.firstIndex))
         val second = Cell(rowOf(m.secondIndex), colOf(m.secondIndex))
-        if (m.isHammer) { // semburan palu: cincin yang membesar di kedua tile
+        if (m.isHammer) { // semburan palu: cincin di pasangan palu + pasangan bonus
             stroke.color = cPaluBorder
             stroke.strokeWidth = 3f * k
             stroke.alpha = (255 * (1f - removeT)).toInt()
-            for (cell in listOf(first, second)) {
+            val burstCells = buildList {
+                add(first)
+                add(second)
+                m.bonusPair?.let {
+                    add(Cell(rowOf(it.firstIndex), colOf(it.firstIndex)))
+                    add(Cell(rowOf(it.secondIndex), colOf(it.secondIndex)))
+                }
+            }
+            for (cell in burstCells) {
                 c.drawCircle(centerX(cell.col), centerY(cell.row), tile * (0.5f + 0.8f * removeT), stroke)
             }
+            stroke.alpha = 255
         }
         // Skor melayang di tengah dua tile: +20 (success 20sp) / +40 (primary 26sp).
         val t = ((elapsed - PATH_MS) / (matchMs - PATH_MS)).coerceIn(0f, 1f)
@@ -396,8 +466,17 @@ class BoardView @JvmOverloads constructor(
         c.drawText("+${m.gained}", cx, cy, floatText)
     }
 
-    private fun pointX(p: Cell) = centerX(p.col)
-    private fun pointY(p: Cell) = centerY(p.row)
+    private fun pointX(p: Cell): Float = when {
+        p.col < 0 -> -tile * 0.5f
+        p.col >= BOARD_COLS -> width + tile * 0.5f
+        else -> centerX(p.col)
+    }
+
+    private fun pointY(p: Cell): Float = when {
+        p.row < 0 -> -tile * 0.5f
+        p.row >= BOARD_ROWS -> height + tile * 0.5f
+        else -> centerY(p.row)
+    }
 
     private inline fun ValueAnimator.doOnEnd(crossinline onEnd: () -> Unit) {
         addListener(object : AnimatorListenerAdapter() {
