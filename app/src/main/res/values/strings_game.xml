@@ -5,6 +5,11 @@
     <string name="game_toast_no_hints">No hints left for this level.</string>
     <string name="game_toast_no_mix">Mix can be used only once per level.</string>
     <string name="game_toast_hammer_tip">Gold-framed tiles are worth 40 pts. Match the pair!</string>
+    <string name="game_hammer_remaining">Palu tersisa: %1$d pasang</string>
+    <string name="game_hammer_remaining_rail">Palu tersisa:\n%1$d pasang</string>
+    <string name="game_hammer_tooltip_title">Tile Palu Emas (+40)</string>
+    <string name="game_hammer_tooltip_body">Bingkai emas ini bernilai +40 poin dan tidak menghapus pasangan lain.</string>
+    <string name="game_hammer_tooltip_dismiss">OK</string>
     <string name="game_banner_shuffling">↻  No pairs left. Shuffling the board…</string>
     <string name="game_mix_title">Shuffle all tiles?</string>
     <string name="game_mix_body">Mix can be used only once per level.</string>

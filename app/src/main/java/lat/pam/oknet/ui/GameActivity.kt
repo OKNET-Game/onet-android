@@ -46,7 +46,9 @@ class GameActivity : AppCompatActivity() {
     private var lastOverlay = Overlay.NONE
     private var pendingTheme: String? = null
     private var lowPulse: ObjectAnimator? = null
+    private var lastHammerTooltipVisible = false
     private val hideToast = Runnable { overlays.toast.visibility = View.GONE }
+    private val hideHammerTooltip = Runnable { viewModel.onDismissHammerTooltip() }
 
     private val backCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
@@ -80,10 +82,6 @@ class GameActivity : AppCompatActivity() {
                 launch { viewModel.state.collect(::render) }
                 launch { viewModel.events.collect(::handleEvent) }
             }
-        }
-
-        if (level == 1 && savedInstanceState == null) {
-            showToast(getString(R.string.game_toast_hammer_tip))
         }
     }
 
@@ -134,6 +132,7 @@ class GameActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         binding.root.removeCallbacks(hideToast)
+        binding.root.removeCallbacks(hideHammerTooltip)
         lowPulse?.cancel()
         super.onDestroy()
     }
@@ -149,6 +148,8 @@ class GameActivity : AppCompatActivity() {
         overlays.btnMixConfirm.setOnClickListener { viewModel.onMixConfirm() }
         overlays.btnThemeCancel.setOnClickListener { viewModel.onThemeCancel() }
         overlays.btnThemeUse.setOnClickListener { viewModel.onThemeConfirm(pendingTheme ?: return@setOnClickListener) }
+        overlays.tooltipHammer.setOnClickListener { viewModel.onDismissHammerTooltip() }
+        overlays.btnDismissHammerTooltip.setOnClickListener { viewModel.onDismissHammerTooltip() }
 
         // S5 Pause Overlay
         overlays.btnPauseResume.setOnClickListener { viewModel.onResume() }
@@ -198,10 +199,24 @@ class GameActivity : AppCompatActivity() {
         binding.txtScore.text = s.score.toString()
         renderTimer(s)
 
+        binding.txtHammerRemaining.text = getString(R.string.game_hammer_remaining_rail, s.hammerPairsLeft)
+        binding.hammerIndicator.contentDescription = getString(R.string.game_hammer_remaining, s.hammerPairsLeft)
+        binding.hammerIndicator.alpha = if (s.hammerPairsLeft > 0) 1f else DISABLED_ALPHA
+
         items.badgeHint.text = s.hintsLeft.toString()
         items.badgeMix.text = s.mixLeft.toString()
         items.btnHint.alpha = if (s.hintsLeft > 0) 1f else DISABLED_ALPHA
         items.btnMix.alpha = if (s.mixLeft > 0) 1f else DISABLED_ALPHA
+
+        val showTooltip = s.showHammerTooltip && s.overlay == Overlay.NONE && !s.banner
+        overlays.tooltipHammer.visibility = showTooltip.toVisibility()
+        if (showTooltip && !lastHammerTooltipVisible) {
+            binding.root.removeCallbacks(hideHammerTooltip)
+            binding.root.postDelayed(hideHammerTooltip, HAMMER_TOOLTIP_MS)
+        } else if (!showTooltip && lastHammerTooltipVisible) {
+            binding.root.removeCallbacks(hideHammerTooltip)
+        }
+        lastHammerTooltipVisible = showTooltip
 
         overlays.bannerShuffle.visibility = if (s.banner) View.VISIBLE else View.GONE
         overlays.overlayMix.visibility = (s.overlay == Overlay.MIX).toVisibility()
@@ -414,6 +429,7 @@ class GameActivity : AppCompatActivity() {
         private const val DISABLED_ALPHA = 0.45f
         private const val INCOMPLETE_ALPHA = 0.4f
         private const val TOAST_MS = 2000L
+        private const val HAMMER_TOOLTIP_MS = 6500L
 
         fun newIntent(context: Context, level: Int) =
             Intent(context, GameActivity::class.java).putExtra(EXTRA_LEVEL, level)

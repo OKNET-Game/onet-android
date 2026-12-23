@@ -35,10 +35,13 @@
     <dimen name="text_float_score_big">26sp</dimen>
 
     <!-- Rail tombol item (phone) / HUD kanan (tablet) -->
+    <dimen name="rail_width">72dp</dimen>
     <dimen name="item_button">44dp</dimen>
     <dimen name="item_button_icon">22dp</dimen>
     <dimen name="item_button_gap">14dp</dimen>
     <dimen name="rail_gap">8dp</dimen>
+    <dimen name="hammer_indicator_icon">22dp</dimen>
+    <dimen name="hammer_indicator_text">9sp</dimen>
     <dimen name="badge_size">18dp</dimen>
     <dimen name="text_badge">10sp</dimen>
 

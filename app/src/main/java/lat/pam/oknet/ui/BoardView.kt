@@ -4,26 +4,33 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
-import androidx.appcompat.content.res.AppCompatResources
+import android.view.animation.LinearInterpolator
 import androidx.core.content.ContextCompat
 import lat.pam.oknet.R
 import lat.pam.oknet.game.BOARD_COLS
 import lat.pam.oknet.game.BOARD_ROWS
 import lat.pam.oknet.game.CELL_COUNT
 import lat.pam.oknet.game.Cell
-import lat.pam.oknet.game.Tile
 import lat.pam.oknet.game.TapResult
+import lat.pam.oknet.game.Tile
 import lat.pam.oknet.game.colOf
 import lat.pam.oknet.game.rowOf
+import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -85,11 +92,26 @@ class BoardView @JvmOverloads constructor(
     private val cWhite = Color.WHITE
     private val cPalu = ContextCompat.getColor(context, R.color.tile_palu)
     private val cPaluBorder = ContextCompat.getColor(context, R.color.tile_palu_border)
-    private val cPaluFill = ContextCompat.getColor(context, R.color.tile_palu_fill)
-    private val hammerIcon = AppCompatResources.getDrawable(context, R.drawable.ic_hammer)
+    private val cPaluGlow = 0xFFFFE066.toInt()
+    private val cPaluCore = 0xFFFFF8E1.toInt()
+    private val cPaluOutline = 0xFF5A3A00.toInt()
+
+    /** Aset sistem Tile Palu (bingkai emas, tidak bergantung tema). */
+    private val hammerBitmap: Bitmap? = BitmapFactory.decodeResource(res, R.drawable.tile_hammer_gold)
+    private val hammerSrcRect: Rect = computeOpaqueBounds(hammerBitmap)
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val shimmerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val shimmerShader = LinearGradient(
+        0f, 0f, 1f, 0.35f,
+        intArrayOf(0x00FFFFFF, 0x77FFF8D6, 0xCCFFFFFF.toInt(), 0x77FFF8D6, 0x00FFFFFF),
+        floatArrayOf(0f, 0.32f, 0.5f, 0.68f, 1f),
+        Shader.TileMode.CLAMP,
+    )
+    private val shimmerMatrix = Matrix()
+    private val sparklePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.create("sans-serif", Typeface.BOLD)
         textAlign = Paint.Align.CENTER
@@ -98,21 +120,34 @@ class BoardView @JvmOverloads constructor(
         typeface = Typeface.create("sans-serif", Typeface.BOLD)
         textAlign = Paint.Align.CENTER
     }
+    private val floatTextStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        textAlign = Paint.Align.CENTER
+        style = Paint.Style.STROKE
+        strokeJoin = Paint.Join.ROUND
+        strokeCap = Paint.Cap.ROUND
+    }
     private val pathPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
     }
     private val rect = RectF()
     private val rect2 = RectF()
     private val androidPath = android.graphics.Path()
+    private val clipPath = android.graphics.Path()
+    private val starPath = android.graphics.Path()
 
     // ---- Animasi ----
     private var matchAnimator: ValueAnimator? = null
     private var shuffleAnimator: ValueAnimator? = null
     private var hintAnimator: ValueAnimator? = null
     private var shakeAnimator: ValueAnimator? = null
+    private var shimmerAnimator: ValueAnimator? = null
+    private var shimmerPhase = 0f
 
     private var match: TapResult.Matched? = null
     private var matchMs = 0L
+    private var pathMs = PATH_MS
+    private var removeMs = REMOVE_MS
     private var moveFrom = HashMap<Int, Int>()
     private var moveTo = HashMap<Int, Int>()
     private var removingIds: Set<Int> = emptySet()
@@ -122,6 +157,7 @@ class BoardView @JvmOverloads constructor(
     fun setBoard(board: List<Tile?>) {
         cancelAnimations()
         for (i in 0 until CELL_COUNT) tiles[i] = board[i]
+        updateHammerShimmer()
         invalidate()
     }
 
@@ -149,19 +185,28 @@ class BoardView @JvmOverloads constructor(
         }
     }
 
-    /** Jalur (600 ms) → tile hilang + skor melayang (160 ms) → tile bergeser (250 ms). */
+    /** Jalur → tile hilang + skor melayang (+40 lebih meriah untuk Palu) → tile bergeser. */
     fun playMatch(result: TapResult.Matched, onDone: () -> Unit) {
         matchAnimator?.cancel()
         match = result
         removingIds = setOf(result.first.id, result.second.id)
         moveFrom.clear(); moveTo.clear()
         for (m in result.moves) { moveFrom[m.tile.id] = m.from; moveTo[m.tile.id] = m.to }
-        val slide = if (result.moves.isEmpty()) 0f else SLIDE_MS
-        matchMs = (PATH_MS + REMOVE_MS + slide).toLong()
+        if (result.isHammer) {
+            pathMs = HAMMER_PATH_MS
+            removeMs = HAMMER_REMOVE_MS
+            val slide = if (result.moves.isEmpty()) HAMMER_FLOAT_HOLD_MS else SLIDE_MS + HAMMER_FLOAT_HOLD_MS * 0.5f
+            matchMs = (pathMs + removeMs + slide).toLong()
+        } else {
+            pathMs = PATH_MS
+            removeMs = REMOVE_MS
+            val slide = if (result.moves.isEmpty()) 0f else SLIDE_MS
+            matchMs = (pathMs + removeMs + slide).toLong()
+        }
         var cancelled = false
         matchAnimator = ValueAnimator.ofFloat(0f, matchMs.toFloat()).apply {
             duration = matchMs
-            interpolator = android.view.animation.LinearInterpolator()
+            interpolator = LinearInterpolator()
             addUpdateListener { invalidate() }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationCancel(a: Animator) { cancelled = true }
@@ -172,6 +217,7 @@ class BoardView @JvmOverloads constructor(
                     val after = result.boardAfter
                     for (i in 0 until CELL_COUNT) tiles[i] = after[i]
                     removingIds = emptySet(); moveFrom.clear(); moveTo.clear()
+                    updateHammerShimmer()
                     invalidate()
                     onDone()
                 }
@@ -218,7 +264,52 @@ class BoardView @JvmOverloads constructor(
         hintIds = emptySet(); shakeIds = emptySet(); shuffleScale = 1f
     }
 
-    override fun onDetachedFromWindow() { cancelAnimations(); super.onDetachedFromWindow() }
+    private fun hasHammerTiles(): Boolean = tiles.any { it?.isHammer == true }
+
+    private fun updateHammerShimmer() {
+        val shouldRun = isAttachedToWindow &&
+            windowVisibility == VISIBLE &&
+            visibility == VISIBLE &&
+            hasHammerTiles()
+        if (shouldRun && shimmerAnimator == null) {
+            shimmerAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = SHIMMER_CYCLE_MS
+                repeatCount = ValueAnimator.INFINITE
+                interpolator = LinearInterpolator()
+                addUpdateListener {
+                    shimmerPhase = it.animatedValue as Float
+                    invalidate()
+                }
+                start()
+            }
+        } else if (!shouldRun && shimmerAnimator != null) {
+            shimmerAnimator?.cancel()
+            shimmerAnimator = null
+            shimmerPhase = 0f
+        }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        updateHammerShimmer()
+    }
+
+    override fun onDetachedFromWindow() {
+        shimmerAnimator?.cancel()
+        shimmerAnimator = null
+        cancelAnimations()
+        super.onDetachedFromWindow()
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        updateHammerShimmer()
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        updateHammerShimmer()
+    }
 
     // ---- Layout & sentuhan ----
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
@@ -266,17 +357,17 @@ class BoardView @JvmOverloads constructor(
         val m = match
         val elapsed = matchAnimator?.animatedValue?.let { (it as Float) } ?: 0f
         val slideT = if (m != null && m.moves.isNotEmpty()) {
-            ((elapsed - PATH_MS - REMOVE_MS) / SLIDE_MS).coerceIn(0f, 1f)
+            ((elapsed - pathMs - removeMs) / SLIDE_MS).coerceIn(0f, 1f)
         } else 0f
         val ease = DecelerateInterpolator().getInterpolation(slideT)
-        val removeT = if (m != null) ((elapsed - PATH_MS) / REMOVE_MS).coerceIn(0f, 1f) else 0f
+        val removeT = if (m != null) ((elapsed - pathMs) / removeMs).coerceIn(0f, 1f) else 0f
 
         // Tile diam dulu, tile yang bergerak di atasnya.
         val moving = ArrayList<Pair<Tile, Int>>()
         for (i in 0 until CELL_COUNT) {
             val t = tiles[i] ?: continue
             if (m != null && t.id in moveFrom) { moving += t to i; continue }
-            drawOne(c, t, cellLeft(colOf(i).toFloat()), cellTop(rowOf(i).toFloat()), removeScale(t, removeT))
+            drawOne(c, t, cellLeft(colOf(i).toFloat()), cellTop(rowOf(i).toFloat()), removeScale(t, m, removeT))
         }
         for ((t, i) in moving) {
             val to = moveTo.getValue(t.id)
@@ -288,7 +379,19 @@ class BoardView @JvmOverloads constructor(
         if (m != null) drawMatchOverlay(c, m, elapsed, removeT)
     }
 
-    private fun removeScale(t: Tile, removeT: Float) = if (t.id in removingIds) 1f - removeT else 1f
+    private fun removeScale(t: Tile, m: TapResult.Matched?, removeT: Float): Float {
+        if (t.id !in removingIds) return 1f
+        if (m?.isHammer == true) {
+            // Efek pop lalu mengecil untuk match Palu
+            return if (removeT < 0.28f) {
+                1f + 0.18f * (removeT / 0.28f)
+            } else {
+                val shrink = ((removeT - 0.28f) / 0.72f).coerceIn(0f, 1f)
+                1.18f * (1f - shrink * shrink)
+            }
+        }
+        return 1f - removeT
+    }
 
     private fun drawOne(c: Canvas, t: Tile, left0: Float, top0: Float, extraScale: Float) {
         var left = left0
@@ -306,47 +409,115 @@ class BoardView @JvmOverloads constructor(
         val hammer = t.isHammer
         val radius = 7f * k
 
-        // Dasar tile + border (tile 44, radius 7, border 1; palu border 2; selected/matched/hint/invalid border 3).
-        val border = when {
-            invalid || matched || selected || hinted -> 3f * k
-            hammer -> 2f * k
-            else -> 1f * k
-        }
-        val borderColor = when {
-            invalid -> cDanger
-            matched -> cSuccess
-            selected -> cAccent
-            hinted -> lerpColor(cTileBorder, cWarning, pulse())
-            hammer -> cPaluBorder
-            else -> cTileBorder
-        }
-        fill.color = if (hammer) cPalu else cTileBg
-        c.drawRoundRect(rect, radius, radius, fill)
-        stroke.strokeWidth = border
-        stroke.color = borderColor
-        rect2.set(rect); rect2.inset(border / 2, border / 2)
-        c.drawRoundRect(rect2, radius - border / 2, radius - border / 2, stroke)
-
-        // Isi: inset 3 dp (skala k) agar bingkai krem & isi presisi sesuai Figma (38 dp di tile 44 dp).
-        val inset = 3f * k
-        rect2.set(rect); rect2.inset(inset, inset)
-        fill.color = if (hammer) cPaluFill else TileStyle.FILL[t.kind]
-        c.drawRoundRect(rect2, 5f * k, 5f * k, fill)
-
         if (hammer) {
-            val half = 26f * k / 2
-            hammerIcon?.setBounds(
-                (rect.centerX() - half).roundToInt(), (rect.centerY() - half).roundToInt(),
-                (rect.centerX() + half).roundToInt(), (rect.centerY() + half).roundToInt(),
-            )
-            hammerIcon?.draw(c)
+            drawHammerTile(c, selected, hinted, invalid, matched, radius)
         } else {
+            // Dasar tile + border (tile 44, radius 7, border 1; selected/matched/hint/invalid border 3).
+            val border = if (invalid || matched || selected || hinted) 3f * k else 1f * k
+            val borderColor = when {
+                invalid -> cDanger
+                matched -> cSuccess
+                selected -> cAccent
+                hinted -> lerpColor(cTileBorder, cWarning, pulse())
+                else -> cTileBorder
+            }
+            fill.color = cTileBg
+            c.drawRoundRect(rect, radius, radius, fill)
+            stroke.strokeWidth = border
+            stroke.color = borderColor
+            rect2.set(rect); rect2.inset(border / 2, border / 2)
+            c.drawRoundRect(rect2, radius - border / 2, radius - border / 2, stroke)
+
+            // Isi: inset 3 dp (skala k) agar bingkai krem & isi presisi sesuai Figma (38 dp di tile 44 dp).
+            val inset = 3f * k
+            rect2.set(rect); rect2.inset(inset, inset)
+            fill.color = TileStyle.FILL[t.kind]
+            c.drawRoundRect(rect2, 5f * k, 5f * k, fill)
+
             text.textSize = res.getDimension(R.dimen.tile_letter_size) * k
             text.color = TileStyle.textColor(t.kind, cDark, cWhite)
             val y = rect.centerY() - (text.descent() + text.ascent()) / 2
             c.drawText(TileStyle.letter(t.kind), rect.centerX(), y, text)
         }
         c.restoreToCount(save)
+    }
+
+    /** Gambar aset sistem Tile Palu (bingkai emas, tidak bergantung tema) + kilau idle. */
+    private fun drawHammerTile(
+        c: Canvas,
+        selected: Boolean,
+        hinted: Boolean,
+        invalid: Boolean,
+        matched: Boolean,
+        radius: Float,
+    ) {
+        val bmp = hammerBitmap
+        if (bmp != null) {
+            c.drawBitmap(bmp, hammerSrcRect, rect, bitmapPaint)
+        } else {
+            fill.color = cPalu
+            c.drawRoundRect(rect, radius, radius, fill)
+        }
+
+        // Kilau idle: sapuan diagonal lembut + bintang kecil berkedip di sudut bingkai emas.
+        if (!matched && shimmerAnimator != null) {
+            val clipSave = c.save()
+            clipPath.reset()
+            clipPath.addRoundRect(rect, radius, radius, android.graphics.Path.Direction.CW)
+            c.clipPath(clipPath)
+
+            if (shimmerPhase < 0.44f) {
+                val sweep = shimmerPhase / 0.44f
+                val bandWidth = tile * 0.55f
+                val startX = rect.left - bandWidth + sweep * (tile + bandWidth * 2f)
+                shimmerMatrix.setScale(bandWidth, tile)
+                shimmerMatrix.postTranslate(startX, rect.top)
+                shimmerShader.setLocalMatrix(shimmerMatrix)
+                shimmerPaint.shader = shimmerShader
+                c.drawRect(rect, shimmerPaint)
+            }
+            c.restoreToCount(clipSave)
+
+            // Bintang kilau 4 sudut halus di kanan atas bingkai emas
+            if (shimmerPhase in 0.16f..0.60f) {
+                val norm = (shimmerPhase - 0.16f) / 0.44f
+                val twinkle = sin(norm * Math.PI).toFloat().coerceIn(0f, 1f)
+                val starR = (4.5f * k) * (0.4f + 0.8f * twinkle)
+                sparklePaint.color = cPaluCore
+                sparklePaint.alpha = (230 * twinkle).toInt()
+                drawSparkleStar(c, rect.right - 7f * k, rect.top + 7f * k, starR)
+            }
+        }
+
+        // Border state interaksi / kilau emas tipis saat idle
+        val highlight = invalid || matched || selected || hinted
+        val border = if (highlight) 3f * k else 1.5f * k
+        val borderColor = when {
+            invalid -> cDanger
+            matched -> cPaluGlow
+            selected -> cAccent
+            hinted -> lerpColor(cPaluBorder, cWarning, pulse())
+            else -> lerpColor(cPaluBorder, cPaluGlow, 0.25f + 0.35f * (0.5f + 0.5f * sin(shimmerPhase * Math.PI * 2).toFloat()))
+        }
+        stroke.alpha = 255
+        stroke.strokeWidth = border
+        stroke.color = borderColor
+        rect2.set(rect); rect2.inset(border / 2, border / 2)
+        c.drawRoundRect(rect2, (radius - border / 2).coerceAtLeast(1f), (radius - border / 2).coerceAtLeast(1f), stroke)
+    }
+
+    private fun drawSparkleStar(c: Canvas, cx: Float, cy: Float, outerR: Float) {
+        val innerR = outerR * 0.28f
+        starPath.reset()
+        for (i in 0 until 8) {
+            val r = if (i % 2 == 0) outerR else innerR
+            val angle = i * Math.PI / 4.0
+            val x = cx + (cos(angle) * r).toFloat()
+            val y = cy + (sin(angle) * r).toFloat()
+            if (i == 0) starPath.moveTo(x, y) else starPath.lineTo(x, y)
+        }
+        starPath.close()
+        c.drawPath(starPath, sparklePaint)
     }
 
     private fun pulse() = (0.5f + 0.5f * sin(hintPhase * Math.PI * 6 - Math.PI / 2).toFloat())
@@ -359,8 +530,8 @@ class BoardView @JvmOverloads constructor(
     }
 
     private fun drawMatchOverlay(c: Canvas, m: TapResult.Matched, elapsed: Float, removeT: Float) {
-        // Jalur hijau 4 dp; memudar saat tile mulai hilang. Titik di luar papan dijepit ke tepi view.
-        val pathAlpha = if (elapsed < PATH_MS) 1f else 1f - removeT
+        val density = res.displayMetrics.density
+        val pathAlpha = if (elapsed < pathMs) 1f else 1f - removeT
         if (pathAlpha > 0f) {
             androidPath.reset()
             m.path.points.forEachIndexed { i, p ->
@@ -368,32 +539,127 @@ class BoardView @JvmOverloads constructor(
                 val y = pointY(p).coerceIn(2f * k, height - 2f * k)
                 if (i == 0) androidPath.moveTo(x, y) else androidPath.lineTo(x, y)
             }
-            pathPaint.color = cSuccess
-            pathPaint.alpha = (255 * pathAlpha).toInt()
-            pathPaint.strokeWidth = (4f * res.displayMetrics.density) * k.coerceAtLeast(0.75f)
-            c.drawPath(androidPath, pathPaint)
+            if (m.isHammer) {
+                // Jalur emas berlapis (glow luar + inti emas + kilau putih)
+                pathPaint.color = cPalu
+                pathPaint.alpha = (110 * pathAlpha).toInt()
+                pathPaint.strokeWidth = (10f * density) * k.coerceAtLeast(0.75f)
+                c.drawPath(androidPath, pathPaint)
+
+                pathPaint.color = cPaluGlow
+                pathPaint.alpha = (255 * pathAlpha).toInt()
+                pathPaint.strokeWidth = (5f * density) * k.coerceAtLeast(0.75f)
+                c.drawPath(androidPath, pathPaint)
+
+                pathPaint.color = cPaluCore
+                pathPaint.alpha = (230 * pathAlpha).toInt()
+                pathPaint.strokeWidth = (2f * density) * k.coerceAtLeast(0.75f)
+                c.drawPath(androidPath, pathPaint)
+            } else {
+                pathPaint.color = cSuccess
+                pathPaint.alpha = (255 * pathAlpha).toInt()
+                pathPaint.strokeWidth = (4f * density) * k.coerceAtLeast(0.75f)
+                c.drawPath(androidPath, pathPaint)
+            }
         }
-        if (elapsed < PATH_MS) return
+        if (elapsed < pathMs) return
 
         val first = Cell(rowOf(m.firstIndex), colOf(m.firstIndex))
         val second = Cell(rowOf(m.secondIndex), colOf(m.secondIndex))
-        if (m.isHammer) { // semburan palu: cincin yang membesar di kedua tile
-            stroke.color = cPaluBorder
-            stroke.strokeWidth = 3f * k
-            stroke.alpha = (255 * (1f - removeT)).toInt()
-            for (cell in listOf(first, second)) {
-                c.drawCircle(centerX(cell.col), centerY(cell.row), tile * (0.5f + 0.8f * removeT), stroke)
+        val floatDuration = (matchMs - pathMs).coerceAtLeast(1f)
+        val t = ((elapsed - pathMs) / floatDuration).coerceIn(0f, 1f)
+
+        if (m.isHammer) {
+            drawHammerBurst(c, first, second, removeT, t)
+        }
+
+        // Skor melayang di tengah dua tile: +20 (hijau) / +40 (emas meriah dengan outline & bounce).
+        val baseSize = res.getDimension(if (m.isHammer) R.dimen.text_float_score_big else R.dimen.text_float_score) * k.coerceAtLeast(0.8f)
+        val popScale = if (m.isHammer) {
+            when {
+                t < 0.20f -> 0.65f + 0.65f * (t / 0.20f)
+                t < 0.36f -> 1.30f - 0.25f * ((t - 0.20f) / 0.16f)
+                else -> 1.05f
+            }
+        } else 1f
+        val textAlpha = if (m.isHammer) {
+            if (t < 0.62f) 1f else (1f - ((t - 0.62f) / 0.38f)).coerceIn(0f, 1f)
+        } else {
+            (1f - t * t).coerceIn(0f, 1f)
+        }
+
+        val label = "+${m.gained}"
+        val rawCx = (centerX(first.col) + centerX(second.col)) / 2
+        val rawCy = (centerY(first.row) + centerY(second.row)) / 2 - (if (m.isHammer) 36f else 28f) * k * t
+        val marginX = 32f * k.coerceAtLeast(0.85f)
+        val marginTop = baseSize * 1.15f
+        val cx = rawCx.coerceIn(marginX, (width - marginX).coerceAtLeast(marginX))
+        val cy = rawCy.coerceIn(marginTop, (height - 8f * k).coerceAtLeast(marginTop))
+
+        val save = c.save()
+        c.scale(popScale, popScale, cx, cy)
+        floatText.textSize = baseSize
+        if (m.isHammer) {
+            floatTextStroke.textSize = baseSize
+            floatTextStroke.strokeWidth = 4.5f * k.coerceAtLeast(0.85f)
+            floatTextStroke.color = cPaluOutline
+            floatTextStroke.alpha = (240 * textAlpha).toInt()
+            c.drawText(label, cx, cy, floatTextStroke)
+
+            floatText.color = cPrimary
+            floatText.alpha = (255 * textAlpha).toInt()
+            floatText.setShadowLayer(6f * k, 0f, 2f * k, 0xCC000000.toInt())
+            c.drawText(label, cx, cy, floatText)
+        } else {
+            floatText.color = cSuccess
+            floatText.alpha = (255 * textAlpha).toInt()
+            floatText.setShadowLayer(4f * k, 0f, 2f * k, 0xB3000000.toInt())
+            c.drawText(label, cx, cy, floatText)
+        }
+        c.restoreToCount(save)
+    }
+
+    /** Semburan meriah untuk match Palu: dua cincin emas + 8 bintang percikan per tile. */
+    private fun drawHammerBurst(c: Canvas, first: Cell, second: Cell, removeT: Float, overallT: Float) {
+        val ringFade = (1f - overallT).coerceIn(0f, 1f)
+        val ringEase = DecelerateInterpolator().getInterpolation(overallT)
+        for (cell in listOf(first, second)) {
+            val cx = centerX(cell.col)
+            val cy = centerY(cell.row)
+
+            // Cincin emas utama
+            stroke.color = cPaluGlow
+            stroke.strokeWidth = 3.5f * k * (1f - 0.5f * ringEase)
+            stroke.alpha = (230 * ringFade).toInt()
+            c.drawCircle(cx, cy, tile * (0.45f + 1.15f * ringEase), stroke)
+
+            // Cincin kedua (krem terang, lebih lambat)
+            val innerProgress = ((overallT - 0.08f) / 0.92f).coerceIn(0f, 1f)
+            if (innerProgress > 0f) {
+                stroke.color = cPaluCore
+                stroke.strokeWidth = 2f * k
+                stroke.alpha = (200 * (1f - innerProgress)).toInt()
+                c.drawCircle(cx, cy, tile * (0.3f + 0.85f * innerProgress), stroke)
+            }
+
+            // 8 bintang percikan emas menyebar ke segala arah
+            val sparkAlpha = (1f - overallT * overallT).coerceIn(0f, 1f)
+            if (sparkAlpha > 0.02f) {
+                val maxDist = tile * 1.25f
+                val distEase = DecelerateInterpolator().getInterpolation(overallT)
+                for (i in 0 until BURST_SPARKS) {
+                    val angle = (i * (2.0 * Math.PI / BURST_SPARKS)) + Math.PI / 8.0
+                    val radial = tile * 0.22f + maxDist * distEase * (if (i % 2 == 0) 1f else 0.72f)
+                    val sx = cx + (cos(angle) * radial).toFloat()
+                    val sy = cy + (sin(angle) * radial).toFloat()
+                    val sr = (if (i % 2 == 0) 6.5f else 4.5f) * k * (1f - 0.55f * removeT.coerceAtLeast(overallT * 0.8f))
+                    sparklePaint.color = if (i % 2 == 0) cPaluGlow else cPaluCore
+                    sparklePaint.alpha = (255 * sparkAlpha).toInt()
+                    drawSparkleStar(c, sx, sy, sr.coerceAtLeast(1f))
+                }
             }
         }
-        // Skor melayang di tengah dua tile: +20 (success 20sp) / +40 (primary 26sp).
-        val t = ((elapsed - PATH_MS) / (matchMs - PATH_MS)).coerceIn(0f, 1f)
-        val cx = (centerX(first.col) + centerX(second.col)) / 2
-        val cy = (centerY(first.row) + centerY(second.row)) / 2 - 28f * k * t
-        floatText.textSize = res.getDimension(if (m.isHammer) R.dimen.text_float_score_big else R.dimen.text_float_score) * k.coerceAtLeast(0.75f)
-        floatText.color = if (m.isHammer) cPrimary else cSuccess
-        floatText.alpha = (255 * (1f - t * t)).toInt()
-        floatText.setShadowLayer(4f * k, 0f, 2f * k, 0xB3000000.toInt())
-        c.drawText("+${m.gained}", cx, cy, floatText)
+        stroke.alpha = 255
     }
 
     private fun pointX(p: Cell) = centerX(p.col)
@@ -409,8 +675,41 @@ class BoardView @JvmOverloads constructor(
         const val PATH_MS = 220f
         const val REMOVE_MS = 120f
         const val SLIDE_MS = 160f
+        const val HAMMER_PATH_MS = 280f
+        const val HAMMER_REMOVE_MS = 380f
+        const val HAMMER_FLOAT_HOLD_MS = 280f
         const val SHUFFLE_MS = 350L
         const val HINT_MS = 2000L
         const val SHAKE_MS = 200L
+        const val SHIMMER_CYCLE_MS = 2200L
+        private const val BURST_SPARKS = 8
+
+        /** Hitung batas konten tak-transparan agar PNG Tile Palu pas mengisi kotak tile. */
+        private fun computeOpaqueBounds(bmp: Bitmap?): Rect {
+            if (bmp == null) return Rect()
+            val w = bmp.width
+            val h = bmp.height
+            var minX = w
+            var minY = h
+            var maxX = 0
+            var maxY = 0
+            val row = IntArray(w)
+            for (y in 0 until h) {
+                bmp.getPixels(row, 0, w, 0, y, w, 1)
+                for (x in 0 until w) {
+                    if ((row[x] ushr 24) > 10) {
+                        if (x < minX) minX = x
+                        if (y < minY) minY = y
+                        if (x > maxX) maxX = x
+                        if (y > maxY) maxY = y
+                    }
+                }
+            }
+            return if (minX <= maxX && minY <= maxY) {
+                Rect(minX, minY, maxX + 1, maxY + 1)
+            } else {
+                Rect(0, 0, w, h)
+            }
+        }
     }
 }

@@ -1,6 +1,8 @@
 package lat.pam.oknet.game
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -17,6 +19,7 @@ class GameSessionTest {
         }
         val session = GameSession(level = 1, initialBoard = board)
         assertEquals(1, session.hammerPairsTotal)
+        assertEquals(1, session.hammerPairsLeft)
 
         // Tap first regular tile, then invalid mismatch with hammer
         assertTrue(session.tap(cellIndex(0, 0)) is TapResult.Selected)
@@ -30,6 +33,7 @@ class GameSessionTest {
         assertEquals(20, session.score)
         assertEquals(1, session.pairsMatched)
         assertEquals(0, session.hammerPairsMatched)
+        assertEquals(1, session.hammerPairsLeft)
 
         // Match hammer pair (+40) and clear board
         assertTrue(session.tap(cellIndex(1, 0)) is TapResult.Selected)
@@ -40,6 +44,78 @@ class GameSessionTest {
         assertEquals(60, session.score)
         assertEquals(2, session.pairsMatched)
         assertEquals(1, session.hammerPairsMatched)
+        assertEquals(0, session.hammerPairsLeft)
+        assertTrue(session.isCleared)
+    }
+
+    @Test
+    fun hammerMatch_doesNotRemoveOtherPairs() {
+        val board = Board().apply {
+            // Two hammer pairs (Level 8 style) + two regular pairs
+            this[cellIndex(0, 0)] = Tile(id = 1, kind = HAMMER_KIND)
+            this[cellIndex(0, 1)] = Tile(id = 2, kind = HAMMER_KIND)
+            this[cellIndex(1, 0)] = Tile(id = 3, kind = HAMMER_KIND)
+            this[cellIndex(1, 1)] = Tile(id = 4, kind = HAMMER_KIND)
+            this[cellIndex(2, 0)] = Tile(id = 5, kind = 2)
+            this[cellIndex(2, 1)] = Tile(id = 6, kind = 2)
+            this[cellIndex(3, 0)] = Tile(id = 7, kind = 7)
+            this[cellIndex(3, 1)] = Tile(id = 8, kind = 7)
+        }
+        val session = GameSession(level = 8, initialBoard = board)
+        assertEquals(2, session.hammerPairsTotal)
+        assertEquals(2, session.hammerPairsLeft)
+        assertEquals(8, session.board.tileCount)
+
+        // Match first hammer pair -> only those 2 tiles removed
+        assertTrue(session.tap(cellIndex(0, 0)) is TapResult.Selected)
+        val match = session.tap(cellIndex(0, 1)) as TapResult.Matched
+        assertTrue(match.isHammer)
+        assertEquals(SCORE_HAMMER_MATCH, match.gained)
+        assertFalse(match.cleared)
+        assertEquals(6, session.board.tileCount)
+        assertEquals(1, session.hammerPairsLeft)
+        assertEquals(1, session.hammerPairsMatched)
+        // Other hammer pair and both regular pairs remain on board
+        val remainingIds = session.board.snapshot().filterNotNull().map { it.id }.toSet()
+        assertEquals(setOf(3, 4, 5, 6, 7, 8), remainingIds)
+    }
+
+    @Test
+    fun hammerAndRegularMismatch_doesNotRemoveEitherTile() {
+        val board = Board().apply {
+            this[cellIndex(0, 0)] = Tile(id = 1, kind = HAMMER_KIND)
+            this[cellIndex(0, 1)] = Tile(id = 2, kind = 5)
+            this[cellIndex(1, 0)] = Tile(id = 3, kind = HAMMER_KIND)
+            this[cellIndex(1, 1)] = Tile(id = 4, kind = 5)
+        }
+        val session = GameSession(level = 1, initialBoard = board)
+        assertTrue(session.tap(cellIndex(0, 0)) is TapResult.Selected)
+        val invalid = session.tap(cellIndex(0, 1))
+        assertTrue(invalid is TapResult.Invalid)
+        assertEquals(4, session.board.tileCount)
+        assertEquals(1, session.hammerPairsLeft)
+        assertNotNull(session.board[cellIndex(0, 0)])
+        assertNotNull(session.board[cellIndex(0, 1)])
+    }
+
+    @Test
+    fun lastPairIsHammer_awards40AndClearsBoard() {
+        val board = Board().apply {
+            this[cellIndex(0, 0)] = Tile(id = 10, kind = HAMMER_KIND)
+            this[cellIndex(0, 1)] = Tile(id = 11, kind = HAMMER_KIND)
+        }
+        val session = GameSession(level = 1, initialBoard = board)
+        assertEquals(1, session.hammerPairsLeft)
+
+        assertTrue(session.tap(cellIndex(0, 0)) is TapResult.Selected)
+        val result = session.tap(cellIndex(0, 1)) as TapResult.Matched
+        assertTrue(result.isHammer)
+        assertEquals(40, result.gained)
+        assertTrue(result.cleared)
+        assertFalse(result.needsShuffle)
+        assertEquals(40, session.score)
+        assertEquals(0, session.hammerPairsLeft)
+        assertEquals(1, session.hammerPairsMatched)
         assertTrue(session.isCleared)
     }
 
@@ -47,6 +123,7 @@ class GameSessionTest {
     fun hintAndMix_trackUsageCountsAndLimits() {
         val session = GameSession(level = 8)
         assertEquals(2, session.hammerPairsTotal)
+        assertEquals(2, session.hammerPairsLeft)
 
         val firstHint = session.hint()
         assertTrue(firstHint is HintResult.Show)

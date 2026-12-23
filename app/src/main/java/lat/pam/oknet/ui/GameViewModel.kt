@@ -58,6 +58,9 @@ data class GameUiState(
     val selectedId: Int? = null,
     val hintsLeft: Int = 1,
     val mixLeft: Int = 1,
+    val hammerPairsLeft: Int = 0,
+    val hammerPairsTotal: Int = 0,
+    val showHammerTooltip: Boolean = false,
     val activeTheme: String,
     val themes: List<ThemeOption>,
     val soundEnabled: Boolean = true,
@@ -115,13 +118,18 @@ class GameViewModel(
                 } else {
                     userData.activeThemeName
                 }
+                val shouldShowHammerTip = level == 1 && !userData.hammerTooltipShown
                 _state.update {
                     it.copy(
                         activeTheme = resolvedTheme,
                         soundEnabled = userData.soundEnabled,
                         musicEnabled = userData.musicEnabled,
                         vibrationEnabled = userData.vibrationEnabled,
+                        showHammerTooltip = shouldShowHammerTip,
                     )
+                }
+                if (shouldShowHammerTip) {
+                    runCatching { repository.setHammerTooltipShown(true) }
                 }
             }
         }
@@ -132,6 +140,8 @@ class GameViewModel(
         level = level,
         remainingMs = LEVEL_TIME_MS,
         totalMs = LEVEL_TIME_MS,
+        hammerPairsLeft = session.hammerPairsLeft,
+        hammerPairsTotal = session.hammerPairsTotal,
         activeTheme = activeTheme,
         themes = THEMES,
         board = session.board.snapshot(),
@@ -166,7 +176,14 @@ class GameViewModel(
             is TapResult.Matched -> {
                 lastMatched = r
                 _state.update {
-                    it.copy(phase = Phase.RESOLVING, frozen = true, score = session.score, selectedId = null)
+                    it.copy(
+                        phase = Phase.RESOLVING,
+                        frozen = true,
+                        score = session.score,
+                        hammerPairsLeft = session.hammerPairsLeft,
+                        showHammerTooltip = if (r.isHammer) false else it.showHammerTooltip,
+                        selectedId = null,
+                    )
                 }
                 _events.tryEmit(GameEvent.Matched(r))
             }
@@ -242,10 +259,23 @@ class GameViewModel(
         if (_state.value.overlay == Overlay.THEME) closeDialog()
     }
 
+    fun onDismissHammerTooltip() {
+        if (_state.value.showHammerTooltip) {
+            _state.update { it.copy(showHammerTooltip = false) }
+        }
+    }
+
     fun onPauseClicked() {
         val s = _state.value
         when (s.phase) {
-            Phase.PLAYING -> _state.update { it.copy(phase = Phase.PAUSED, overlay = Overlay.PAUSE, frozen = true) }
+            Phase.PLAYING -> _state.update {
+                it.copy(
+                    phase = Phase.PAUSED,
+                    overlay = Overlay.PAUSE,
+                    frozen = true,
+                    showHammerTooltip = false,
+                )
+            }
             Phase.RESOLVING -> pausePending = true // jeda setelah match/acak selesai
             else -> Unit
         }
@@ -355,7 +385,10 @@ class GameViewModel(
                 frozen = true,
                 overlay = Overlay.RESULT,
                 banner = false,
+                showHammerTooltip = false,
                 score = score,
+                hammerPairsLeft = session.hammerPairsLeft,
+                hammerPairsTotal = session.hammerPairsTotal,
                 result = GameResult(
                     level = level,
                     won = won,
