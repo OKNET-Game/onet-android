@@ -223,13 +223,13 @@ class GameViewModel(
             _events.tryEmit(GameEvent.Toast(R.string.game_toast_no_mix))
             return
         }
-        _state.update { it.copy(phase = Phase.DIALOG, overlay = Overlay.MIX) }
+        _state.update { it.copy(phase = Phase.DIALOG, overlay = Overlay.MIX, frozen = true) }
     }
 
     fun onMixConfirm() {
         if (_state.value.overlay != Overlay.MIX) return
         val ok = session.mix()
-        _state.update { it.copy(overlay = Overlay.NONE, mixLeft = session.mixLeft) }
+        _state.update { it.copy(overlay = Overlay.NONE, mixLeft = session.mixLeft, selectedId = session.selectedId) }
         if (ok == true) {
             _state.update { it.copy(phase = Phase.RESOLVING, frozen = true) }
             _events.tryEmit(GameEvent.Shuffle(session.board.snapshot()))
@@ -242,7 +242,7 @@ class GameViewModel(
 
     fun onThemeClicked() {
         if (_state.value.phase != Phase.PLAYING) return
-        _state.update { it.copy(phase = Phase.DIALOG, overlay = Overlay.THEME) }
+        _state.update { it.copy(phase = Phase.DIALOG, overlay = Overlay.THEME, frozen = true) }
     }
 
     fun onThemeConfirm(name: String) {
@@ -342,7 +342,7 @@ class GameViewModel(
     }
 
     private fun closeDialog() {
-        _state.update { it.copy(phase = Phase.PLAYING, overlay = Overlay.NONE) }
+        _state.update { it.copy(phase = Phase.PLAYING, overlay = Overlay.NONE, frozen = false) }
     }
 
     private fun enterPlaying() {
@@ -353,7 +353,7 @@ class GameViewModel(
     /** Auto-shuffle (PRD §4.6): banner + animasi, tidak memakai waktu maupun jatah Mix. */
     private fun autoShuffle() {
         if (!session.shuffle()) { finish(EndReason.NO_MOVES); return }
-        _state.update { it.copy(phase = Phase.RESOLVING, frozen = true, banner = true) }
+        _state.update { it.copy(phase = Phase.RESOLVING, frozen = true, banner = true, selectedId = null) }
         _events.tryEmit(GameEvent.Shuffle(session.board.snapshot()))
     }
 

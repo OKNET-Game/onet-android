@@ -203,10 +203,29 @@ class GameActivity : AppCompatActivity() {
         binding.hammerIndicator.contentDescription = getString(R.string.game_hammer_remaining, s.hammerPairsLeft)
         binding.hammerIndicator.alpha = if (s.hammerPairsLeft > 0) 1f else DISABLED_ALPHA
 
+        val hintAvailable = s.hintsLeft > 0
+        val mixAvailable = s.mixLeft > 0
         items.badgeHint.text = s.hintsLeft.toString()
         items.badgeMix.text = s.mixLeft.toString()
-        items.btnHint.alpha = if (s.hintsLeft > 0) 1f else DISABLED_ALPHA
-        items.btnMix.alpha = if (s.mixLeft > 0) 1f else DISABLED_ALPHA
+        items.btnHint.isEnabled = hintAvailable
+        items.btnHint.isClickable = hintAvailable
+        items.btnHint.isFocusable = hintAvailable
+        items.badgeHint.isEnabled = hintAvailable
+        items.badgeHint.setTextColor(
+            ContextCompat.getColor(this, if (hintAvailable) R.color.ok_on_primary else R.color.ok_on_surface_muted)
+        )
+        items.btnHint.contentDescription = getString(if (hintAvailable) R.string.cd_hint else R.string.cd_hint_used)
+        items.btnHint.alpha = if (hintAvailable) 1f else DISABLED_ALPHA
+
+        items.btnMix.isEnabled = mixAvailable
+        items.btnMix.isClickable = mixAvailable
+        items.btnMix.isFocusable = mixAvailable
+        items.badgeMix.isEnabled = mixAvailable
+        items.badgeMix.setTextColor(
+            ContextCompat.getColor(this, if (mixAvailable) R.color.ok_on_primary else R.color.ok_on_surface_muted)
+        )
+        items.btnMix.contentDescription = getString(if (mixAvailable) R.string.cd_mix else R.string.cd_mix_used)
+        items.btnMix.alpha = if (mixAvailable) 1f else DISABLED_ALPHA
 
         val showTooltip = s.showHammerTooltip && s.overlay == Overlay.NONE && !s.banner
         overlays.tooltipHammer.visibility = showTooltip.toVisibility()

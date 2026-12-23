@@ -134,7 +134,11 @@ class GameSession(
     }
 
     /** Acak posisi seluruh tile. Mengembalikan false bila tidak ada susunan valid (level gagal). */
-    fun shuffle(): Boolean = BoardGenerator.shuffleInPlace(board, random)
+    fun shuffle(): Boolean {
+        val ok = BoardGenerator.shuffleInPlace(board, random)
+        if (ok) selectedId = null
+        return ok
+    }
 
     /** Mix manual: memakai jatah, lalu mengacak. Null bila jatah habis. */
     fun mix(): Boolean? {

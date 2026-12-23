@@ -190,6 +190,11 @@ class BoardView @JvmOverloads constructor(
         matchAnimator?.cancel()
         match = result
         removingIds = setOf(result.first.id, result.second.id)
+        if (result.first.id in hintIds || result.second.id in hintIds) {
+            hintAnimator?.cancel()
+            hintAnimator = null
+            hintIds = emptySet()
+        }
         moveFrom.clear(); moveTo.clear()
         for (m in result.moves) { moveFrom[m.tile.id] = m.from; moveTo[m.tile.id] = m.to }
         if (result.isHammer) {
@@ -229,6 +234,9 @@ class BoardView @JvmOverloads constructor(
     /** Papan mengecil, susunan diganti, lalu membesar lagi. */
     fun playShuffle(newBoard: List<Tile?>, onDone: () -> Unit) {
         shuffleAnimator?.cancel()
+        hintAnimator?.cancel()
+        hintAnimator = null
+        hintIds = emptySet()
         var swapped = false
         var cancelled = false
         shuffleAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -362,11 +370,16 @@ class BoardView @JvmOverloads constructor(
         val ease = DecelerateInterpolator().getInterpolation(slideT)
         val removeT = if (m != null) ((elapsed - pathMs) / removeMs).coerceIn(0f, 1f) else 0f
 
-        // Tile diam dulu, tile yang bergerak di atasnya.
+        // Tile diam dulu, lalu tile bergerak / tile hint digambar di atas agar sorotan tidak tertutup.
         val moving = ArrayList<Pair<Tile, Int>>()
+        val hintedStatic = ArrayList<Pair<Tile, Int>>()
         for (i in 0 until CELL_COUNT) {
             val t = tiles[i] ?: continue
             if (m != null && t.id in moveFrom) { moving += t to i; continue }
+            if (t.id in hintIds) { hintedStatic += t to i; continue }
+            drawOne(c, t, cellLeft(colOf(i).toFloat()), cellTop(rowOf(i).toFloat()), removeScale(t, m, removeT))
+        }
+        for ((t, i) in hintedStatic) {
             drawOne(c, t, cellLeft(colOf(i).toFloat()), cellTop(rowOf(i).toFloat()), removeScale(t, m, removeT))
         }
         for ((t, i) in moving) {
@@ -400,14 +413,28 @@ class BoardView @JvmOverloads constructor(
         val s = extraScale * shuffleScale
         if (s <= 0.01f) return
         val selected = t.id == selectedId
-        val hinted = t.id in hintIds
+        val hinted = t.id in hintIds && t.id !in removingIds
         val invalid = t.id in shakeIds
         val matched = t.id in removingIds
+        val hintPulse = if (hinted) pulse() else 0f
+        val hintScale = if (hinted) 1f + 0.055f * hintPulse else 1f
         val save = c.save()
-        c.scale(s, s, left + tile / 2, top + tile / 2)
+        c.scale(s * hintScale, s * hintScale, left + tile / 2, top + tile / 2)
         rect.set(left, top, left + tile, top + tile)
         val hammer = t.isHammer
         val radius = 7f * k
+
+        // Halo luar berkedip agar sorotan Hint 2 detik langsung terlihat di papan 16×8
+        if (hinted) {
+            val glowStroke = (4.5f + 2.5f * hintPulse) * k
+            stroke.strokeWidth = glowStroke
+            stroke.color = cWarning
+            stroke.alpha = (110 + 115 * hintPulse).toInt()
+            rect2.set(rect)
+            rect2.inset(-glowStroke * 0.35f, -glowStroke * 0.35f)
+            c.drawRoundRect(rect2, radius + glowStroke * 0.3f, radius + glowStroke * 0.3f, stroke)
+            stroke.alpha = 255
+        }
 
         if (hammer) {
             drawHammerTile(c, selected, hinted, invalid, matched, radius)
@@ -418,7 +445,7 @@ class BoardView @JvmOverloads constructor(
                 invalid -> cDanger
                 matched -> cSuccess
                 selected -> cAccent
-                hinted -> lerpColor(cTileBorder, cWarning, pulse())
+                hinted -> lerpColor(cWarning, cWhite, hintPulse * 0.65f)
                 else -> cTileBorder
             }
             fill.color = cTileBg
@@ -496,7 +523,7 @@ class BoardView @JvmOverloads constructor(
             invalid -> cDanger
             matched -> cPaluGlow
             selected -> cAccent
-            hinted -> lerpColor(cPaluBorder, cWarning, pulse())
+            hinted -> lerpColor(cWarning, cWhite, pulse() * 0.65f)
             else -> lerpColor(cPaluBorder, cPaluGlow, 0.25f + 0.35f * (0.5f + 0.5f * sin(shimmerPhase * Math.PI * 2).toFloat()))
         }
         stroke.alpha = 255
