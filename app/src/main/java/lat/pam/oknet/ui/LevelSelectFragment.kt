@@ -1,14 +1,12 @@
 package lat.pam.oknet.ui
 
-import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
-import android.widget.FrameLayout
-import android.widget.ImageView
+import android.view.animation.LinearInterpolator
 import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -24,10 +22,11 @@ import lat.pam.oknet.databinding.ItemLevelCardBinding
 import lat.pam.oknet.engine.LevelCatalog
 import lat.pam.oknet.engine.LevelInfo
 import lat.pam.oknet.engine.LevelMechanic
+import java.text.NumberFormat
 
 /**
  * Layar S3 (Level Select): grid 5x2 tanpa scroll dengan status locked/unlocked/cleared,
- * tooltip untuk level terkunci, dan animasi preview mekanik 1 detik sebelum masuk S4.
+ * tooltip untuk level terkunci, dan animasi preview mekanik di atas progress bar hijau sebelum masuk S4.
  */
 class LevelSelectFragment : Fragment() {
 
@@ -37,20 +36,12 @@ class LevelSelectFragment : Fragment() {
         LOCKED
     }
 
-    private data class MiniTilePlacement(
-        val row: Int,
-        val col: Int,
-        val dx: Int,
-        val dy: Int,
-        val drawableRes: Int
-    )
-
     private var _binding: FragmentLevelSelectBinding? = null
     private val binding get() = _binding!!
 
     private var tooltipJob: Job? = null
     private var previewJob: Job? = null
-    private var previewAnimator: AnimatorSet? = null
+    private var previewAnimator: ValueAnimator? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -69,14 +60,14 @@ class LevelSelectFragment : Fragment() {
             }
         }
         val score = (activity as? AppNavigator)?.currentUserData?.cumulativeScore ?: 0L
-        binding.tvScoreChipValue.text = java.text.NumberFormat.getIntegerInstance().format(score)
+        binding.tvScoreChipValue.text = NumberFormat.getIntegerInstance().format(score)
         renderLevelGrid()
     }
 
     fun refreshUserData() {
         if (_binding != null) {
             val score = (activity as? AppNavigator)?.currentUserData?.cumulativeScore ?: 0L
-            binding.tvScoreChipValue.text = java.text.NumberFormat.getIntegerInstance().format(score)
+            binding.tvScoreChipValue.text = NumberFormat.getIntegerInstance().format(score)
             renderLevelGrid()
         }
     }
@@ -130,7 +121,7 @@ class LevelSelectFragment : Fragment() {
                 card.root.alpha = 1f
                 card.ivStatusIcon.setImageResource(R.drawable.ic_check_circle)
                 card.ivStatusIcon.isVisible = true
-                card.tvBestScore.text = java.text.NumberFormat.getIntegerInstance().format(bestScore)
+                card.tvBestScore.text = NumberFormat.getIntegerInstance().format(bestScore)
                 card.tvBestScore.setTextColor(ContextCompat.getColor(requireContext(), R.color.accent))
                 card.tvStars.text = "★★★"
                 card.tvStars.setTextColor(ContextCompat.getColor(requireContext(), R.color.palu))
@@ -186,7 +177,7 @@ class LevelSelectFragment : Fragment() {
 
         tooltipJob = viewLifecycleOwner.lifecycleScope.launch {
             delay(TOOLTIP_DURATION_MS)
-            binding.tooltipBanner.isVisible = false
+            _binding?.tooltipBanner?.isVisible = false
         }
     }
 
@@ -198,191 +189,61 @@ class LevelSelectFragment : Fragment() {
         binding.tvPreviewDesc.text = "1-second preview: ${getString(info.shortNameRes)} →"
         binding.previewOverlay.isVisible = true
 
+        val themeTiles = (activity as? AppNavigator)?.currentTheme?.tileDrawables.orEmpty()
+        binding.mechanicIntroView.setTileResIds(themeTiles)
+        binding.mechanicIntroView.setLevel(mechanicToPreviewLevel(info.mechanic))
+        binding.mechanicIntroView.setProgress(0f)
+
+        val progressMax = binding.previewProgress.max
         binding.previewProgress.progress = 0
-        ObjectAnimator.ofInt(binding.previewProgress, "progress", 0, 100).apply {
-            duration = PREVIEW_TOTAL_DURATION_MS
-            start()
-        }
 
-        val animators = buildMiniBoardPreview(info.mechanic)
         previewAnimator?.cancel()
-        previewAnimator = AnimatorSet().apply {
-            playTogether(animators)
-            duration = MECHANIC_ANIMATION_MS
-            interpolator = DecelerateInterpolator()
+        previewAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = PREVIEW_TOTAL_DURATION_MS
+            interpolator = LinearInterpolator()
+            addUpdateListener { anim ->
+                val b = _binding ?: return@addUpdateListener
+                val t = anim.animatedValue as Float
+                b.previewProgress.progress = (t * progressMax).toInt()
+                b.mechanicIntroView.setProgress(t)
+            }
             start()
         }
 
+        previewJob?.cancel()
         previewJob = viewLifecycleOwner.lifecycleScope.launch {
             delay(PREVIEW_TOTAL_DURATION_MS)
-            if (!isAdded) return@launch
+            if (!isAdded || _binding == null) return@launch
             binding.previewOverlay.isVisible = false
             (activity as? AppNavigator)?.openGameplay(info.level)
         }
     }
 
-    private fun buildMiniBoardPreview(mechanic: LevelMechanic): List<ObjectAnimator> {
-        val tileSize = resources.getDimensionPixelSize(R.dimen.s3_preview_tile_size)
-        val gap = (tileSize * 0.14f).toInt().coerceAtLeast(4)
-        val stepPx = (tileSize + gap).toFloat()
-        val rows = 3
-        val cols = 6
-        val boardWidth = tileSize * cols + gap * (cols - 1)
-        val boardHeight = tileSize * rows + gap * (rows - 1)
-
-        val board = binding.miniBoardContainer
-        board.removeAllViews()
-        board.layoutParams = board.layoutParams.apply {
-            width = boardWidth + board.paddingStart + board.paddingEnd
-            height = boardHeight + board.paddingTop + board.paddingBottom
-        }
-
-        val themeTiles = (activity as? AppNavigator)?.currentTheme?.tileDrawables.orEmpty()
-        fun tileRes(i: Int): Int = themeTiles.getOrElse(i % themeTiles.size.coerceAtLeast(1)) { R.drawable.tile_default_01 }
-
-        val tilePad = (tileSize * 0.14f).toInt().coerceAtLeast(4)
-        val animators = mutableListOf<ObjectAnimator>()
-
-        // Isi SEMUA slot 3x6 dengan tile agar tidak ada kotak kosong
-        for (r in 0 until rows) {
-            for (c in 0 until cols) {
-                val drawable = tileRes((r * cols + c) % 4)
-                val tileContainer = FrameLayout(requireContext()).apply {
-                    setBackgroundResource(R.drawable.bg_tile_frame)
-                    setPadding(tilePad, tilePad, tilePad, tilePad)
-                    layoutParams = FrameLayout.LayoutParams(tileSize, tileSize).apply {
-                        leftMargin = (c * stepPx).toInt()
-                        topMargin = (r * stepPx).toInt()
-                    }
-                    addView(
-                        ImageView(requireContext()).apply {
-                            setImageResource(drawable)
-                            layoutParams = FrameLayout.LayoutParams(
-                                FrameLayout.LayoutParams.MATCH_PARENT,
-                                FrameLayout.LayoutParams.MATCH_PARENT
-                            )
-                        }
-                    )
-                }
-                board.addView(tileContainer)
-
-                // Tentukan arah gerak tiap tile sesuai mekanik level
-                val (dx, dy) = shiftVectorFor(mechanic, r, c, rows, cols)
-                if (dx == 0 && dy == 0) {
-                    animators += ObjectAnimator.ofFloat(tileContainer, View.SCALE_X, 1f, 1.06f, 1f)
-                    animators += ObjectAnimator.ofFloat(tileContainer, View.SCALE_Y, 1f, 1.06f, 1f)
-                } else {
-                    if (dx != 0) {
-                        animators += ObjectAnimator.ofFloat(tileContainer, View.TRANSLATION_X, 0f, dx * (stepPx * 0.35f))
-                    }
-                    if (dy != 0) {
-                        animators += ObjectAnimator.ofFloat(tileContainer, View.TRANSLATION_Y, 0f, dy * (stepPx * 0.35f))
-                    }
-                }
-            }
-        }
-
-        return animators
-    }
-
-    private fun shiftVectorFor(
-        mechanic: LevelMechanic,
-        row: Int,
-        col: Int,
-        rows: Int,
-        cols: Int
-    ): Pair<Int, Int> = when (mechanic) {
-        LevelMechanic.STATIC -> 0 to 0
-        LevelMechanic.DOWN -> 0 to 1
-        LevelMechanic.UP -> 0 to -1
-        LevelMechanic.RIGHT -> 1 to 0
-        LevelMechanic.LEFT -> -1 to 0
-        LevelMechanic.SPLIT_HORIZONTAL -> if (row < rows / 2) (1 to 0) else (-1 to 0)
-        LevelMechanic.SPLIT_VERTICAL -> if (col < cols / 2) (0 to -1) else (0 to 1)
-        LevelMechanic.CONVERGE_HORIZONTAL -> if (col < cols / 2) (1 to 0) else (-1 to 0)
-        LevelMechanic.CONVERGE_VERTICAL -> if (row < rows / 2) (0 to 1) else (0 to -1)
-        LevelMechanic.DIAGONAL_UP_RIGHT -> 1 to -1
-    }
-
-    private fun placementsForMechanic(
-        mechanic: LevelMechanic,
-        tileRes: (Int) -> Int
-    ): List<MiniTilePlacement> = when (mechanic) {
-        LevelMechanic.STATIC -> listOf(
-            MiniTilePlacement(1, 1, 0, 0, tileRes(0)),
-            MiniTilePlacement(1, 2, 0, 0, tileRes(1)),
-            MiniTilePlacement(2, 1, 0, 0, tileRes(1)),
-            MiniTilePlacement(2, 2, 0, 0, tileRes(0))
-        )
-        LevelMechanic.DOWN -> listOf(
-            MiniTilePlacement(0, 0, 0, 2, tileRes(0)),
-            MiniTilePlacement(0, 2, 0, 2, tileRes(1)),
-            MiniTilePlacement(1, 1, 0, 2, tileRes(2)),
-            MiniTilePlacement(1, 3, 0, 2, tileRes(3))
-        )
-        LevelMechanic.UP -> listOf(
-            MiniTilePlacement(2, 0, 0, -2, tileRes(0)),
-            MiniTilePlacement(2, 2, 0, -2, tileRes(1)),
-            MiniTilePlacement(3, 1, 0, -2, tileRes(2)),
-            MiniTilePlacement(3, 3, 0, -2, tileRes(3))
-        )
-        LevelMechanic.RIGHT -> listOf(
-            MiniTilePlacement(0, 0, 2, 0, tileRes(0)),
-            MiniTilePlacement(2, 0, 2, 0, tileRes(1)),
-            MiniTilePlacement(1, 1, 2, 0, tileRes(2)),
-            MiniTilePlacement(3, 1, 2, 0, tileRes(3))
-        )
-        LevelMechanic.LEFT -> listOf(
-            MiniTilePlacement(0, 2, -2, 0, tileRes(0)),
-            MiniTilePlacement(2, 2, -2, 0, tileRes(1)),
-            MiniTilePlacement(1, 3, -2, 0, tileRes(2)),
-            MiniTilePlacement(3, 3, -2, 0, tileRes(3))
-        )
-        LevelMechanic.SPLIT_HORIZONTAL -> listOf(
-            MiniTilePlacement(0, 0, 2, 0, tileRes(0)),
-            MiniTilePlacement(1, 1, 2, 0, tileRes(1)),
-            MiniTilePlacement(2, 2, -2, 0, tileRes(2)),
-            MiniTilePlacement(3, 3, -2, 0, tileRes(3))
-        )
-        LevelMechanic.SPLIT_VERTICAL -> listOf(
-            MiniTilePlacement(2, 0, 0, -2, tileRes(0)),
-            MiniTilePlacement(3, 1, 0, -2, tileRes(1)),
-            MiniTilePlacement(0, 2, 0, 2, tileRes(2)),
-            MiniTilePlacement(1, 3, 0, 2, tileRes(3))
-        )
-        LevelMechanic.CONVERGE_HORIZONTAL -> listOf(
-            MiniTilePlacement(0, 0, 1, 0, tileRes(0)),
-            MiniTilePlacement(2, 0, 1, 0, tileRes(1)),
-            MiniTilePlacement(1, 3, -1, 0, tileRes(2)),
-            MiniTilePlacement(3, 3, -1, 0, tileRes(3))
-        )
-        LevelMechanic.CONVERGE_VERTICAL -> listOf(
-            MiniTilePlacement(0, 0, 0, 1, tileRes(0)),
-            MiniTilePlacement(0, 2, 0, 1, tileRes(1)),
-            MiniTilePlacement(3, 1, 0, -1, tileRes(2)),
-            MiniTilePlacement(3, 3, 0, -1, tileRes(3))
-        )
-        LevelMechanic.DIAGONAL_UP_RIGHT -> listOf(
-            MiniTilePlacement(2, 0, 2, -2, tileRes(0)),
-            MiniTilePlacement(3, 0, 2, -2, tileRes(1)),
-            MiniTilePlacement(3, 1, 2, -2, tileRes(2)),
-            MiniTilePlacement(2, 1, 2, -2, tileRes(3))
-        )
+    private fun mechanicToPreviewLevel(mechanic: LevelMechanic): Int = when (mechanic) {
+        LevelMechanic.STATIC -> 1
+        LevelMechanic.DOWN -> 2
+        LevelMechanic.UP -> 3
+        LevelMechanic.RIGHT -> 4
+        LevelMechanic.LEFT -> 5
+        LevelMechanic.SPLIT_HORIZONTAL -> 6
+        LevelMechanic.SPLIT_VERTICAL -> 7
+        LevelMechanic.CONVERGE_HORIZONTAL -> 8
+        LevelMechanic.CONVERGE_VERTICAL -> 9
+        LevelMechanic.DIAGONAL_UP_RIGHT -> 10
     }
 
     override fun onDestroyView() {
         tooltipJob?.cancel()
         previewJob?.cancel()
         previewAnimator?.cancel()
-        super.onDestroyView()
+        previewAnimator = null
         _binding = null
+        super.onDestroyView()
     }
 
     companion object {
         private const val COLUMNS_PER_ROW = 5
-        private const val MINI_GRID_SIZE = 4
         private const val TOOLTIP_DURATION_MS = 2400L
-        private const val MECHANIC_ANIMATION_MS = 1400L
         private const val PREVIEW_TOTAL_DURATION_MS = 1800L
     }
 }

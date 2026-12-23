@@ -2,16 +2,9 @@ package lat.pam.oknet.ui
 
 import android.app.Application
 import androidx.annotation.StringRes
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import lat.pam.oknet.R
-import lat.pam.oknet.data.UserPreferencesRepository
-import lat.pam.oknet.game.GameSession
-import lat.pam.oknet.game.HintResult
-import lat.pam.oknet.game.Tile
-import lat.pam.oknet.game.TapResult
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -22,8 +15,14 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import lat.pam.oknet.R
+import lat.pam.oknet.data.UserPreferencesRepository
+import lat.pam.oknet.game.GameSession
+import lat.pam.oknet.game.HintResult
+import lat.pam.oknet.game.TapResult
+import lat.pam.oknet.game.Tile
 
-enum class Phase { PLAYING, RESOLVING, PAUSED, DIALOG, ENDED }
+enum class Phase {PLAYING, RESOLVING, PAUSED, DIALOG, ENDED }
 enum class Overlay { NONE, PAUSE, MIX, THEME, QUIT_CONFIRM, RESULT }
 enum class EndReason { CLEARED, TIME_UP, NO_MOVES }
 
@@ -58,7 +57,6 @@ data class GameUiState(
     val selectedId: Int? = null,
     val hintsLeft: Int = 1,
     val mixLeft: Int = 1,
-    val hammerPairsLeft: Int = 0,
     val hammerPairsTotal: Int = 0,
     val showHammerTooltip: Boolean = false,
     val activeTheme: String,
@@ -140,7 +138,6 @@ class GameViewModel(
         level = level,
         remainingMs = LEVEL_TIME_MS,
         totalMs = LEVEL_TIME_MS,
-        hammerPairsLeft = session.hammerPairsLeft,
         hammerPairsTotal = session.hammerPairsTotal,
         activeTheme = activeTheme,
         themes = THEMES,
@@ -183,7 +180,6 @@ class GameViewModel(
                         phase = Phase.RESOLVING,
                         frozen = true,
                         score = session.score,
-                        hammerPairsLeft = session.hammerPairsLeft,
                         showHammerTooltip = if (r.isHammer) false else it.showHammerTooltip,
                         selectedId = null,
                     )
@@ -390,7 +386,6 @@ class GameViewModel(
                 banner = false,
                 showHammerTooltip = false,
                 score = score,
-                hammerPairsLeft = session.hammerPairsLeft,
                 hammerPairsTotal = session.hammerPairsTotal,
                 result = GameResult(
                     level = level,
