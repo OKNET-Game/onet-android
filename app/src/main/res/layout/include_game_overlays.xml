@@ -171,6 +171,7 @@
                     android:layout_height="@dimen/btn_primary_height"
                     android:background="@drawable/bg_primary_button"
                     android:fontFamily="@font/inter_semibold"
+                    android:paddingTop="0dp"
                     android:paddingBottom="3dp"
                     android:text="@string/game_mix_confirm"
                     android:textColor="@color/ok_on_primary" />
@@ -253,6 +254,7 @@
                     android:fontFamily="@font/inter_semibold"
                     android:paddingStart="20dp"
                     android:paddingEnd="20dp"
+                    android:paddingTop="0dp"
                     android:paddingBottom="3dp"
                     android:text="@string/game_theme_use"
                     android:textColor="@color/ok_on_primary" />
