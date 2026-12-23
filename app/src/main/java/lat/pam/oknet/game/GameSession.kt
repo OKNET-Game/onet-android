@@ -2,6 +2,14 @@ package lat.pam.oknet.game
 
 import kotlin.random.Random
 
+/** Pasangan tambahan yang ikut terhapus akibat efek match tile Palu. */
+data class BonusRemovedPair(
+    val first: Tile,
+    val second: Tile,
+    val firstIndex: Int,
+    val secondIndex: Int,
+)
+
 /** Hasil satu tap pada papan. */
 sealed interface TapResult {
     /** Tap diabaikan (sel kosong). */
@@ -13,7 +21,7 @@ sealed interface TapResult {
     /** Tile yang sama diketuk lagi → batal pilih. */
     data class Deselected(val tileId: Int) : TapResult
 
-    /** Pasangan tidak valid: tile kedua tidak dipilih, tile pertama tetap terpilih. */
+    /** Pasangan tidak valid: kedua tile tidak terpilih. */
     data class Invalid(val firstId: Int, val secondId: Int) : TapResult
 
     /** Pasangan valid sudah dihapus dan papan sudah dikompaksi pada [Matched.boardAfter]. */
@@ -29,6 +37,7 @@ sealed interface TapResult {
         val cleared: Boolean,
         /** Papan belum kosong tetapi tidak ada pasangan valid → perlu auto-shuffle. */
         val needsShuffle: Boolean,
+        val bonusPair: BonusRemovedPair? = null,
     ) : TapResult {
         val isHammer: Boolean get() = first.isHammer
     }
@@ -100,13 +109,22 @@ class GameSession(
             return TapResult.Invalid(firstId, tile.id)
         }
 
-        // Match: hapus, beri skor, kompaksi.
+        // Match: hapus, beri skor, bonus palu, lalu kompaksi.
         val gained = if (first.isHammer) SCORE_HAMMER_MATCH else SCORE_MATCH
         score += gained
         pairsMatched++
         if (first.isHammer) hammerPairsMatched++
         board[firstIndex] = null
         board[index] = null
+
+        val bonusPair = if (first.isHammer) pickBonusPair(board, random) else null
+        if (bonusPair != null) {
+            board[bonusPair.firstIndex] = null
+            board[bonusPair.secondIndex] = null
+            pairsMatched++
+            if (bonusPair.first.isHammer) hammerPairsMatched++
+        }
+
         selectedId = null
         val moves = Compactor.compact(board, mechanic)
         val cleared = board.isEmpty
@@ -122,6 +140,34 @@ class GameSession(
             boardAfter = board.snapshot(),
             cleared = cleared,
             needsShuffle = needsShuffle,
+            bonusPair = bonusPair,
+        )
+    }
+
+    private fun pickBonusPair(board: Board, random: Random): BonusRemovedPair? {
+        val byKind = HashMap<Int, MutableList<Int>>()
+        for (i in 0 until CELL_COUNT) {
+            val t = board[i] ?: continue
+            byKind.getOrPut(t.kind) { ArrayList() } += i
+        }
+        // Utamakan pasangan biasa; pakai pasangan palu lain hanya jika tersisa palu saja.
+        val regularKinds = byKind.filter { (kind, list) -> kind != HAMMER_KIND && list.size >= 2 }.keys.toList()
+        val candidateKinds = if (regularKinds.isNotEmpty()) {
+            regularKinds
+        } else {
+            byKind.filter { (_, list) -> list.size >= 2 }.keys.toList()
+        }
+        if (candidateKinds.isEmpty()) return null
+
+        val chosenKind = candidateKinds.random(random)
+        val indices = byKind.getValue(chosenKind).shuffled(random)
+        val i1 = indices[0]
+        val i2 = indices[1]
+        return BonusRemovedPair(
+            first = board[i1]!!,
+            second = board[i2]!!,
+            firstIndex = i1,
+            secondIndex = i2,
         )
     }
 

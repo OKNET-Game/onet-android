@@ -145,13 +145,16 @@ class GameActivity : AppCompatActivity() {
         items.btnTheme.setOnClickListener { viewModel.onThemeClicked() }
 
         overlays.btnMixCancel.setOnClickListener { viewModel.onMixCancel() }
+        overlays.btnMixConfirm.enablePrimaryPressShift()
         overlays.btnMixConfirm.setOnClickListener { viewModel.onMixConfirm() }
         overlays.btnThemeCancel.setOnClickListener { viewModel.onThemeCancel() }
+        overlays.btnThemeUse.enablePrimaryPressShift()
         overlays.btnThemeUse.setOnClickListener { viewModel.onThemeConfirm(pendingTheme ?: return@setOnClickListener) }
         overlays.tooltipHammer.setOnClickListener { viewModel.onDismissHammerTooltip() }
         overlays.btnDismissHammerTooltip.setOnClickListener { viewModel.onDismissHammerTooltip() }
 
         // S5 Pause Overlay
+        overlays.btnPauseResume.enablePrimaryPressShift()
         overlays.btnPauseResume.setOnClickListener { viewModel.onResume() }
         overlays.btnPauseRestart.setOnClickListener { viewModel.restart() }
         overlays.btnPauseQuit.setOnClickListener { viewModel.onQuitClicked() }
@@ -167,6 +170,7 @@ class GameActivity : AppCompatActivity() {
         overlays.btnResultRestart.setOnClickListener { viewModel.restart() }
         overlays.btnResultLevels.setOnClickListener { navigateToMain(MainActivity.DEST_LEVELS) }
         overlays.btnResultHome.setOnClickListener { navigateToMain(MainActivity.DEST_HOME) }
+        overlays.btnResultPrimary.enablePrimaryPressShift()
         overlays.btnResultPrimary.setOnClickListener {
             val result = viewModel.state.value.result ?: return@setOnClickListener
             if (result.won && result.hasNextLevel) {

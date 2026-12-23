@@ -1,5 +1,5 @@
 package lat.pam.oknet.ui
-
+import androidx.appcompat.content.res.AppCompatResources
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
@@ -60,6 +60,7 @@ class BoardView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     var onCellTap: ((Int) -> Unit)? = null
+
     /** Animasi match/acak sedang berjalan (input diabaikan). */
     val isAnimating: Boolean get() = matchAnimator != null || shuffleAnimator != null
 
@@ -99,6 +100,33 @@ class BoardView @JvmOverloads constructor(
     /** Aset sistem Tile Palu (bingkai emas, tidak bergantung tema). */
     private val hammerBitmap: Bitmap? = BitmapFactory.decodeResource(res, R.drawable.tile_hammer_gold)
     private val hammerSrcRect: Rect = computeOpaqueBounds(hammerBitmap)
+
+    private val defaultTileDrawables = intArrayOf(
+        R.drawable.tile_default_01,
+        R.drawable.tile_default_02,
+        R.drawable.tile_default_03,
+        R.drawable.tile_default_04,
+        R.drawable.tile_default_05,
+        R.drawable.tile_default_06,
+        R.drawable.tile_default_07,
+        R.drawable.tile_default_08,
+        R.drawable.tile_default_09,
+        R.drawable.tile_default_10,
+        R.drawable.tile_default_11,
+        R.drawable.tile_default_12,
+        R.drawable.tile_default_13,
+        R.drawable.tile_default_14,
+        R.drawable.tile_default_15,
+        R.drawable.tile_default_16,
+        R.drawable.tile_default_17,
+        R.drawable.tile_default_18,
+        R.drawable.tile_default_19,
+        R.drawable.tile_default_20,
+        R.drawable.tile_default_21,
+        R.drawable.tile_default_22,
+        R.drawable.tile_default_23,
+        R.drawable.tile_default_24,
+    ).map { AppCompatResources.getDrawable(context, it) }
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -161,7 +189,11 @@ class BoardView @JvmOverloads constructor(
         invalidate()
     }
 
-    fun setSelected(id: Int?) { if (selectedId != id) { selectedId = id; invalidate() } }
+    fun setSelected(id: Int?) {
+        if (selectedId != id) {
+            selectedId = id; invalidate()
+        }
+    }
 
     fun showHint(a: Int, b: Int) {
         hintAnimator?.cancel()
@@ -176,7 +208,7 @@ class BoardView @JvmOverloads constructor(
 
     fun playInvalid(a: Int, b: Int) {
         shakeAnimator?.cancel()
-        shakeIds = setOf(a, b)
+        shakeIds = setOf(b)
         shakeAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = SHAKE_MS
             addUpdateListener { shakePhase = it.animatedValue as Float; invalidate() }
@@ -186,12 +218,22 @@ class BoardView @JvmOverloads constructor(
     }
 
     /** Jalur → tile hilang + skor melayang (+40 lebih meriah untuk Palu) → tile bergeser. */
+    /** Jalur → tile hilang + skor melayang (+40 lebih meriah untuk Palu) → tile bergeser. */
     fun playMatch(result: TapResult.Matched, onDone: () -> Unit) {
         matchAnimator?.cancel()
         match = result
-        removingIds = setOf(result.first.id, result.second.id)
+        removingIds = buildSet {
+            add(result.first.id)
+            add(result.second.id)
+            result.bonusPair?.let {
+                add(it.first.id)
+                add(it.second.id)
+            }
+        }
         moveFrom.clear(); moveTo.clear()
-        for (m in result.moves) { moveFrom[m.tile.id] = m.from; moveTo[m.tile.id] = m.to }
+        for (m in result.moves) {
+            moveFrom[m.tile.id] = m.from; moveTo[m.tile.id] = m.to
+        }
         if (result.isHammer) {
             pathMs = HAMMER_PATH_MS
             removeMs = HAMMER_REMOVE_MS
@@ -207,9 +249,15 @@ class BoardView @JvmOverloads constructor(
         matchAnimator = ValueAnimator.ofFloat(0f, matchMs.toFloat()).apply {
             duration = matchMs
             interpolator = LinearInterpolator()
-            addUpdateListener { invalidate() }
+            addUpdateListener {
+                invalidate()
+                (parent as? View)?.invalidate()
+            }
             addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationCancel(a: Animator) { cancelled = true }
+                override fun onAnimationCancel(a: Animator) {
+                    cancelled = true
+                }
+
                 override fun onAnimationEnd(a: Animator) {
                     matchAnimator = null
                     match = null
@@ -219,6 +267,7 @@ class BoardView @JvmOverloads constructor(
                     removingIds = emptySet(); moveFrom.clear(); moveTo.clear()
                     updateHammerShimmer()
                     invalidate()
+                    (parent as? View)?.invalidate()
                     onDone()
                 }
             })
@@ -239,11 +288,15 @@ class BoardView @JvmOverloads constructor(
                     swapped = true
                     for (i in 0 until CELL_COUNT) tiles[i] = newBoard[i]
                 }
-                shuffleScale = if (t < 0.5f) 1f - 0.6f * (t / 0.5f) else 0.4f + 0.6f * ((t - 0.5f) / 0.5f)
+                shuffleScale =
+                    if (t < 0.5f) 1f - 0.6f * (t / 0.5f) else 0.4f + 0.6f * ((t - 0.5f) / 0.5f)
                 invalidate()
             }
             addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationCancel(a: Animator) { cancelled = true }
+                override fun onAnimationCancel(a: Animator) {
+                    cancelled = true
+                }
+
                 override fun onAnimationEnd(a: Animator) {
                     shuffleAnimator = null; shuffleScale = 1f
                     for (i in 0 until CELL_COUNT) tiles[i] = newBoard[i]
@@ -262,6 +315,7 @@ class BoardView @JvmOverloads constructor(
         shakeAnimator?.cancel(); shakeAnimator = null
         match = null; removingIds = emptySet(); moveFrom.clear(); moveTo.clear()
         hintIds = emptySet(); shakeIds = emptySet(); shuffleScale = 1f
+        (parent as? View)?.invalidate()
     }
 
     private fun hasHammerTiles(): Boolean = tiles.any { it?.isHammer == true }
@@ -313,8 +367,14 @@ class BoardView @JvmOverloads constructor(
 
     // ---- Layout & sentuhan ----
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
-        val maxW = if (MeasureSpec.getMode(widthSpec) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(widthSpec)
-        val maxH = if (MeasureSpec.getMode(heightSpec) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(heightSpec)
+        val maxW =
+            if (MeasureSpec.getMode(widthSpec) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(
+                widthSpec
+            )
+        val maxH =
+            if (MeasureSpec.getMode(heightSpec) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(
+                heightSpec
+            )
         val byW = (maxW - 2 * padH - (BOARD_COLS - 1) * gap) / BOARD_COLS
         val byH = (maxH - 2 * padV - (BOARD_ROWS - 1) * gap) / BOARD_ROWS
         tile = min(designTile, min(byW, byH)).coerceAtLeast(8f)
@@ -346,7 +406,9 @@ class BoardView @JvmOverloads constructor(
         return super.onTouchEvent(e)
     }
 
-    override fun performClick(): Boolean { super.performClick(); return true }
+    override fun performClick(): Boolean {
+        super.performClick(); return true
+    }
 
     // ---- Gambar ----
     override fun onDraw(c: Canvas) {
@@ -428,16 +490,24 @@ class BoardView @JvmOverloads constructor(
             rect2.set(rect); rect2.inset(border / 2, border / 2)
             c.drawRoundRect(rect2, radius - border / 2, radius - border / 2, stroke)
 
-            // Isi: inset 3 dp (skala k) agar bingkai krem & isi presisi sesuai Figma (38 dp di tile 44 dp).
+            // Isi: inset 3 dp (skala k) agar bingkai krem & isi presisi sesuai Figma.
             val inset = 3f * k
             rect2.set(rect); rect2.inset(inset, inset)
-            fill.color = TileStyle.FILL[t.kind]
-            c.drawRoundRect(rect2, 5f * k, 5f * k, fill)
-
-            text.textSize = res.getDimension(R.dimen.tile_letter_size) * k
-            text.color = TileStyle.textColor(t.kind, cDark, cWhite)
-            val y = rect.centerY() - (text.descent() + text.ascent()) / 2
-            c.drawText(TileStyle.letter(t.kind), rect.centerX(), y, text)
+            val tileDrawable = defaultTileDrawables.getOrNull(t.kind)
+            if (tileDrawable != null) {
+                tileDrawable.setBounds(
+                    rect2.left.roundToInt(), rect2.top.roundToInt(),
+                    rect2.right.roundToInt(), rect2.bottom.roundToInt(),
+                )
+                tileDrawable.draw(c)
+            } else {
+                fill.color = TileStyle.FILL[t.kind]
+                c.drawRoundRect(rect2, 5f * k, 5f * k, fill)
+                text.textSize = res.getDimension(R.dimen.tile_letter_size) * k
+                text.color = TileStyle.textColor(t.kind, cDark, cWhite)
+                val y = rect.centerY() - (text.descent() + text.ascent()) / 2
+                c.drawText(TileStyle.letter(t.kind), rect.centerX(), y, text)
+            }
         }
         c.restoreToCount(save)
     }
@@ -497,13 +567,22 @@ class BoardView @JvmOverloads constructor(
             matched -> cPaluGlow
             selected -> cAccent
             hinted -> lerpColor(cPaluBorder, cWarning, pulse())
-            else -> lerpColor(cPaluBorder, cPaluGlow, 0.25f + 0.35f * (0.5f + 0.5f * sin(shimmerPhase * Math.PI * 2).toFloat()))
+            else -> lerpColor(
+                cPaluBorder,
+                cPaluGlow,
+                0.25f + 0.35f * (0.5f + 0.5f * sin(shimmerPhase * Math.PI * 2).toFloat()),
+            )
         }
         stroke.alpha = 255
         stroke.strokeWidth = border
         stroke.color = borderColor
         rect2.set(rect); rect2.inset(border / 2, border / 2)
-        c.drawRoundRect(rect2, (radius - border / 2).coerceAtLeast(1f), (radius - border / 2).coerceAtLeast(1f), stroke)
+        c.drawRoundRect(
+            rect2,
+            (radius - border / 2).coerceAtLeast(1f),
+            (radius - border / 2).coerceAtLeast(1f),
+            stroke,
+        )
     }
 
     private fun drawSparkleStar(c: Canvas, cx: Float, cy: Float, outerR: Float) {
@@ -535,8 +614,8 @@ class BoardView @JvmOverloads constructor(
         if (pathAlpha > 0f) {
             androidPath.reset()
             m.path.points.forEachIndexed { i, p ->
-                val x = pointX(p).coerceIn(2f * k, width - 2f * k)
-                val y = pointY(p).coerceIn(2f * k, height - 2f * k)
+                val x = pointX(p)
+                val y = pointY(p)
                 if (i == 0) androidPath.moveTo(x, y) else androidPath.lineTo(x, y)
             }
             if (m.isHammer) {
@@ -570,7 +649,7 @@ class BoardView @JvmOverloads constructor(
         val t = ((elapsed - pathMs) / floatDuration).coerceIn(0f, 1f)
 
         if (m.isHammer) {
-            drawHammerBurst(c, first, second, removeT, t)
+            drawHammerBurst(c, m, first, second, removeT, t)
         }
 
         // Skor melayang di tengah dua tile: +20 (hijau) / +40 (emas meriah dengan outline & bounce).
@@ -620,19 +699,27 @@ class BoardView @JvmOverloads constructor(
     }
 
     /** Semburan meriah untuk match Palu: dua cincin emas + 8 bintang percikan per tile. */
-    private fun drawHammerBurst(c: Canvas, first: Cell, second: Cell, removeT: Float, overallT: Float) {
+    private fun drawHammerBurst(c: Canvas, m: TapResult.Matched, first: Cell, second: Cell, removeT: Float, overallT: Float) {
         val ringFade = (1f - overallT).coerceIn(0f, 1f)
         val ringEase = DecelerateInterpolator().getInterpolation(overallT)
-        for (cell in listOf(first, second)) {
+        val burstCells = buildList {
+            add(first)
+            add(second)
+            m.bonusPair?.let {
+                add(Cell(rowOf(it.firstIndex), colOf(it.firstIndex)))
+                add(Cell(rowOf(it.secondIndex), colOf(it.secondIndex)))
+            }
+        }
+        for (cell in burstCells) {
             val cx = centerX(cell.col)
             val cy = centerY(cell.row)
-
+            
             // Cincin emas utama
             stroke.color = cPaluGlow
             stroke.strokeWidth = 3.5f * k * (1f - 0.5f * ringEase)
             stroke.alpha = (230 * ringFade).toInt()
             c.drawCircle(cx, cy, tile * (0.45f + 1.15f * ringEase), stroke)
-
+            
             // Cincin kedua (krem terang, lebih lambat)
             val innerProgress = ((overallT - 0.08f) / 0.92f).coerceIn(0f, 1f)
             if (innerProgress > 0f) {
@@ -662,19 +749,30 @@ class BoardView @JvmOverloads constructor(
         stroke.alpha = 255
     }
 
-    private fun pointX(p: Cell) = centerX(p.col)
-    private fun pointY(p: Cell) = centerY(p.row)
+    private fun pointX(p: Cell): Float = when {
+        p.col < 0 -> -tile * 0.5f
+        p.col >= BOARD_COLS -> width + tile * 0.5f
+        else -> centerX(p.col)
+    }
+
+    private fun pointY(p: Cell): Float = when {
+        p.row < 0 -> -tile * 0.5f
+        p.row >= BOARD_ROWS -> height + tile * 0.5f
+        else -> centerY(p.row)
+    }
 
     private inline fun ValueAnimator.doOnEnd(crossinline onEnd: () -> Unit) {
         addListener(object : AnimatorListenerAdapter() {
-            override fun onAnimationEnd(a: Animator) { onEnd() }
+            override fun onAnimationEnd(a: Animator) {
+                onEnd()
+            }
         })
     }
 
     companion object {
-        const val PATH_MS = 220f
-        const val REMOVE_MS = 120f
-        const val SLIDE_MS = 160f
+        const val PATH_MS = 260f
+        const val REMOVE_MS = 240f
+        const val SLIDE_MS = 250f
         const val HAMMER_PATH_MS = 280f
         const val HAMMER_REMOVE_MS = 380f
         const val HAMMER_FLOAT_HOLD_MS = 280f

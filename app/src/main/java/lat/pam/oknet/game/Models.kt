@@ -14,7 +14,7 @@ const val SCORE_MATCH = 20
 const val SCORE_HAMMER_MATCH = 40
 
 /** Aturan jalur (PRD §4.1): ≤ 3 belokan. Onet klasik memakai 2; ubah konstanta ini bila PRD direvisi. */
-const val MAX_TURNS = 3
+const val MAX_TURNS = 2
 
 /** Satu tile di papan. [id] unik per tile selama satu level (tidak berubah saat tile bergerak). */
 data class Tile(val id: Int, val kind: Int) {
