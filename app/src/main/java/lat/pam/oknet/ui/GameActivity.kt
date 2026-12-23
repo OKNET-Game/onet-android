@@ -1,6 +1,9 @@
 package lat.pam.oknet.ui
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -11,6 +14,7 @@ import android.view.LayoutInflater
 import android.view.SoundEffectConstants
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -29,6 +33,8 @@ import lat.pam.oknet.databinding.ActivityGameBinding
 import lat.pam.oknet.databinding.IncludeGameOverlaysBinding
 import lat.pam.oknet.databinding.IncludeItemButtonsBinding
 import lat.pam.oknet.databinding.ItemThemeCardBinding
+import lat.pam.oknet.engine.LevelCatalog
+import lat.pam.oknet.theme.ThemeManager
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -39,19 +45,22 @@ class GameActivity : AppCompatActivity() {
     private lateinit var overlays: IncludeGameOverlaysBinding
     private lateinit var items: IncludeItemButtonsBinding
 
-    private val level: Int by lazy { intent.getIntExtra(EXTRA_LEVEL, 1).coerceIn(1, 10) }
+    private val level: Int by lazy { intent.getIntExtra(EXTRA_LEVEL, 1).coerceIn(1, LevelCatalog.levels.size) }
     private val viewModel: GameViewModel by viewModels { GameViewModel.factory(application, level) }
 
     private var shownBoardVersion = -1
     private var lastOverlay = Overlay.NONE
     private var pendingTheme: String? = null
     private var lowPulse: ObjectAnimator? = null
+    private var introAnimator: ValueAnimator? = null
+    private var isTransitioningToNext = false
     private var lastHammerTooltipVisible = false
     private val hideToast = Runnable { overlays.toast.visibility = View.GONE }
     private val hideHammerTooltip = Runnable { viewModel.onDismissHammerTooltip() }
 
     private val backCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
+            if (isTransitioningToNext) return
             when (viewModel.state.value.overlay) {
                 Overlay.NONE -> viewModel.onPauseClicked()
                 Overlay.PAUSE -> viewModel.onResume()
@@ -126,11 +135,13 @@ class GameActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
+        cancelNextLevelPreview()
         viewModel.onPauseClicked()
         super.onStop()
     }
 
     override fun onDestroy() {
+        cancelNextLevelPreview()
         binding.root.removeCallbacks(hideToast)
         binding.root.removeCallbacks(hideHammerTooltip)
         lowPulse?.cancel()
@@ -172,13 +183,65 @@ class GameActivity : AppCompatActivity() {
         overlays.btnResultHome.setOnClickListener { navigateToMain(MainActivity.DEST_HOME) }
         overlays.btnResultPrimary.enablePrimaryPressShift()
         overlays.btnResultPrimary.setOnClickListener {
+            if (isTransitioningToNext) return@setOnClickListener
             val result = viewModel.state.value.result ?: return@setOnClickListener
             if (result.won && result.hasNextLevel) {
-                startActivity(newIntent(this, level + 1))
-                finish()
+                showNextLevelPreviewAndLaunch(level + 1)
             } else {
                 viewModel.restart()
             }
+        }
+    }
+
+    /** Tampilkan animasi preview mekanik level berikutnya sebelum membuka gameplay. */
+    private fun showNextLevelPreviewAndLaunch(nextLevel: Int) {
+        isTransitioningToNext = true
+        val nextInfo = LevelCatalog.getLevel(nextLevel)
+        val activeThemeName = viewModel.state.value.activeTheme
+        val themeTiles = ThemeManager.loadActiveTheme(activeThemeName, activeThemeName).tileDrawables
+
+        overlays.txtIntroLevel.text = getString(R.string.s3_level_label, nextInfo.level)
+        overlays.txtIntroMechanic.text =
+            "${getString(nextInfo.shortNameRes)} · ${getString(nextInfo.descriptionRes)}"
+        overlays.mechanicIntroView.setTileResIds(themeTiles)
+        overlays.mechanicIntroView.setLevel(nextInfo.level)
+        overlays.mechanicIntroView.setProgress(0f)
+        overlays.introProgress.progress = 0
+        overlays.overlayLevelIntro.visibility = View.VISIBLE
+
+        val progressMax = overlays.introProgress.max
+        var cancelled = false
+        introAnimator?.cancel()
+        introAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = LEVEL_INTRO_DURATION_MS
+            interpolator = LinearInterpolator()
+            addUpdateListener { anim ->
+                val t = anim.animatedValue as Float
+                overlays.introProgress.progress = (t * progressMax).toInt()
+                overlays.mechanicIntroView.setProgress(t)
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationCancel(animation: Animator) {
+                    cancelled = true
+                }
+
+                override fun onAnimationEnd(animation: Animator) {
+                    introAnimator = null
+                    if (cancelled || isFinishing || isDestroyed) return
+                    startActivity(newIntent(this@GameActivity, nextInfo.level))
+                    finish()
+                }
+            })
+            start()
+        }
+    }
+
+    private fun cancelNextLevelPreview() {
+        introAnimator?.cancel()
+        introAnimator = null
+        if (isTransitioningToNext) {
+            isTransitioningToNext = false
+            overlays.overlayLevelIntro.visibility = View.GONE
         }
     }
 
@@ -280,7 +343,7 @@ class GameActivity : AppCompatActivity() {
     private fun renderTimer(s: GameUiState) {
         val seconds = ((s.remainingMs + 999) / 1000).toInt()
         val base = "%d:%02d".format(seconds / 60, seconds % 60)
-        binding.txtTime.text = if (s.frozen && s.phase != Phase.PLAYING) "$base ⏸" else base
+        binding.txtTime.text = base
         binding.timerBar.progress = (s.timerFraction * binding.timerBar.max).toInt()
         val color = ContextCompat.getColor(this, if (s.timerLow) R.color.ok_timer_low else R.color.ok_accent)
         binding.timerBar.progressTintList = ColorStateList.valueOf(color)
@@ -449,6 +512,7 @@ class GameActivity : AppCompatActivity() {
         private const val INCOMPLETE_ALPHA = 0.4f
         private const val TOAST_MS = 2000L
         private const val HAMMER_TOOLTIP_MS = 6500L
+        private const val LEVEL_INTRO_DURATION_MS = 1800L
 
         fun newIntent(context: Context, level: Int) =
             Intent(context, GameActivity::class.java).putExtra(EXTRA_LEVEL, level)
