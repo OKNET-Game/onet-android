@@ -23,7 +23,9 @@
     <string name="theme_incomplete">%1$d/%2$d · Incomplete</string>
     <string name="cd_pause">Pause</string>
     <string name="cd_hint">Hint</string>
+    <string name="cd_hint_used">Hint (used)</string>
     <string name="cd_mix">Mix</string>
+    <string name="cd_mix_used">Mix (used)</string>
     <string name="cd_theme">Change theme</string>
 
     <!-- S5 Pause Overlay -->
