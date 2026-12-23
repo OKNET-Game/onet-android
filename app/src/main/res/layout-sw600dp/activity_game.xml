@@ -121,6 +121,33 @@
                 android:paddingEnd="4dp"
                 android:showDividers="middle">
 
+                <LinearLayout
+                    android:id="@+id/hammerIndicator"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_hammer_indicator"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp">
+
+                    <ImageView
+                        android:layout_width="@dimen/hammer_indicator_icon"
+                        android:layout_height="@dimen/hammer_indicator_icon"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/tile_hammer_gold" />
+
+                    <TextView
+                        android:id="@+id/txtHammerRemaining"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:fontFamily="@font/inter_bold"
+                        android:includeFontPadding="false"
+                        android:textColor="@color/tile_palu"
+                        android:textSize="@dimen/hammer_indicator_text"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
                 <include layout="@layout/include_item_buttons" />
             </LinearLayout>
         </LinearLayout>

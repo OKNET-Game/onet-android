@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_hammer_remaining_rail">Palu tersisa: %1$d pasang</string>
+</resources>

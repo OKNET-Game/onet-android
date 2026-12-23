@@ -79,6 +79,7 @@ class GameSession(
     var hammerPairsMatched: Int = 0
         private set
     val hammerPairsTotal: Int = (0 until CELL_COUNT).count { board[it]?.isHammer == true } / 2
+    val hammerPairsLeft: Int get() = (hammerPairsTotal - hammerPairsMatched).coerceAtLeast(0)
 
     /** Tile terpilih (menurut id, sehingga ikut bergeser saat kompaksi / acak). */
     var selectedId: Int? = null

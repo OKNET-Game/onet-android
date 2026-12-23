@@ -29,6 +29,7 @@ class UserPreferencesRepository(private val context: Context) {
         val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
         val MUSIC_ENABLED = booleanPreferencesKey("music_enabled")
         val VIBRATION_ENABLED = booleanPreferencesKey("vibration_enabled")
+        val HAMMER_TOOLTIP_SHOWN = booleanPreferencesKey("hammer_tooltip_shown")
 
         fun bestScoreKey(level: Int) = intPreferencesKey("best_score_level_$level")
     }
@@ -51,6 +52,7 @@ class UserPreferencesRepository(private val context: Context) {
                 prefs[Keys.SOUND_ENABLED] = true
                 prefs[Keys.MUSIC_ENABLED] = true
                 prefs[Keys.VIBRATION_ENABLED] = true
+                prefs[Keys.HAMMER_TOOLTIP_SHOWN] = false
             }
         } else {
             current
@@ -114,6 +116,12 @@ class UserPreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun setHammerTooltipShown(shown: Boolean = true) {
+        context.oknetDataStore.edit { prefs ->
+            prefs[Keys.HAMMER_TOOLTIP_SHOWN] = shown
+        }
+    }
+
     private fun mapPreferences(prefs: Preferences): LocalUserData {
         val unlockedLevel = (prefs[Keys.UNLOCKED_LEVEL] ?: 1).coerceIn(1, MAX_LEVEL)
         val bestScores = (1..MAX_LEVEL).associateWith { level ->
@@ -130,7 +138,8 @@ class UserPreferencesRepository(private val context: Context) {
             activeThemeName = prefs[Keys.ACTIVE_THEME_NAME]?.ifBlank { DEFAULT_THEME_NAME } ?: DEFAULT_THEME_NAME,
             soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
             musicEnabled = prefs[Keys.MUSIC_ENABLED] ?: true,
-            vibrationEnabled = prefs[Keys.VIBRATION_ENABLED] ?: true
+            vibrationEnabled = prefs[Keys.VIBRATION_ENABLED] ?: true,
+            hammerTooltipShown = prefs[Keys.HAMMER_TOOLTIP_SHOWN] ?: false
         )
     }
 

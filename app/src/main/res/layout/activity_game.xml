@@ -138,7 +138,7 @@
 
             <LinearLayout
                 android:id="@+id/rail"
-                android:layout_width="@dimen/item_button"
+                android:layout_width="@dimen/rail_width"
                 android:layout_height="match_parent"
                 android:layout_marginStart="@dimen/rail_gap"
                 android:clipChildren="false"
@@ -146,6 +146,36 @@
                 android:gravity="center"
                 android:orientation="vertical"
                 android:showDividers="middle">
+
+                <LinearLayout
+                    android:id="@+id/hammerIndicator"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_hammer_indicator"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="4dp"
+                    android:paddingVertical="6dp">
+
+                    <ImageView
+                        android:layout_width="@dimen/hammer_indicator_icon"
+                        android:layout_height="@dimen/hammer_indicator_icon"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/tile_hammer_gold" />
+
+                    <TextView
+                        android:id="@+id/txtHammerRemaining"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/inter_bold"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:lineSpacingMultiplier="1.05"
+                        android:textColor="@color/tile_palu"
+                        android:textSize="@dimen/hammer_indicator_text"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <include layout="@layout/include_item_buttons" />
             </LinearLayout>
