@@ -198,11 +198,10 @@
                 android:visibility="gone"
                 android:contentDescription="@null" />
 
-            <!-- Inner Preview Box with text + mini board animation -->
             <!-- Inner Preview Box with mini board animation -->
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="150dp"
+                android:layout_height="160dp"
                 android:layout_marginTop="14dp"
                 android:background="@drawable/bg_pill_chip"
                 android:padding="12dp">
@@ -213,15 +212,12 @@
                     android:layout_height="wrap_content"
                     android:visibility="gone" />
 
-                <!-- Mini board 4x4 untuk peragaan gerak 1 detik -->
-                <FrameLayout
-                    android:id="@+id/mini_board_container"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:background="#121528"
-                    android:padding="6dp"
-                    android:visibility="visible" />
+                <!-- Mini board 4x4 sinkron dengan progress bar hijau -->
+                <lat.pam.oknet.ui.MechanicIntroView
+                    android:id="@+id/mechanicIntroView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center" />
             </FrameLayout>
 
             <!-- Progress Bar -->
@@ -232,8 +228,9 @@
                 android:layout_height="8dp"
                 android:layout_marginTop="16dp"
                 android:indeterminate="false"
-                android:max="100"
+                android:max="1000"
                 android:progressDrawable="@drawable/progress_preview" />
+
 
             <!-- Footer Text: "Starting level..." -->
             <TextView

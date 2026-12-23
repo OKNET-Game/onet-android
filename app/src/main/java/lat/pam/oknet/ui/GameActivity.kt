@@ -203,10 +203,6 @@ class GameActivity : AppCompatActivity() {
         binding.txtScore.text = s.score.toString()
         renderTimer(s)
 
-        binding.txtHammerRemaining.text = getString(R.string.game_hammer_remaining_rail, s.hammerPairsLeft)
-        binding.hammerIndicator.contentDescription = getString(R.string.game_hammer_remaining, s.hammerPairsLeft)
-        binding.hammerIndicator.alpha = if (s.hammerPairsLeft > 0) 1f else DISABLED_ALPHA
-
         val hintAvailable = s.hintsLeft > 0
         val mixAvailable = s.mixLeft > 0
         items.badgeHint.text = s.hintsLeft.toString()

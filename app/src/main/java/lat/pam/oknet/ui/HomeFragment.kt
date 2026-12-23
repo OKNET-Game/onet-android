@@ -1,26 +1,34 @@
 package lat.pam.oknet.ui
 
-import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.LinearInterpolator
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import lat.pam.oknet.R
 import lat.pam.oknet.databinding.FragmentHomeBinding
+import lat.pam.oknet.engine.LevelCatalog
+import lat.pam.oknet.engine.LevelMechanic
 
 /**
- * Layar S2 (Home): layout landscape 2 kolom dengan Profile chip guest, info skor/tema, dan rail aksi.
+ * Layar S2 (Home): layout landscape 2 kolom dengan Profile chip guest, info skor/tema,
+ * board demo auto-play, dan animasi preview mekanik saat menekan tombol Play.
  */
 class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
-    private val tileAnimators = mutableListOf<ObjectAnimator>()
+    private var previewJob: Job? = null
+    private var previewAnimator: ValueAnimator? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -36,7 +44,19 @@ class HomeFragment : Fragment() {
         binding.btnPlay.enablePrimaryPressShift()
         bindUserState()
         setupNavigation()
-        startTileIdleAnimation()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val themeTiles = (activity as? AppNavigator)?.currentTheme?.tileDrawables.orEmpty()
+        binding.homeDemoBoard.setTileResIds(themeTiles)
+        binding.homeDemoBoard.startDemo()
+    }
+
+    override fun onPause() {
+        cancelPreview()
+        _binding?.homeDemoBoard?.stopDemo()
+        super.onPause()
     }
 
     fun refreshUserData() {
@@ -68,26 +88,82 @@ class HomeFragment : Fragment() {
         binding.tvCurrentLevel.text = getString(R.string.label_level_value, unlockedLevel)
         binding.btnPlay.text = getString(R.string.btn_play_with_level, unlockedLevel)
 
-        val drawables = theme?.tileDrawables.orEmpty()
-        val slots = listOf(binding.ivTile1, binding.ivTile2, binding.ivTile3, binding.ivTile4)
-        slots.forEachIndexed { index, imageView ->
-            if (index < drawables.size) {
-                imageView.setImageResource(drawables[index])
-            }
-        }
-        binding.ivTileHammer.setImageResource(theme?.hammerDrawable ?: R.drawable.tile_hammer_gold)
+        binding.homeDemoBoard.setTileResIds(theme?.tileDrawables.orEmpty())
     }
 
     private fun setupNavigation() {
         val navigator = activity as? AppNavigator ?: return
-        val unlockedLevel = navigator.currentUserData?.unlockedLevel ?: 1
 
         binding.chipProfile.setOnClickListener { showGuestProfileDialog() }
-        binding.btnPlay.setOnClickListener { navigator.openGameplay(unlockedLevel) }
+        binding.btnPlay.setOnClickListener {
+            if (previewJob?.isActive == true) return@setOnClickListener
+            val targetLevel = navigator.currentUserData?.unlockedLevel ?: 1
+            startMechanicPreviewAndLaunch(targetLevel)
+        }
         binding.btnLevelSelect.setOnClickListener { navigator.openLevelSelect() }
         binding.btnThemes.setOnClickListener { navigator.openThemeList() }
         binding.btnLeaderboard.setOnClickListener { navigator.openLeaderboard() }
         binding.btnSettings.setOnClickListener { navigator.openSettings() }
+    }
+
+    private fun startMechanicPreviewAndLaunch(level: Int) {
+        val info = LevelCatalog.levels.firstOrNull { it.level == level }
+        val previewLevel = info?.let { mechanicToPreviewLevel(it.mechanic) } ?: level.coerceIn(1, 10)
+
+        // Jeda board demo di belakang supaya tidak rebutan render dengan popup preview
+        binding.homeDemoBoard.stopDemo()
+        binding.tvPreviewTitle.text = getString(R.string.s3_level_label, level)
+        binding.previewOverlay.isVisible = true
+
+        val themeTiles = (activity as? AppNavigator)?.currentTheme?.tileDrawables.orEmpty()
+        binding.mechanicIntroView.setTileResIds(themeTiles)
+        binding.mechanicIntroView.setLevel(previewLevel)
+        binding.mechanicIntroView.setProgress(0f)
+
+        val progressMax = binding.previewProgress.max
+        binding.previewProgress.progress = 0
+
+        previewAnimator?.cancel()
+        previewAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = PREVIEW_TOTAL_DURATION_MS
+            interpolator = LinearInterpolator()
+            addUpdateListener { anim ->
+                val b = _binding ?: return@addUpdateListener
+                val t = anim.animatedValue as Float
+                b.previewProgress.progress = (t * progressMax).toInt()
+                b.mechanicIntroView.setProgress(t)
+            }
+            start()
+        }
+
+        previewJob?.cancel()
+        previewJob = viewLifecycleOwner.lifecycleScope.launch {
+            delay(PREVIEW_TOTAL_DURATION_MS)
+            if (!isAdded || _binding == null) return@launch
+            binding.previewOverlay.isVisible = false
+            (activity as? AppNavigator)?.openGameplay(level)
+        }
+    }
+
+    private fun cancelPreview() {
+        previewJob?.cancel()
+        previewJob = null
+        previewAnimator?.cancel()
+        previewAnimator = null
+        _binding?.previewOverlay?.isVisible = false
+    }
+
+    private fun mechanicToPreviewLevel(mechanic: LevelMechanic): Int = when (mechanic) {
+        LevelMechanic.STATIC -> 1
+        LevelMechanic.DOWN -> 2
+        LevelMechanic.UP -> 3
+        LevelMechanic.RIGHT -> 4
+        LevelMechanic.LEFT -> 5
+        LevelMechanic.SPLIT_HORIZONTAL -> 6
+        LevelMechanic.SPLIT_VERTICAL -> 7
+        LevelMechanic.CONVERGE_HORIZONTAL -> 8
+        LevelMechanic.CONVERGE_VERTICAL -> 9
+        LevelMechanic.DIAGONAL_UP_RIGHT -> 10
     }
 
     private fun showGuestProfileDialog() {
@@ -98,31 +174,14 @@ class HomeFragment : Fragment() {
             .show()
     }
 
-    private fun startTileIdleAnimation() {
-        val tileViews = listOf(
-            binding.tileSlot1,
-            binding.tileSlot2,
-            binding.tileSlot3,
-            binding.tileSlot4,
-            binding.tileSlotHammer
-        )
-        tileViews.forEachIndexed { index, tileView ->
-            val animator = ObjectAnimator.ofFloat(tileView, View.TRANSLATION_Y, -4f, 4f).apply {
-                duration = 1400L
-                startDelay = index * 140L
-                repeatMode = ValueAnimator.REVERSE
-                repeatCount = ValueAnimator.INFINITE
-                interpolator = AccelerateDecelerateInterpolator()
-                start()
-            }
-            tileAnimators.add(animator)
-        }
-    }
-
     override fun onDestroyView() {
-        tileAnimators.forEach { it.cancel() }
-        tileAnimators.clear()
+        cancelPreview()
+        _binding?.homeDemoBoard?.stopDemo()
         super.onDestroyView()
         _binding = null
+    }
+
+    companion object {
+        private const val PREVIEW_TOTAL_DURATION_MS = 1800L
     }
 }
