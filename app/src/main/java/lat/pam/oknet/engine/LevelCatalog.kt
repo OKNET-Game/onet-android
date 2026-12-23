@@ -3,21 +3,22 @@ package lat.pam.oknet.engine
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import lat.pam.oknet.R
+import lat.pam.oknet.game.Mechanic
 
 /**
  * 10 mekanik gerak tile setelah match berhasil (PRD §4.8 & §8).
  */
-enum class LevelMechanic {
-    STATIC,
-    DOWN,
-    UP,
-    RIGHT,
-    LEFT,
-    SPLIT_HORIZONTAL,
-    SPLIT_VERTICAL,
-    CONVERGE_HORIZONTAL,
-    CONVERGE_VERTICAL,
-    DIAGONAL_UP_RIGHT
+enum class LevelMechanic(val compactionRule: Mechanic) {
+    STATIC(Mechanic.STILL),
+    DOWN(Mechanic.DOWN),
+    UP(Mechanic.UP),
+    RIGHT(Mechanic.RIGHT),
+    LEFT(Mechanic.LEFT),
+    SPLIT_HORIZONTAL(Mechanic.SPLIT_LEFT_RIGHT),
+    SPLIT_VERTICAL(Mechanic.SPLIT_UP_DOWN),
+    CONVERGE_HORIZONTAL(Mechanic.CONVERGE_HORIZONTAL),
+    CONVERGE_VERTICAL(Mechanic.CONVERGE_VERTICAL),
+    DIAGONAL_UP_RIGHT(Mechanic.DIAGONAL_UP_RIGHT)
 }
 
 /**
@@ -32,6 +33,9 @@ data class LevelInfo(
     val hammerPairs: Int,
     val durationSeconds: Int = DEFAULT_DURATION_SECONDS
 ) {
+    val compactionRule: Mechanic get() = mechanic.compactionRule
+    val durationMs: Long get() = durationSeconds * 1000L
+
     companion object {
         const val DEFAULT_DURATION_SECONDS = 360
     }

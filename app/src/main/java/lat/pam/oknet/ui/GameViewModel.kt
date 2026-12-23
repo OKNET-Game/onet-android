@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,8 +16,10 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import lat.pam.oknet.R
 import lat.pam.oknet.data.UserPreferencesRepository
+import lat.pam.oknet.engine.LevelCatalog
 import lat.pam.oknet.game.GameSession
 import lat.pam.oknet.game.HintResult
 import lat.pam.oknet.game.TapResult
@@ -94,6 +97,7 @@ class GameViewModel(
     private val tickMs: Long = 100L,
 ) : ViewModel() {
 
+    private val levelConfig = LevelCatalog.getLevel(level)
     private var session = sessionFactory(level)
     private var pausePending = false
     private var lastMatched: TapResult.Matched? = null
@@ -136,8 +140,8 @@ class GameViewModel(
 
     private fun initialState(activeTheme: String) = GameUiState(
         level = level,
-        remainingMs = LEVEL_TIME_MS,
-        totalMs = LEVEL_TIME_MS,
+        remainingMs = levelConfig.durationMs,
+        totalMs = levelConfig.durationMs,
         hammerPairsTotal = session.hammerPairsTotal,
         activeTheme = activeTheme,
         themes = THEMES,
@@ -406,8 +410,11 @@ class GameViewModel(
             )
         }
         if (won) viewModelScope.launch {
-            val best = runCatching { repository.recordLevelResult(level, score, stars) }.getOrDefault(false)
-            val refreshedTotal = runCatching { repository.loadOrInitialize().cumulativeScore }.getOrDefault(projectedTotal)
+            val (best, refreshedTotal) = withContext(NonCancellable) {
+                val isBest = runCatching { repository.recordLevelResult(level, score, stars) }.getOrDefault(false)
+                val total = runCatching { repository.loadOrInitialize().cumulativeScore }.getOrDefault(projectedTotal)
+                isBest to total
+            }
             baseCumulativeScore = refreshedTotal
             _state.update { s -> s.copy(result = s.result?.copy(newBest = best, totalScore = refreshedTotal)) }
         }
@@ -416,7 +423,7 @@ class GameViewModel(
     companion object {
         const val LEVEL_TIME_MS = 360_000L
         const val BANNER_HOLD_MS = 1_000L
-        const val MAX_LEVEL = 10
+        val MAX_LEVEL = LevelCatalog.levels.size
         const val DEFAULT_THEME = "Classic"
 
         val THEMES = listOf(

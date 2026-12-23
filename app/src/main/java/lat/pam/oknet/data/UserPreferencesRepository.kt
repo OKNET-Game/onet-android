@@ -69,22 +69,25 @@ class UserPreferencesRepository(private val context: Context) {
     }
 
     /**
-     * Menyimpan hasil penyelesaian level (skor & progres unlock level berikutnya).
+     * Menyimpan hasil penyelesaian level (skor terbaik, skor kumulatif, & unlock level berikutnya).
      */
     suspend fun recordLevelResult(level: Int, scoreGained: Int, stars: Int): Boolean {
         var isNewBest = false
         context.oknetDataStore.edit { prefs ->
-            val oldBest = prefs[Keys.bestScoreKey(level)] ?: 0
-            if (scoreGained > oldBest) {
-                prefs[Keys.bestScoreKey(level)] = scoreGained
-                isNewBest = true
-            }
-            val currentUnlocked = prefs[Keys.UNLOCKED_LEVEL] ?: 1
-            if (level >= currentUnlocked && level < MAX_LEVEL) {
-                prefs[Keys.UNLOCKED_LEVEL] = level + 1
-            }
-            val currentScore = prefs[Keys.CUMULATIVE_SCORE] ?: 0
-            prefs[Keys.CUMULATIVE_SCORE] = currentScore + scoreGained
+            val currentSnapshot = LevelProgressSnapshot(
+                unlockedLevel = (prefs[Keys.UNLOCKED_LEVEL] ?: 1).coerceIn(1, MAX_LEVEL),
+                bestScores = (1..MAX_LEVEL).associateWith { lv ->
+                    (prefs[Keys.bestScoreKey(lv)] ?: 0).coerceAtLeast(0)
+                },
+                cumulativeScore = (prefs[Keys.CUMULATIVE_SCORE] ?: 0).coerceAtLeast(0),
+            )
+            val update = LevelProgressCalculator.applyLevelWin(currentSnapshot, level, scoreGained)
+            isNewBest = update.isNewBest
+
+            val safeLevel = level.coerceIn(1, MAX_LEVEL)
+            prefs[Keys.bestScoreKey(safeLevel)] = update.snapshot.bestScores[safeLevel] ?: 0
+            prefs[Keys.UNLOCKED_LEVEL] = update.snapshot.unlockedLevel
+            prefs[Keys.CUMULATIVE_SCORE] = update.snapshot.cumulativeScore
         }
         return isNewBest
     }
@@ -147,6 +150,6 @@ class UserPreferencesRepository(private val context: Context) {
         const val DEFAULT_NICKNAME = "Guest"
         const val DEFAULT_THEME_ID = "default_characters"
         const val DEFAULT_THEME_NAME = "Karakter Default"
-        const val MAX_LEVEL = 10
+        const val MAX_LEVEL = LevelProgressCalculator.MAX_LEVEL
     }
 }
