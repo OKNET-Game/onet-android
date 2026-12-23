@@ -8,7 +8,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import java.util.UUID
 
 private val Context.oknetDataStore: DataStore<Preferences> by preferencesDataStore(name = "oknet_prefs")
@@ -32,6 +34,13 @@ class UserPreferencesRepository(private val context: Context) {
         val HAMMER_TOOLTIP_SHOWN = booleanPreferencesKey("hammer_tooltip_shown")
 
         fun bestScoreKey(level: Int) = intPreferencesKey("best_score_level_$level")
+    }
+
+    /**
+     * Aliran reaktif data pengguna lokal agar Home, Profil (S12), dan Leaderboard Lokal selalu sinkron.
+     */
+    val userDataFlow: Flow<LocalUserData> = context.oknetDataStore.data.map { prefs ->
+        mapPreferences(prefs)
     }
 
     /**
@@ -90,6 +99,20 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.CUMULATIVE_SCORE] = update.snapshot.cumulativeScore
         }
         return isNewBest
+    }
+
+    /**
+     * Memperbarui nickname lokal setelah validasi (3–16 karakter tanpa simbol khusus).
+     */
+    suspend fun setNickname(rawNickname: String): LocalUserData {
+        val validation = NicknameValidator.validate(rawNickname)
+        require(validation is NicknameValidationResult.Valid) {
+            "Nickname tidak valid: $validation"
+        }
+        val updated = context.oknetDataStore.edit { prefs ->
+            prefs[Keys.NICKNAME] = validation.normalized
+        }
+        return mapPreferences(updated)
     }
 
     /**

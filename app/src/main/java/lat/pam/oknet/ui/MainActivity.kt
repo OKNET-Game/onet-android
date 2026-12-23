@@ -93,6 +93,19 @@ class MainActivity : AppCompatActivity(), AppNavigator {
         }
     }
 
+    override fun onUserDataUpdated(userData: LocalUserData, activeTheme: ActiveTheme?) {
+        currentUserData = userData
+        if (activeTheme != null) {
+            currentTheme = activeTheme
+        }
+        when (val current = supportFragmentManager.findFragmentById(R.id.fragment_container)) {
+            is HomeFragment -> current.refreshUserData()
+            is LevelSelectFragment -> current.refreshUserData()
+            is SettingsFragment -> current.refreshUserData()
+            is DestinationPlaceholderFragment -> current.refreshUserData()
+        }
+    }
+
     override fun openGameplay(level: Int) {
         startActivity(GameActivity.newIntent(this, level))
     }
@@ -118,11 +131,7 @@ class MainActivity : AppCompatActivity(), AppNavigator {
     }
 
     override fun openSettings() {
-        navigateTo(
-            DestinationPlaceholderFragment.newInstance(
-                DestinationPlaceholderFragment.Destination.SETTINGS
-            )
-        )
+        navigateTo(SettingsFragment())
     }
 
     override fun navigateBack() {
@@ -135,11 +144,7 @@ class MainActivity : AppCompatActivity(), AppNavigator {
             lifecycleScope.launch {
                 runCatching { UserPreferencesRepository(applicationContext).loadOrInitialize() }
                     .onSuccess { updated ->
-                        currentUserData = updated
-                        when (val current = supportFragmentManager.findFragmentById(R.id.fragment_container)) {
-                            is HomeFragment -> current.refreshUserData()
-                            is LevelSelectFragment -> current.refreshUserData()
-                        }
+                        onUserDataUpdated(updated)
                     }
             }
         }

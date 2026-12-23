@@ -1,0 +1,532 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S12 Profile & Settings (Landscape 3 columns: Profile, Account, Settings) + S13 Change Nickname Overlay -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ok_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="16dp">
+
+        <!-- Top Header -->
+        <LinearLayout
+            android:id="@+id/top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btn_back"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_back_button"
+                android:contentDescription="@string/level_cd_back"
+                android:padding="10dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_arrow_back"
+                app:tint="@color/ok_on_surface" />
+
+            <TextView
+                android:id="@+id/tv_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:fontFamily="@font/inter_bold"
+                android:text="@string/s12_title"
+                android:textColor="@color/ok_on_surface"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- 3-Column Body -->
+        <LinearLayout
+            android:id="@+id/content_columns"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="12dp"
+            android:layout_weight="1"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <!-- Column 1: Profile -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_settings_column"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="20dp">
+
+                <!-- Circular Avatar -->
+                <FrameLayout
+                    android:layout_width="68dp"
+                    android:layout_height="68dp"
+                    android:background="@drawable/bg_avatar_circle">
+
+                    <TextView
+                        android:id="@+id/tv_avatar_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:fontFamily="@font/inter_semibold"
+                        android:text="@string/s12_avatar_label"
+                        android:textColor="@color/ok_on_surface_muted"
+                        android:textSize="11sp" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tv_profile_nickname"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/inter_bold"
+                    android:maxLines="1"
+                    android:textColor="@color/ok_on_surface"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    tools:text="Player_4821" />
+
+                <!-- Total score row -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/s12_total_score_label"
+                        android:textColor="@color/ok_on_surface_muted"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tv_cumulative_score"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:fontFamily="@font/inter_bold"
+                        android:textColor="@color/ok_on_surface"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        tools:text="12,480" />
+                </LinearLayout>
+
+                <!-- Highest level row -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/s12_highest_level_label"
+                        android:textColor="@color/ok_on_surface_muted"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tv_unlocked_level"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:fontFamily="@font/inter_bold"
+                        android:textColor="@color/ok_on_surface"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        tools:text="4 / 10" />
+                </LinearLayout>
+
+                <!-- Change Nickname Pill Button (teal border) -->
+                <TextView
+                    android:id="@+id/btn_edit_nickname"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_secondary_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/inter_semibold"
+                    android:gravity="center"
+                    android:text="@string/s12_edit_nickname"
+                    android:textColor="@color/ok_on_surface"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <!-- Subtle Local UUID (tap to copy) -->
+                <TextView
+                    android:id="@+id/tv_local_id"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:ellipsize="middle"
+                    android:focusable="true"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:paddingTop="4dp"
+                    android:singleLine="true"
+                    android:textColor="#66B7BBE0"
+                    android:textSize="9sp"
+                    tools:text="ID: 550e8400-e29b-41d4-a716-446655440000" />
+            </LinearLayout>
+
+            <!-- Column 2: Account (Guest) -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_settings_column"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="18dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_semibold"
+                    android:text="@string/s12_section_account"
+                    android:textColor="@color/ok_on_surface_muted"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_avatar_circle" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_account_name"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter_bold"
+                            android:text="@string/badge_guest"
+                            android:textColor="@color/ok_on_surface"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_account_badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:background="@drawable/bg_badge_device_only"
+                            android:fontFamily="@font/inter_semibold"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="2dp"
+                            android:text="@string/s12_device_only_badge"
+                            android:textColor="@color/ok_on_surface"
+                            android:textSize="9sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:fontFamily="@font/inter"
+                    android:lineSpacingMultiplier="1.2"
+                    android:text="@string/s12_account_guest_desc"
+                    android:textColor="@color/ok_on_surface_muted"
+                    android:textSize="11sp" />
+
+                <!-- Golden Sign In Pill Button -->
+                <TextView
+                    android:id="@+id/btn_sign_in"
+                    android:layout_width="match_parent"
+                    android:layout_height="45dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_primary_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/inter_bold"
+                    android:gravity="center"
+                    android:paddingBottom="3dp"
+                    android:text="@string/s12_sign_in"
+                    android:textColor="@color/ok_on_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Column 3: Settings -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_settings_column"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="18dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_semibold"
+                    android:text="@string/s12_section_settings"
+                    android:textColor="@color/ok_on_surface_muted"
+                    android:textSize="12sp" />
+
+                <!-- 3 Circular Toggle Buttons: Sound, Music, Vibration -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:id="@+id/btn_toggle_sound"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/bg_secondary_button"
+                        android:clickable="true"
+                        android:contentDescription="@string/cd_sound_toggle"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:id="@+id/iv_sound_icon"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_sound"
+                            app:tint="@color/ok_on_surface" />
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/btn_toggle_music"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/bg_secondary_button"
+                        android:clickable="true"
+                        android:contentDescription="@string/cd_music_toggle"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:id="@+id/iv_music_icon"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_music"
+                            app:tint="@color/ok_on_surface" />
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/btn_toggle_vibration"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_secondary_button"
+                        android:clickable="true"
+                        android:contentDescription="@string/cd_vibration_toggle"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:id="@+id/iv_vibration_icon"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_vibration"
+                            app:tint="@color/ok_on_surface" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <!-- Active theme line (clickable shortcut to Theme list) -->
+                <TextView
+                    android:id="@+id/tv_active_theme"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/inter"
+                    android:paddingVertical="2dp"
+                    android:textColor="@color/ok_on_surface_muted"
+                    android:textSize="12sp"
+                    tools:text="Active theme: Classic" />
+
+                <!-- Red Reset Data Pill Button -->
+                <TextView
+                    android:id="@+id/btn_reset_data"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_danger_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/inter_bold"
+                    android:gravity="center"
+                    android:text="@string/s12_danger_zone"
+                    android:textColor="@color/ok_on_surface"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <!-- App Version -->
+                <TextView
+                    android:id="@+id/tv_app_version"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/inter"
+                    android:textColor="@color/ok_on_surface_muted"
+                    android:textSize="11sp"
+                    tools:text="OKnet v1.0.0" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- S13: Change Nickname Modal Overlay (exact Figma style) -->
+    <FrameLayout
+        android:id="@+id/overlay_edit_nickname"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ok_scrim"
+        android:clickable="true"
+        android:elevation="10dp"
+        android:focusable="true"
+        android:padding="20dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="400dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_dialog"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="18dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_bold"
+                android:text="@string/s13_title"
+                android:textColor="@color/ok_on_surface"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <!-- Pill Input Box with inline counter -->
+            <LinearLayout
+                android:id="@+id/input_nickname_container"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_s13_input_normal"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+
+                <EditText
+                    android:id="@+id/et_nickname"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:fontFamily="@font/inter"
+                    android:hint="@string/s13_input_hint"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="textPersonName"
+                    android:maxLength="16"
+                    android:singleLine="true"
+                    android:textColor="@color/ok_on_surface"
+                    android:textColorHint="@color/ok_on_surface_muted"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tv_nickname_counter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:fontFamily="@font/inter"
+                    android:textColor="@color/ok_on_surface_muted"
+                    android:textSize="11sp"
+                    tools:text="11/16" />
+            </LinearLayout>
+
+            <!-- Helper / Error line -->
+            <TextView
+                android:id="@+id/tv_nickname_helper"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/inter"
+                android:text="@string/s13_subtitle"
+                android:textColor="@color/ok_on_surface_muted"
+                android:textSize="11sp" />
+
+            <!-- Right-aligned Cancel + Save buttons -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="end|center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btn_nickname_cancel"
+                    android:layout_width="96dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_secondary_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/inter_semibold"
+                    android:gravity="center"
+                    android:text="@string/action_cancel"
+                    android:textColor="@color/ok_on_surface"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btn_nickname_save"
+                    android:layout_width="96dp"
+                    android:layout_height="43dp"
+                    android:background="@drawable/bg_s13_save_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/inter_bold"
+                    android:gravity="center"
+                    android:paddingBottom="3dp"
+                    android:text="@string/s13_save"
+                    android:textColor="@color/ok_on_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>
