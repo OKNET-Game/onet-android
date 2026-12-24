@@ -11,6 +11,7 @@ interface AppNavigator {
     val currentTheme: ActiveTheme?
 
     fun onSplashReady(userData: LocalUserData, activeTheme: ActiveTheme)
+    fun onUserDataUpdated(userData: LocalUserData, activeTheme: ActiveTheme? = null)
     fun openGameplay(level: Int)
     fun openLevelSelect()
     fun openThemeList()

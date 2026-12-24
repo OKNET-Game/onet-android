@@ -37,9 +37,23 @@ class DestinationPlaceholderFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        bindContent()
+        binding.btnBack.setOnClickListener {
+            (activity as? AppNavigator)?.navigateBack()
+        }
+    }
+
+    fun refreshUserData() {
+        if (_binding != null) {
+            bindContent()
+        }
+    }
+
+    private fun bindContent() {
         val destinationName = arguments?.getString(ARG_DESTINATION) ?: Destination.GAMEPLAY.name
         val destination = Destination.valueOf(destinationName)
         val level = arguments?.getInt(ARG_LEVEL, 1) ?: 1
+        val user = (activity as? AppNavigator)?.currentUserData
 
         val (title, description) = when (destination) {
             Destination.GAMEPLAY -> {
@@ -49,7 +63,13 @@ class DestinationPlaceholderFragment : Fragment() {
                 getString(R.string.dest_themes_title) to getString(R.string.dest_themes_desc)
             }
             Destination.LEADERBOARD -> {
-                getString(R.string.dest_leaderboard_title) to getString(R.string.dest_leaderboard_desc)
+                val nickname = user?.nickname ?: getString(R.string.default_guest_nickname)
+                val score = user?.cumulativeScore ?: 0
+                getString(R.string.dest_leaderboard_title) to getString(
+                    R.string.dest_leaderboard_live_desc,
+                    nickname,
+                    score
+                )
             }
             Destination.SETTINGS -> {
                 getString(R.string.dest_settings_title) to getString(R.string.dest_settings_desc)
@@ -58,9 +78,6 @@ class DestinationPlaceholderFragment : Fragment() {
 
         binding.tvDestTitle.text = title
         binding.tvDestDescription.text = description
-        binding.btnBack.setOnClickListener {
-            (activity as? AppNavigator)?.navigateBack()
-        }
     }
 
     override fun onDestroyView() {

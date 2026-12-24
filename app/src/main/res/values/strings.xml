@@ -88,4 +88,56 @@
     <string name="mech_9_desc">Top &amp; bottom rows converge toward the center.</string>
     <string name="mech_10_short">Diagonal</string>
     <string name="mech_10_desc">Tiles shift diagonally up-right.</string>
+
+    <!-- S12 Profile & Settings -->
+    <string name="s12_title">Profile &amp; Settings</string>
+    <string name="s12_version_badge">v%1$s</string>
+    <string name="s12_avatar_label">Avatar</string>
+    <string name="s12_total_score_label">Total score</string>
+    <string name="s12_highest_level_label">Highest level</string>
+    <string name="s12_highest_level_value">%1$d / %2$d</string>
+    <string name="s12_local_id_label">Local Player ID</string>
+    <string name="s12_copy_id">Copy ID</string>
+    <string name="s12_id_copied">Player ID copied</string>
+    <string name="s12_edit_nickname">Change Nickname</string>
+    <string name="s12_section_account">Account</string>
+    <string name="s12_device_only_badge">Data on this device only</string>
+    <string name="s12_account_guest_desc">Sign in to save scores and join the global leaderboard.</string>
+    <string name="s12_sign_in">Sign In</string>
+    <string name="s12_section_settings">Settings</string>
+    <string name="s12_section_audio">Audio &amp; Feedback</string>
+    <string name="s12_sound_label">Sound Effects</string>
+    <string name="s12_music_label">Music</string>
+    <string name="s12_vibration_label">Vibration</string>
+    <string name="s12_section_theme">Active Theme</string>
+    <string name="s12_active_theme_line">Active theme: %1$s</string>
+    <string name="s12_manage_theme">Manage</string>
+    <string name="s12_app_version_label">App Version</string>
+    <string name="s12_app_version_line">OKnet v%1$s</string>
+    <string name="s12_danger_zone">Reset Data</string>
+    <string name="s12_reset_hint">Permanently delete progress, theme, and scores.</string>
+    <string name="s12_reset_done">All local data has been reset.</string>
+
+    <!-- S13 Edit Nickname Modal -->
+    <string name="s13_title">Change Nickname</string>
+    <string name="s13_subtitle">3–16 characters, no special symbols.</string>
+    <string name="s13_input_hint">Nickname</string>
+    <string name="s13_counter_format">%1$d/%2$d</string>
+    <string name="s13_save">Save</string>
+    <string name="s13_saved_toast">Nickname updated to %1$s</string>
+    <string name="s13_error_empty">Name must be 3–16 characters with no special symbols.</string>
+    <string name="s13_error_too_short">Name must be 3–16 characters with no special symbols.</string>
+    <string name="s13_error_too_long">Name must be 3–16 characters with no special symbols.</string>
+    <string name="s13_error_invalid_chars">Name must be 3–16 characters with no special symbols.</string>
+
+    <!-- S12 Double-Confirm Reset Dialogs -->
+    <string name="s12_reset_step1_title">Reset all local data?</string>
+    <string name="s12_reset_step1_body">This will delete your unlocked levels, best scores, cumulative score, and active theme settings.</string>
+    <string name="s12_reset_step1_confirm">Continue</string>
+    <string name="s12_reset_step2_title">Confirm permanent reset</string>
+    <string name="s12_reset_step2_body">This action cannot be undone. A new Guest profile and Player ID will be created.</string>
+    <string name="s12_reset_step2_confirm">Reset Permanently</string>
+
+    <!-- Leaderboard placeholder hint with live nickname -->
+    <string name="dest_leaderboard_live_desc">Pemain: %1$s · Skor: %2$d\nPeringkat skor lokal dan tab Global (Segera Hadir di v1.1).</string>
 </resources>
