@@ -34,22 +34,22 @@
     <string name="action_cancel">Cancel</string>
 
     <!-- Guest Profile Dialog (v1.1 preview per PRD §2 & §11) -->
-    <string name="dialog_guest_title">Masuk untuk simpan skor &amp; ikut leaderboard</string>
-    <string name="dialog_guest_message">Kamu sedang bermain sebagai Guest. Semua skor dan tema tetap tersimpan di perangkat ini. Fitur masuk dengan Play Games hadir di versi 1.1.</string>
-    <string name="dialog_guest_later">Nanti saja</string>
+    <string name="dialog_guest_title">Sign in to save scores &amp; join leaderboard</string>
+    <string name="dialog_guest_message">You\'re playing as a Guest. All scores and themes remain saved on this device. Sign in with Play Games is coming in version 1.1.</string>
+    <string name="dialog_guest_later">Maybe later</string>
 
     <!-- Navigation Placeholder Destinations -->
-    <string name="action_back">Kembali</string>
+    <string name="action_back">Back</string>
     <string name="dest_gameplay_title">Gameplay (S4)</string>
-    <string name="dest_gameplay_desc">Papan permainan 16×8 untuk Level %1$d siap dihubungkan dengan engine Onet.</string>
-    <string name="dest_level_select_title">Pilih Level (S3)</string>
-    <string name="dest_level_select_desc">Grid 5×2 untuk memilih Level 1–10 dan pratinjau mekanik gerak tile.</string>
-    <string name="dest_themes_title">Daftar Tema (S7)</string>
-    <string name="dest_themes_desc">Kelola tema Karakter Default dan tema custom lokal (8–24 gambar).</string>
+    <string name="dest_gameplay_desc">16×8 game board for Level %1$d ready to be connected to the Onet engine.</string>
+    <string name="dest_level_select_title">Level Select (S3)</string>
+    <string name="dest_level_select_desc">5×2 grid to select Levels 1–10 and preview tile movement mechanics.</string>
+    <string name="dest_themes_title">Theme List (S7)</string>
+    <string name="dest_themes_desc">Manage the Default Character theme and local custom themes (8–24 images).</string>
     <string name="dest_leaderboard_title">Leaderboard (S11)</string>
-    <string name="dest_leaderboard_desc">Peringkat skor lokal dan tab Global (Segera Hadir di v1.1).</string>
-    <string name="dest_settings_title">Profil &amp; Pengaturan (S12)</string>
-    <string name="dest_settings_desc">Atur nickname lokal, suara, musik, info tema aktif, dan reset data.</string>
+    <string name="dest_leaderboard_desc">Local score rankings and Global tab (Coming Soon in v1.1).</string>
+    <string name="dest_settings_title">Profile &amp; Settings (S12)</string>
+    <string name="dest_settings_desc">Set local nickname, sound, music, active theme info, and reset data.</string>
 
     <!-- S3 Level Select -->
     <string name="s3_title">Select Level</string>
@@ -138,6 +138,27 @@
     <string name="s12_reset_step2_body">This action cannot be undone. A new Guest profile and Player ID will be created.</string>
     <string name="s12_reset_step2_confirm">Reset Permanently</string>
 
+    <!-- S11 Leaderboard -->
+    <string name="s11_title">Leaderboard</string>
+    <string name="s11_tab_local">Local</string>
+    <string name="s11_tab_global">Global</string>
+    <string name="s11_you_badge">You</string>
+    <string name="s11_local_ranking_label">Local ranking</string>
+    <string name="s11_global_ranking_label">Global ranking</string>
+    <string name="s11_rank_empty">—</string>
+    <string name="s11_only_player_hint">You\'re the only player on this device.</string>
+    <string name="s11_local_empty">No scores yet. Go play!</string>
+    <string name="s11_play_now">Play Now</string>
+    <string name="s11_local_section_title">Best Scores per Level</string>
+    <string name="s11_total_score_caption">Total cumulative score</string>
+    <string name="s11_level_best_sub">Level %1$d · %2$s</string>
+    <string name="s11_best_badge">Best</string>
+    <string name="s11_global_coming_soon">Coming Soon</string>
+    <string name="s11_global_guest_cta">Sign in to view other players\' rankings</string>
+    <string name="s11_global_desc">Global rankings and Play Games integration will be available in version 1.1.</string>
+    <string name="s11_global_sign_in">Sign In with Play Games</string>
+
+
     <!-- Leaderboard placeholder hint with live nickname -->
-    <string name="dest_leaderboard_live_desc">Pemain: %1$s · Skor: %2$d\nPeringkat skor lokal dan tab Global (Segera Hadir di v1.1).</string>
+    <string name="dest_leaderboard_live_desc">Player: %1$s · Score: %2$d\nLocal score rankings and Global tab (Coming Soon in v1.1).</string>
 </resources>

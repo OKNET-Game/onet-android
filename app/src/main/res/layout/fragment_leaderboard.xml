@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S11 Leaderboard (Exact Figma layout): Header, Local|Global tabs below header, 2-column body (List + Ranking Card) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ok_bg"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="16dp">
+
+    <!-- Top Header -->
+    <LinearLayout
+        android:id="@+id/top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/btn_back"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_back_button"
+            android:contentDescription="@string/level_cd_back"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/ok_on_surface" />
+
+        <TextView
+            android:id="@+id/tv_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:fontFamily="@font/inter_bold"
+            android:text="@string/s11_title"
+            android:textColor="@color/ok_on_surface"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Left-aligned Segmented Tabs: Local | Global -->
+    <LinearLayout
+        android:layout_width="160dp"
+        android:layout_height="34dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_tab_container"
+        android:orientation="horizontal"
+        android:padding="3dp">
+
+        <TextView
+            android:id="@+id/tab_local"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tab_active"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/inter_bold"
+            android:gravity="center"
+            android:text="@string/s11_tab_local"
+            android:textColor="@color/ok_on_surface"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tab_global"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/inter_semibold"
+            android:gravity="center"
+            android:text="@string/s11_tab_global"
+            android:textColor="@color/ok_on_surface_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Two-Column Body: Main Panel (left ~74%) + Ranking Summary Card (right ~26%) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <!-- Left Main Panel -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="0.74"
+            android:background="@drawable/bg_settings_column"
+            android:padding="12dp">
+
+            <!-- TAB 1: LOCAL -->
+            <FrameLayout
+                android:id="@+id/panel_local"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <!-- Empty State (Figma: centered muted message) -->
+                <LinearLayout
+                    android:id="@+id/local_empty_state"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:gravity="center"
+                        android:text="@string/s11_local_empty"
+                        android:textColor="@color/ok_on_surface_muted"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/btn_empty_play"
+                        android:layout_width="wrap_content"
+                        android:layout_height="41dp"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/bg_primary_button"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/inter_bold"
+                        android:gravity="center"
+                        android:paddingHorizontal="22dp"
+                        android:paddingBottom="3dp"
+                        android:text="@string/s11_play_now"
+                        android:textColor="@color/ok_on_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Local Scores List (highlighted user row + per-level scores) -->
+                <ScrollView
+                    android:id="@+id/local_list_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:fillViewport="false">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <!-- Highlighted Current User Row (Figma cyan/teal border & fill) -->
+                        <LinearLayout
+                            android:id="@+id/card_user_highlight"
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:background="@drawable/bg_leaderboard_user_row"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="12dp">
+
+                            <TextView
+                                android:id="@+id/tv_user_rank_inline"
+                                android:layout_width="28dp"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter_bold"
+                                android:text="#1"
+                                android:textColor="@color/ok_on_surface"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+
+                            <FrameLayout
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:background="@drawable/bg_avatar_circle" />
+
+                            <TextView
+                                android:id="@+id/tv_user_nickname"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="10dp"
+                                android:layout_weight="1"
+                                android:ellipsize="end"
+                                android:fontFamily="@font/inter_bold"
+                                android:maxLines="1"
+                                android:textColor="@color/ok_on_surface"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                tools:text="Player_4821" />
+
+                            <TextView
+                                android:id="@+id/tv_user_total_score"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter_bold"
+                                android:textColor="@color/ok_on_surface"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                tools:text="12,480" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="@font/inter"
+                            android:text="@string/s11_only_player_hint"
+                            android:textColor="@color/ok_on_surface_muted"
+                            android:textSize="10sp" />
+
+                        <TextView
+                            android:id="@+id/tv_local_section_title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:layout_marginBottom="6dp"
+                            android:fontFamily="@font/inter_semibold"
+                            android:text="@string/s11_local_section_title"
+                            android:textColor="@color/ok_on_surface_muted"
+                            android:textSize="11sp" />
+
+                        <LinearLayout
+                            android:id="@+id/list_local_entries"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </LinearLayout>
+                </ScrollView>
+            </FrameLayout>
+
+            <!-- TAB 2: GLOBAL (Guest CTA / Segera Hadir) -->
+            <LinearLayout
+                android:id="@+id/panel_global"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="20dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_badge_device_only"
+                    android:fontFamily="@font/inter_semibold"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3dp"
+                    android:text="@string/s11_global_coming_soon"
+                    android:textColor="@color/ok_primary"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_global_cta_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/inter"
+                    android:gravity="center"
+                    android:text="@string/s11_global_guest_cta"
+                    android:textColor="@color/ok_on_surface_muted"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/btn_global_sign_in"
+                    android:layout_width="wrap_content"
+                    android:layout_height="43dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_primary_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/inter_bold"
+                    android:gravity="center"
+                    android:paddingHorizontal="20dp"
+                    android:paddingBottom="3dp"
+                    android:text="@string/s11_global_sign_in"
+                    android:textColor="@color/ok_on_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Right Pinned Ranking Summary Card (Figma) -->
+        <LinearLayout
+            android:id="@+id/card_ranking_summary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.26"
+            android:background="@drawable/bg_settings_column"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:id="@+id/tv_summary_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter"
+                android:text="@string/s11_local_ranking_label"
+                android:textColor="@color/ok_on_surface_muted"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/tv_summary_rank"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/inter_bold"
+                android:textColor="@color/ok_on_surface"
+                android:textSize="26sp"
+                android:textStyle="bold"
+                tools:text="#1" />
+
+            <TextView
+                android:id="@+id/tv_summary_nickname"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/inter_bold"
+                android:maxLines="1"
+                android:textColor="@color/ok_on_surface"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                tools:text="Player_4821" />
+
+            <TextView
+                android:id="@+id/tv_summary_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_badge_device_only"
+                android:fontFamily="@font/inter_semibold"
+                android:paddingHorizontal="7dp"
+                android:paddingVertical="2dp"
+                android:text="@string/badge_guest"
+                android:textColor="@color/ok_on_surface_muted"
+                android:textSize="9sp" />
+
+            <TextView
+                android:id="@+id/tv_summary_score"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/inter_semibold"
+                android:textColor="@color/ok_on_surface_muted"
+                android:textSize="12sp"
+                tools:text="12,480" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
