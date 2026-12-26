@@ -27,13 +27,17 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import lat.pam.oknet.R
 import lat.pam.oknet.databinding.ActivityGameBinding
 import lat.pam.oknet.databinding.IncludeGameOverlaysBinding
 import lat.pam.oknet.databinding.IncludeItemButtonsBinding
 import lat.pam.oknet.databinding.ItemThemeCardBinding
 import lat.pam.oknet.engine.LevelCatalog
+import lat.pam.oknet.theme.ActiveTheme
+import lat.pam.oknet.theme.CustomThemeRules
 import lat.pam.oknet.theme.ThemeManager
 import java.text.NumberFormat
 import java.util.Locale
@@ -48,9 +52,13 @@ class GameActivity : AppCompatActivity() {
     private val level: Int by lazy { intent.getIntExtra(EXTRA_LEVEL, 1).coerceIn(1, LevelCatalog.levels.size) }
     private val viewModel: GameViewModel by viewModels { GameViewModel.factory(application, level) }
 
+    private var activeTheme: ActiveTheme? = null
+    private var appliedThemeId: String? = null
+    private var themeLoadToken = 0
+    private var lastThemeList: List<ThemeOption> = emptyList()
     private var shownBoardVersion = -1
     private var lastOverlay = Overlay.NONE
-    private var pendingTheme: String? = null
+    private var pendingThemeId: String? = null
     private var lowPulse: ObjectAnimator? = null
     private var introAnimator: ValueAnimator? = null
     private var isTransitioningToNext = false
@@ -131,7 +139,33 @@ class GameActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        viewModel.refreshThemes()
+        val s = viewModel.state.value
+        if (s.themeLoaded) {
+            applyActiveTheme(s.activeThemeId, s.activeTheme, force = true)
+        }
         viewModel.recoverIfStuck()
+    }
+
+    private fun applyActiveTheme(themeId: String, themeName: String, force: Boolean = false) {
+        if (!force && themeId == appliedThemeId) return
+        appliedThemeId = themeId
+        val token = ++themeLoadToken
+        lifecycleScope.launch {
+            val loaded = runCatching {
+                withContext(Dispatchers.IO) {
+                    ThemeManager.loadActiveTheme(applicationContext, themeId, themeName)
+                }
+            }.getOrElse {
+                ThemeManager.loadActiveTheme(
+                    CustomThemeRules.DEFAULT_THEME_ID,
+                    CustomThemeRules.DEFAULT_THEME_NAME,
+                )
+            }
+            if (isFinishing || isDestroyed || token != themeLoadToken) return@launch
+            activeTheme = loaded
+            binding.board.setActiveTheme(loaded)
+        }
     }
 
     override fun onStop() {
@@ -160,7 +194,9 @@ class GameActivity : AppCompatActivity() {
         overlays.btnMixConfirm.setOnClickListener { viewModel.onMixConfirm() }
         overlays.btnThemeCancel.setOnClickListener { viewModel.onThemeCancel() }
         overlays.btnThemeUse.enablePrimaryPressShift()
-        overlays.btnThemeUse.setOnClickListener { viewModel.onThemeConfirm(pendingTheme ?: return@setOnClickListener) }
+        overlays.btnThemeUse.setOnClickListener {
+            viewModel.onThemeConfirm(pendingThemeId ?: return@setOnClickListener)
+        }
         overlays.tooltipHammer.setOnClickListener { viewModel.onDismissHammerTooltip() }
         overlays.btnDismissHammerTooltip.setOnClickListener { viewModel.onDismissHammerTooltip() }
 
@@ -197,8 +233,10 @@ class GameActivity : AppCompatActivity() {
     private fun showNextLevelPreviewAndLaunch(nextLevel: Int) {
         isTransitioningToNext = true
         val nextInfo = LevelCatalog.getLevel(nextLevel)
-        val activeThemeName = viewModel.state.value.activeTheme
-        val themeTiles = ThemeManager.loadActiveTheme(activeThemeName, activeThemeName).tileDrawables
+        val themeTiles = (activeTheme ?: ThemeManager.loadActiveTheme(
+            CustomThemeRules.DEFAULT_THEME_ID,
+            CustomThemeRules.DEFAULT_THEME_NAME,
+        )).tileDrawables
 
         overlays.txtIntroLevel.text = getString(R.string.s3_level_label, nextInfo.level)
         overlays.txtIntroMechanic.text =
@@ -256,6 +294,9 @@ class GameActivity : AppCompatActivity() {
 
     // ---- State ----
     private fun render(s: GameUiState) {
+        if (s.themeLoaded) {
+            applyActiveTheme(s.activeThemeId, s.activeTheme)
+        }
         if (s.boardVersion != shownBoardVersion) {
             shownBoardVersion = s.boardVersion
             binding.board.setBoard(s.board)
@@ -309,9 +350,17 @@ class GameActivity : AppCompatActivity() {
 
         renderPauseToggles(s)
 
-        if (s.overlay == Overlay.THEME && lastOverlay != Overlay.THEME) {
-            pendingTheme = s.activeTheme
-            buildThemeCards(s)
+        if (s.overlay == Overlay.THEME) {
+            val entering = lastOverlay != Overlay.THEME
+            if (entering || s.themes != lastThemeList) {
+                pendingThemeId = if (entering || s.themes.none { it.id == pendingThemeId }) {
+                    s.activeThemeId
+                } else {
+                    pendingThemeId
+                }
+                lastThemeList = s.themes
+                buildThemeCards(s)
+            }
         }
         if (s.overlay == Overlay.RESULT) renderResult(s)
         lastOverlay = s.overlay
@@ -372,31 +421,33 @@ class GameActivity : AppCompatActivity() {
         val cards = s.themes.map { theme ->
             val c = ItemThemeCardBinding.inflate(inflater, list, false)
             c.themeThumb.kinds = theme.chars
+            c.themeThumb.setImageFiles(theme.previewFiles)
             c.themeName.text = theme.name
             if (theme.complete) {
-                c.themeSub.text = if (theme.name == GameViewModel.DEFAULT_THEME) {
+                c.themeSub.text = if (theme.isDefault) {
                     getString(R.string.theme_default_tag)
                 } else {
                     getString(R.string.theme_progress, theme.owned, theme.total)
                 }
+                c.root.alpha = 1f
             } else {
                 c.themeSub.text = getString(R.string.theme_incomplete, theme.owned, theme.total)
                 c.themeSub.setTextColor(ContextCompat.getColor(this, R.color.ok_danger))
                 c.root.alpha = INCOMPLETE_ALPHA
             }
-            c.themeBadge.visibility = (theme.name == s.activeTheme).toVisibility(View.INVISIBLE)
+            c.themeBadge.visibility = (theme.id == s.activeThemeId).toVisibility(View.INVISIBLE)
             list.addView(c.root)
             theme to c
         }
         fun refresh() = cards.forEach { (theme, c) ->
             c.root.setBackgroundResource(
-                if (theme.name == pendingTheme) R.drawable.bg_theme_card_selected else R.drawable.bg_theme_card,
+                if (theme.id == pendingThemeId) R.drawable.bg_theme_card_selected else R.drawable.bg_theme_card,
             )
         }
         cards.forEach { (theme, c) ->
             c.root.setOnClickListener {
                 if (theme.complete) {
-                    pendingTheme = theme.name
+                    pendingThemeId = theme.id
                     refresh()
                 }
             }

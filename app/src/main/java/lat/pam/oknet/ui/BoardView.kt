@@ -1,5 +1,5 @@
 package lat.pam.oknet.ui
-import androidx.appcompat.content.res.AppCompatResources
+
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
@@ -20,6 +21,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import lat.pam.oknet.R
 import lat.pam.oknet.game.BOARD_COLS
@@ -30,6 +32,11 @@ import lat.pam.oknet.game.TapResult
 import lat.pam.oknet.game.Tile
 import lat.pam.oknet.game.colOf
 import lat.pam.oknet.game.rowOf
+import lat.pam.oknet.theme.ActiveTheme
+import lat.pam.oknet.theme.CustomThemeRules
+import lat.pam.oknet.theme.ThemeBitmapCache
+import java.io.File
+import java.util.concurrent.Executors
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -52,8 +59,8 @@ object TileStyle {
 
 /**
  * Papan 16×8. Digambar di Canvas supaya 128 tile + animasi tetap ringan.
- * Ukuran tile = min(ukuran desain, ruang yang tersedia / 16, / 8); semua radius, border, dan teks
- * ikut skala k = tile / ukuran desain.
+ * Mendukung tema Default, tema kustom (24 bitmap WebP di-cache via ThemeBitmapCache),
+ * serta mode read-only preview untuk layar S10.
  */
 class BoardView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null,
@@ -61,8 +68,14 @@ class BoardView @JvmOverloads constructor(
 
     var onCellTap: ((Int) -> Unit)? = null
 
+    /** Callback ukuran tile aktual (dalam dp) setelah layout diukur. */
+    var onTileSizeMeasured: ((Int) -> Unit)? = null
+
     /** Animasi match/acak sedang berjalan (input diabaikan). */
     val isAnimating: Boolean get() = matchAnimator != null || shuffleAnimator != null
+
+    val currentTileSizeDp: Int
+        get() = (tile / res.displayMetrics.density).roundToInt()
 
     private val res = resources
     private val designTile = res.getDimension(R.dimen.tile_size)
@@ -75,11 +88,17 @@ class BoardView @JvmOverloads constructor(
     private var k = 1f
 
     private val tiles = arrayOfNulls<Tile>(CELL_COUNT)
+    private var previewCells: IntArray? = null
     private var selectedId: Int? = null
     private var hintIds: Set<Int> = emptySet()
     private var hintPhase = 0f
     private var shakeIds: Set<Int> = emptySet()
     private var shakePhase = 0f
+
+    // ---- Tema kustom ----
+    private val customBitmaps = arrayOfNulls<Bitmap>(CustomThemeRules.MAX_IMAGES)
+    private var useNumberFallback = false
+    private var loadGeneration = 0
 
     private val cBoard = ContextCompat.getColor(context, R.color.ok_surface)
     private val cTileBg = ContextCompat.getColor(context, R.color.tile_bg)
@@ -131,6 +150,7 @@ class BoardView @JvmOverloads constructor(
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val bitmapSrcRect = Rect()
     private val shimmerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val shimmerShader = LinearGradient(
         0f, 0f, 1f, 0.35f,
@@ -160,9 +180,9 @@ class BoardView @JvmOverloads constructor(
     }
     private val rect = RectF()
     private val rect2 = RectF()
-    private val androidPath = android.graphics.Path()
-    private val clipPath = android.graphics.Path()
-    private val starPath = android.graphics.Path()
+    private val androidPath = Path()
+    private val clipPath = Path()
+    private val starPath = Path()
 
     // ---- Animasi ----
     private var matchAnimator: ValueAnimator? = null
@@ -181,9 +201,70 @@ class BoardView @JvmOverloads constructor(
     private var removingIds: Set<Int> = emptySet()
     private var shuffleScale = 1f
 
-    // ---- API ----
+    // ---- API Tema & Preview ----
+    /** Terapkan ActiveTheme dari ThemeManager ke gameplay. */
+    fun setActiveTheme(theme: ActiveTheme?) {
+        setCustomTileFiles(
+            files = theme?.customImageFiles.orEmpty(),
+            useNumberFallback = false,
+        )
+    }
+
+    /**
+     * Pasang daftar file WebP tema kustom (index 0..23 -> kind 0..23).
+     * Bitmaps yang sudah ada di ThemeBitmapCache langsung dipakai; sisanya di-decode di background.
+     */
+    fun setCustomTileFiles(files: List<File>, useNumberFallback: Boolean = false) {
+        val token = ++loadGeneration
+        this.useNumberFallback = useNumberFallback
+        customBitmaps.fill(null)
+
+        val limited = files.take(CustomThemeRules.MAX_IMAGES)
+        if (limited.isEmpty()) {
+            invalidate()
+            return
+        }
+
+        val pending = mutableListOf<Pair<Int, File>>()
+        limited.forEachIndexed { idx, file ->
+            val cached = ThemeBitmapCache.getCached(file)
+            if (cached != null) {
+                customBitmaps[idx] = cached
+            } else if (file.exists()) {
+                pending += idx to file
+            }
+        }
+        invalidate()
+
+        if (pending.isEmpty()) return
+
+        bitmapExecutor.execute {
+            val decoded = pending.mapNotNull { (idx, file) ->
+                ThemeBitmapCache.loadOrDecode(file)?.let { idx to it }
+            }
+            if (decoded.isEmpty()) return@execute
+            post {
+                if (loadGeneration != token) return@post
+                decoded.forEach { (idx, bmp) ->
+                    if (idx in customBitmaps.indices) customBitmaps[idx] = bmp
+                }
+                invalidate()
+            }
+        }
+    }
+
+    /** Mode read-only S10: isi 128 sel dengan index kind (0..23) atau HAMMER_PREVIEW_KIND (-1). */
+    fun setPreviewGrid(cells: IntArray) {
+        cancelAnimations()
+        previewCells = cells.copyOf()
+        updateHammerShimmer()
+        invalidate()
+    }
+
+    // ---- API Gameplay ----
     fun setBoard(board: List<Tile?>) {
         cancelAnimations()
+        previewCells = null
         for (i in 0 until CELL_COUNT) tiles[i] = board[i]
         updateHammerShimmer()
         invalidate()
@@ -318,13 +399,20 @@ class BoardView @JvmOverloads constructor(
         (parent as? View)?.invalidate()
     }
 
-    private fun hasHammerTiles(): Boolean = tiles.any { it?.isHammer == true }
+    private fun hasHammerTiles(): Boolean {
+        val preview = previewCells
+        return if (preview != null) {
+            preview.any { it == HAMMER_PREVIEW_KIND }
+        } else {
+            tiles.any { it?.isHammer == true }
+        }
+    }
 
     private fun updateHammerShimmer() {
         val shouldRun = isAttachedToWindow &&
-            windowVisibility == VISIBLE &&
-            visibility == VISIBLE &&
-            hasHammerTiles()
+                windowVisibility == VISIBLE &&
+                visibility == VISIBLE &&
+                hasHammerTiles()
         if (shouldRun && shimmerAnimator == null) {
             shimmerAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = SHIMMER_CYCLE_MS
@@ -349,6 +437,7 @@ class BoardView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
+        loadGeneration++
         shimmerAnimator?.cancel()
         shimmerAnimator = null
         cancelAnimations()
@@ -384,16 +473,22 @@ class BoardView @JvmOverloads constructor(
         setMeasuredDimension(w, h)
     }
 
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        val measuredDp = currentTileSizeDp
+        post { onTileSizeMeasured?.invoke(measuredDp) }
+    }
+
     private fun cellLeft(col: Float) = padH + col * (tile + gap)
     private fun cellTop(row: Float) = padV + row * (tile + gap)
     private fun centerX(col: Int) = cellLeft(col.toFloat()) + tile / 2
     private fun centerY(row: Int) = cellTop(row.toFloat()) + tile / 2
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (onCellTap == null || previewCells != null) return false
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> return true
             MotionEvent.ACTION_UP -> {
-                // Area sentuh = seluruh sel + setengah celah (tanpa sela mati).
                 val col = ((e.x - padH + gap / 2) / (tile + gap)).toInt()
                 val row = ((e.y - padV + gap / 2) / (tile + gap)).toInt()
                 if (col in 0 until BOARD_COLS && row in 0 until BOARD_ROWS && !isAnimating) {
@@ -416,6 +511,29 @@ class BoardView @JvmOverloads constructor(
         fill.color = cBoard
         c.drawRoundRect(rect, boardRadius, boardRadius, fill)
 
+        val preview = previewCells
+        if (preview != null) {
+            val count = min(CELL_COUNT, preview.size)
+            for (i in 0 until count) {
+                val kind = preview[i]
+                val isHammer = kind == HAMMER_PREVIEW_KIND
+                drawTileVisual(
+                    c = c,
+                    kind = if (isHammer) 0 else kind,
+                    isHammer = isHammer,
+                    left = cellLeft(colOf(i).toFloat()),
+                    top = cellTop(rowOf(i).toFloat()),
+                    scale = 1f,
+                    selected = false,
+                    hinted = false,
+                    invalid = false,
+                    matched = false,
+                    hintPulse = 0f,
+                )
+            }
+            return
+        }
+
         val m = match
         val elapsed = matchAnimator?.animatedValue?.let { (it as Float) } ?: 0f
         val slideT = if (m != null && m.moves.isNotEmpty()) {
@@ -424,7 +542,6 @@ class BoardView @JvmOverloads constructor(
         val ease = DecelerateInterpolator().getInterpolation(slideT)
         val removeT = if (m != null) ((elapsed - pathMs) / removeMs).coerceIn(0f, 1f) else 0f
 
-        // Tile diam dulu, lalu tile bergerak / tile hint digambar di atas agar sorotan tidak tertutup.
         val moving = ArrayList<Pair<Tile, Int>>()
         val hintedStatic = ArrayList<Pair<Tile, Int>>()
         for (i in 0 until CELL_COUNT) {
@@ -449,7 +566,6 @@ class BoardView @JvmOverloads constructor(
     private fun removeScale(t: Tile, m: TapResult.Matched?, removeT: Float): Float {
         if (t.id !in removingIds) return 1f
         if (m?.isHammer == true) {
-            // Efek pop lalu mengecil untuk match Palu
             return if (removeT < 0.28f) {
                 1f + 0.18f * (removeT / 0.28f)
             } else {
@@ -462,23 +578,36 @@ class BoardView @JvmOverloads constructor(
 
     private fun drawOne(c: Canvas, t: Tile, left0: Float, top0: Float, extraScale: Float) {
         var left = left0
-        var top = top0
         if (t.id in shakeIds) left += sin(shakePhase * Math.PI * 6).toFloat() * 3f * k * (1f - shakePhase)
         val s = extraScale * shuffleScale
-        if (s <= 0.01f) return
         val selected = t.id == selectedId
         val hinted = t.id in hintIds && t.id !in removingIds
         val invalid = t.id in shakeIds
         val matched = t.id in removingIds
         val hintPulse = if (hinted) pulse() else 0f
+        drawTileVisual(c, t.kind, t.isHammer, left, top0, s, selected, hinted, invalid, matched, hintPulse)
+    }
+
+    private fun drawTileVisual(
+        c: Canvas,
+        kind: Int,
+        isHammer: Boolean,
+        left: Float,
+        top: Float,
+        scale: Float,
+        selected: Boolean,
+        hinted: Boolean,
+        invalid: Boolean,
+        matched: Boolean,
+        hintPulse: Float,
+    ) {
+        if (scale <= 0.01f) return
         val hintScale = if (hinted) 1f + 0.055f * hintPulse else 1f
         val save = c.save()
-        c.scale(s * hintScale, s * hintScale, left + tile / 2, top + tile / 2)
+        c.scale(scale * hintScale, scale * hintScale, left + tile / 2, top + tile / 2)
         rect.set(left, top, left + tile, top + tile)
-        val hammer = t.isHammer
         val radius = 7f * k
 
-        // Halo luar berkedip agar sorotan Hint 2 detik langsung terlihat di papan 16×8
         if (hinted) {
             val glowStroke = (4.5f + 2.5f * hintPulse) * k
             stroke.strokeWidth = glowStroke
@@ -490,10 +619,9 @@ class BoardView @JvmOverloads constructor(
             stroke.alpha = 255
         }
 
-        if (hammer) {
+        if (isHammer) {
             drawHammerTile(c, selected, hinted, invalid, matched, radius)
         } else {
-            // Dasar tile + border (tile 44, radius 7, border 1; selected/matched/hint/invalid border 3).
             val border = if (invalid || matched || selected || hinted) 3f * k else 1f * k
             val borderColor = when {
                 invalid -> cDanger
@@ -509,26 +637,68 @@ class BoardView @JvmOverloads constructor(
             rect2.set(rect); rect2.inset(border / 2, border / 2)
             c.drawRoundRect(rect2, radius - border / 2, radius - border / 2, stroke)
 
-            // Isi: inset 3 dp (skala k) agar bingkai krem & isi presisi sesuai Figma.
             val inset = 3f * k
             rect2.set(rect); rect2.inset(inset, inset)
-            val tileDrawable = defaultTileDrawables.getOrNull(t.kind)
-            if (tileDrawable != null) {
-                tileDrawable.setBounds(
-                    rect2.left.roundToInt(), rect2.top.roundToInt(),
-                    rect2.right.roundToInt(), rect2.bottom.roundToInt(),
-                )
-                tileDrawable.draw(c)
-            } else {
-                fill.color = TileStyle.FILL[t.kind]
-                c.drawRoundRect(rect2, 5f * k, 5f * k, fill)
-                text.textSize = res.getDimension(R.dimen.tile_letter_size) * k
-                text.color = TileStyle.textColor(t.kind, cDark, cWhite)
-                val y = rect.centerY() - (text.descent() + text.ascent()) / 2
-                c.drawText(TileStyle.letter(t.kind), rect.centerX(), y, text)
+            val innerRadius = 5f * k
+            val safeKind = kind.coerceIn(0, TileStyle.FILL.lastIndex)
+            val customBmp = customBitmaps.getOrNull(safeKind)?.takeUnless { it.isRecycled }
+
+            when {
+                customBmp != null -> {
+                    computeCenterCropSrc(customBmp, bitmapSrcRect)
+                    val clipSave = c.save()
+                    clipPath.reset()
+                    clipPath.addRoundRect(rect2, innerRadius, innerRadius, Path.Direction.CW)
+                    c.clipPath(clipPath)
+                    c.drawBitmap(customBmp, bitmapSrcRect, rect2, bitmapPaint)
+                    c.restoreToCount(clipSave)
+                }
+                useNumberFallback -> {
+                    fill.color = TileStyle.FILL[safeKind]
+                    c.drawRoundRect(rect2, innerRadius, innerRadius, fill)
+                    val label = (safeKind + 1).toString()
+                    val baseSize = res.getDimension(R.dimen.tile_letter_size) * k
+                    text.textSize = if (label.length >= 2) baseSize * 0.85f else baseSize
+                    text.color = TileStyle.textColor(safeKind, cDark, cWhite)
+                    val y = rect.centerY() - (text.descent() + text.ascent()) / 2
+                    c.drawText(label, rect.centerX(), y, text)
+                }
+                else -> {
+                    val tileDrawable = defaultTileDrawables.getOrNull(safeKind)
+                    if (tileDrawable != null) {
+                        tileDrawable.setBounds(
+                            rect2.left.roundToInt(), rect2.top.roundToInt(),
+                            rect2.right.roundToInt(), rect2.bottom.roundToInt(),
+                        )
+                        tileDrawable.draw(c)
+                    } else {
+                        fill.color = TileStyle.FILL[safeKind]
+                        c.drawRoundRect(rect2, innerRadius, innerRadius, fill)
+                        text.textSize = res.getDimension(R.dimen.tile_letter_size) * k
+                        text.color = TileStyle.textColor(safeKind, cDark, cWhite)
+                        val y = rect.centerY() - (text.descent() + text.ascent()) / 2
+                        c.drawText(TileStyle.letter(safeKind), rect.centerX(), y, text)
+                    }
+                }
             }
         }
         c.restoreToCount(save)
+    }
+
+    private fun computeCenterCropSrc(bmp: Bitmap, out: Rect) {
+        val bw = bmp.width
+        val bh = bmp.height
+        when {
+            bw == bh -> out.set(0, 0, bw, bh)
+            bw > bh -> {
+                val dx = (bw - bh) / 2
+                out.set(dx, 0, dx + bh, bh)
+            }
+            else -> {
+                val dy = (bh - bw) / 2
+                out.set(0, dy, bw, dy + bw)
+            }
+        }
     }
 
     /** Gambar aset sistem Tile Palu (bingkai emas, tidak bergantung tema) + kilau idle. */
@@ -548,11 +718,10 @@ class BoardView @JvmOverloads constructor(
             c.drawRoundRect(rect, radius, radius, fill)
         }
 
-        // Kilau idle: sapuan diagonal lembut + bintang kecil berkedip di sudut bingkai emas.
         if (!matched && shimmerAnimator != null) {
             val clipSave = c.save()
             clipPath.reset()
-            clipPath.addRoundRect(rect, radius, radius, android.graphics.Path.Direction.CW)
+            clipPath.addRoundRect(rect, radius, radius, Path.Direction.CW)
             c.clipPath(clipPath)
 
             if (shimmerPhase < 0.44f) {
@@ -567,7 +736,6 @@ class BoardView @JvmOverloads constructor(
             }
             c.restoreToCount(clipSave)
 
-            // Bintang kilau 4 sudut halus di kanan atas bingkai emas
             if (shimmerPhase in 0.16f..0.60f) {
                 val norm = (shimmerPhase - 0.16f) / 0.44f
                 val twinkle = sin(norm * Math.PI).toFloat().coerceIn(0f, 1f)
@@ -578,7 +746,6 @@ class BoardView @JvmOverloads constructor(
             }
         }
 
-        // Border state interaksi / kilau emas tipis saat idle
         val highlight = invalid || matched || selected || hinted
         val border = if (highlight) 3f * k else 1.5f * k
         val borderColor = when {
@@ -638,7 +805,6 @@ class BoardView @JvmOverloads constructor(
                 if (i == 0) androidPath.moveTo(x, y) else androidPath.lineTo(x, y)
             }
             if (m.isHammer) {
-                // Jalur emas berlapis (glow luar + inti emas + kilau putih)
                 pathPaint.color = cPalu
                 pathPaint.alpha = (110 * pathAlpha).toInt()
                 pathPaint.strokeWidth = (10f * density) * k.coerceAtLeast(0.75f)
@@ -668,10 +834,9 @@ class BoardView @JvmOverloads constructor(
         val t = ((elapsed - pathMs) / floatDuration).coerceIn(0f, 1f)
 
         if (m.isHammer) {
-            drawHammerBurst(c, m, first, second, removeT, t)
+            drawHammerBurst(c, first, second, removeT, t)
         }
 
-        // Skor melayang di tengah dua tile: +20 (hijau) / +40 (emas meriah dengan outline & bounce).
         val baseSize = res.getDimension(if (m.isHammer) R.dimen.text_float_score_big else R.dimen.text_float_score) * k.coerceAtLeast(0.8f)
         val popScale = if (m.isHammer) {
             when {
@@ -717,22 +882,19 @@ class BoardView @JvmOverloads constructor(
         c.restoreToCount(save)
     }
 
-    /** Semburan meriah untuk match Palu: dua cincin emas + 8 bintang percikan per tile. */
-    private fun drawHammerBurst(c: Canvas, m: TapResult.Matched, first: Cell, second: Cell, removeT: Float, overallT: Float) {
+    private fun drawHammerBurst(c: Canvas, first: Cell, second: Cell, removeT: Float, overallT: Float) {
         val ringFade = (1f - overallT).coerceIn(0f, 1f)
         val ringEase = DecelerateInterpolator().getInterpolation(overallT)
         val burstCells = listOf(first, second)
         for (cell in burstCells) {
             val cx = centerX(cell.col)
             val cy = centerY(cell.row)
-            
-            // Cincin emas utama
+
             stroke.color = cPaluGlow
             stroke.strokeWidth = 3.5f * k * (1f - 0.5f * ringEase)
             stroke.alpha = (230 * ringFade).toInt()
             c.drawCircle(cx, cy, tile * (0.45f + 1.15f * ringEase), stroke)
-            
-            // Cincin kedua (krem terang, lebih lambat)
+
             val innerProgress = ((overallT - 0.08f) / 0.92f).coerceIn(0f, 1f)
             if (innerProgress > 0f) {
                 stroke.color = cPaluCore
@@ -741,7 +903,6 @@ class BoardView @JvmOverloads constructor(
                 c.drawCircle(cx, cy, tile * (0.3f + 0.85f * innerProgress), stroke)
             }
 
-            // 8 bintang percikan emas menyebar ke segala arah
             val sparkAlpha = (1f - overallT * overallT).coerceIn(0f, 1f)
             if (sparkAlpha > 0.02f) {
                 val maxDist = tile * 1.25f
@@ -782,6 +943,7 @@ class BoardView @JvmOverloads constructor(
     }
 
     companion object {
+        const val HAMMER_PREVIEW_KIND = -1
         const val PATH_MS = 260f
         const val REMOVE_MS = 240f
         const val SLIDE_MS = 250f
@@ -793,6 +955,10 @@ class BoardView @JvmOverloads constructor(
         const val SHAKE_MS = 200L
         const val SHIMMER_CYCLE_MS = 2200L
         private const val BURST_SPARKS = 8
+
+        private val bitmapExecutor = Executors.newSingleThreadExecutor { r ->
+            Thread(r, "oknet-theme-bitmap").apply { isDaemon = true }
+        }
 
         /** Hitung batas konten tak-transparan agar PNG Tile Palu pas mengisi kotak tile. */
         private fun computeOpaqueBounds(bmp: Bitmap?): Rect {

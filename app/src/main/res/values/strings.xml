@@ -245,6 +245,11 @@
     <string name="s9_retry">Retry</string>
     <string name="s9_saving">Saving 256×256 WebP…</string>
 
+    <string name="s10_title_format">Preview · %1$s</string>
+    <string name="s10_meta_format">%1$d/%2$d · Actual tile size %3$d dp</string>
+    <string name="s10_meta_measuring">%1$d/%2$d</string>
+
+
     <!-- S14 Theme Error Dialog -->
     <string name="s14_ok">OK</string>
     <string name="s14_storage_full_title">Storage is full</string>

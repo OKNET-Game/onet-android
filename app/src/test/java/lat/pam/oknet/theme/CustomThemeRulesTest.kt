@@ -10,28 +10,33 @@ class CustomThemeRulesTest {
     private fun sampleTheme(
         id: String = "custom_1",
         name: String = "Kucing Lucu",
-        imageCount: Int = 12,
+        imageCount: Int = 24,
     ) = CustomTheme(
         id = id,
         name = name,
-        imageCount = imageCount,
+        images = List(imageCount) {
+            CustomThemeImage(
+                fileName = "tile_${it + 1}.webp",
+                hash = "hash_${it + 1}",
+            )
+        },
         previewKinds = listOf(0, 1, 2, 3),
         createdAt = 100L,
     )
 
     @Test
-    fun themeValidity_requiresAtLeastEightImages() {
-        val invalid = sampleTheme(imageCount = 7)
-        assertFalse(invalid.isValid)
-        assertFalse(CustomThemeRules.canActivate(invalid))
+    fun themeValidity_requiresExactlyTwentyFourImages() {
+        val belowMin = sampleTheme(imageCount = 23)
+        assertFalse(belowMin.isValid)
+        assertFalse(CustomThemeRules.canActivate(belowMin))
 
-        val validMin = sampleTheme(imageCount = 8)
-        assertTrue(validMin.isValid)
-        assertTrue(CustomThemeRules.canActivate(validMin))
+        val valid = sampleTheme(imageCount = 24)
+        assertTrue(valid.isValid)
+        assertTrue(CustomThemeRules.canActivate(valid))
 
-        val validMax = sampleTheme(imageCount = 24)
-        assertTrue(validMax.isValid)
-        assertTrue(CustomThemeRules.canActivate(validMax))
+        val aboveMax = sampleTheme(imageCount = 25)
+        assertFalse(aboveMax.isValid)
+        assertFalse(CustomThemeRules.canActivate(aboveMax))
     }
 
     @Test
@@ -39,8 +44,9 @@ class CustomThemeRulesTest {
         val source = sampleTheme(id = "custom_1", name = "Keluarga", imageCount = 16)
         val copy = CustomThemeRules.duplicate(source, newId = "custom_2", nowMs = 999L)
         assertEquals("custom_2", copy.id)
-        assertEquals("Keluarga (Salinan)", copy.name)
+        assertEquals("Keluarga (Copy)", copy.name)
         assertEquals(16, copy.imageCount)
+        assertEquals(source.images, copy.images)
         assertEquals(999L, copy.createdAt)
     }
 
