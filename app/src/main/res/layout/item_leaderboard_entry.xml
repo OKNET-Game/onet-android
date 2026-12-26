@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="40dp"
+    android:layout_marginBottom="6dp"
+    android:background="@drawable/bg_leaderboard_row"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp">
+
+    <TextView
+        android:id="@+id/tv_rank"
+        android:layout_width="28dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/inter_bold"
+        android:textColor="@color/ok_on_surface_muted"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        tools:text="#1" />
+
+    <FrameLayout
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:background="@drawable/bg_avatar_circle" />
+
+    <TextView
+        android:id="@+id/tv_entry_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="@font/inter_semibold"
+        android:maxLines="1"
+        android:textColor="@color/ok_on_surface"
+        android:textSize="12sp"
+        tools:text="Level 3 · Up" />
+
+    <TextView
+        android:id="@+id/tv_top_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/bg_badge_guest"
+        android:fontFamily="@font/inter_semibold"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="1dp"
+        android:text="@string/s11_best_badge"
+        android:textColor="@color/ok_primary"
+        android:textSize="9sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tv_entry_score"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/inter_bold"
+        android:textColor="@color/ok_on_surface"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        tools:text="1,420" />
+</LinearLayout>

@@ -102,6 +102,7 @@ class MainActivity : AppCompatActivity(), AppNavigator {
             is HomeFragment -> current.refreshUserData()
             is LevelSelectFragment -> current.refreshUserData()
             is SettingsFragment -> current.refreshUserData()
+            is LeaderboardFragment -> current.refreshUserData()
             is DestinationPlaceholderFragment -> current.refreshUserData()
         }
     }
@@ -123,11 +124,7 @@ class MainActivity : AppCompatActivity(), AppNavigator {
     }
 
     override fun openLeaderboard() {
-        navigateTo(
-            DestinationPlaceholderFragment.newInstance(
-                DestinationPlaceholderFragment.Destination.LEADERBOARD
-            )
-        )
+        navigateTo(LeaderboardFragment())
     }
 
     override fun openSettings() {
