@@ -1,18 +1,13 @@
 package lat.pam.oknet.ui
 
-import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import android.widget.PopupMenu
-import android.widget.SeekBar
-import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
-import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -30,7 +25,7 @@ import lat.pam.oknet.theme.ThemeManager
  * Layar S7 (Theme List) sesuai desain Figma:
  * - Section Default (read-only) dengan kartu berbingkai teal saat aktif
  * - Section Custom: grid 3 kolom landscape, empty state dashed box, caption di bawah
- * - Kartu tema: thumbnail 2x2, counter gambar, badge Aktif/Tidak Valid, tombol overflow ⋮
+ * - Kartu tema: thumbnail 2x2, counter gambar, badge Active/Incomplete, tombol overflow ⋮
  * - Tombol + bulat emas di kanan bawah & toast pill di kiri bawah
  */
 class ThemeListFragment : Fragment() {
@@ -42,19 +37,7 @@ class ThemeListFragment : Fragment() {
     private lateinit var customThemeRepository: CustomThemeRepository
 
     private var themes: List<CustomTheme> = emptyList()
-    private var editingTheme: CustomTheme? = null
     private val hideToast = Runnable { _binding?.tvS7Toast?.isVisible = false }
-
-    private val backCallback = object : OnBackPressedCallback(true) {
-        override fun handleOnBackPressed() {
-            if (_binding?.overlayThemeEditor?.isVisible == true) {
-                hideEditorModal()
-            } else {
-                isEnabled = false
-                requireActivity().onBackPressedDispatcher.onBackPressed()
-            }
-        }
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -69,16 +52,13 @@ class ThemeListFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         prefsRepository = UserPreferencesRepository(requireContext().applicationContext)
         customThemeRepository = CustomThemeRepository(requireContext().applicationContext)
-        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backCallback)
 
-        binding.btnEditorSave.enablePrimaryPressShift()
         binding.btnCreateTheme.enablePrimaryPressShift()
         binding.thumbDefault.kinds = listOf(0, 1, 2, 3)
 
         setupListeners()
         reloadThemesAndRender()
     }
-
 
     fun refreshUserData() {
         if (_binding != null) {
@@ -111,26 +91,17 @@ class ThemeListFragment : Fragment() {
                 show()
             }
         }
-
-        // Editor modal
-        binding.btnEditorCancel.setOnClickListener { hideEditorModal() }
-        binding.overlayThemeEditor.setOnClickListener { hideEditorModal() }
-        binding.etThemeName.doAfterTextChanged { updateEditorValidation() }
-        binding.seekImageCount.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                updateEditorCountUi(progress)
-            }
-            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
-            override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
-        })
-        binding.btnEditorSave.setOnClickListener { saveEditorTheme() }
     }
 
     private fun reloadThemesAndRender() {
         themes = customThemeRepository.loadThemes()
         val activeId = currentActiveThemeId()
-        if (activeId != CustomThemeRules.DEFAULT_THEME_ID && themes.none { it.id == activeId }) {
-            activateTheme(CustomThemeRules.DEFAULT_THEME_ID, CustomThemeRules.DEFAULT_THEME_NAME, showToast = false)
+        if (activeId != CustomThemeRules.DEFAULT_THEME_ID && themes.none { it.id == activeId && it.isValid }) {
+            activateTheme(
+                themeId = CustomThemeRules.DEFAULT_THEME_ID,
+                themeName = CustomThemeRules.DEFAULT_THEME_NAME,
+                showToast = false
+            )
         } else {
             renderAll()
         }
@@ -160,7 +131,6 @@ class ThemeListFragment : Fragment() {
         val inflater = LayoutInflater.from(requireContext())
         val gapPx = (10 * resources.displayMetrics.density).toInt()
 
-        // Render 3-column rows matching Figma landscape layout
         val rows = themes.chunked(GRID_COLUMNS)
         rows.forEachIndexed { rowIndex, rowItems ->
             val rowLayout = LinearLayout(requireContext()).apply {
@@ -197,6 +167,7 @@ class ThemeListFragment : Fragment() {
     private fun bindCustomCard(card: ItemThemeManageCardBinding, theme: CustomTheme, isActive: Boolean) {
         val isValid = theme.isValid
         card.thumbTheme.kinds = theme.previewKinds
+        card.thumbTheme.setImageFiles(customThemeRepository.getImageFiles(theme))
         card.tvThemeName.text = theme.name
         card.tvImageCount.text = getString(
             R.string.s7_image_count,
@@ -209,7 +180,7 @@ class ThemeListFragment : Fragment() {
                 card.root.setBackgroundResource(R.drawable.bg_theme_s7_card_invalid)
                 card.tvImageCount.setTextColor(ContextCompat.getColor(requireContext(), R.color.ok_danger))
                 card.tvBadgeStatus.isVisible = true
-                card.tvBadgeStatus.text = getString(R.string.s7_badge_invalid)
+                card.tvBadgeStatus.text = getString(R.string.s7_badge_incomplete)
                 card.tvBadgeStatus.setBackgroundResource(R.drawable.bg_badge_invalid)
                 card.tvBadgeStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.ok_danger))
             }
@@ -319,10 +290,11 @@ class ThemeListFragment : Fragment() {
     }
 
     private fun activateTheme(themeId: String, themeName: String, showToast: Boolean = true) {
+        val appContext = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
             runCatching {
                 val updated = prefsRepository.setActiveTheme(themeId, themeName)
-                val activeTheme = ThemeManager.loadActiveTheme(themeId, themeName)
+                val activeTheme = ThemeManager.loadActiveTheme(appContext, themeId, themeName)
                 updated to activeTheme
             }.onSuccess { (updated, activeTheme) ->
                 (activity as? AppNavigator)?.onUserDataUpdated(updated, activeTheme)
@@ -344,114 +316,8 @@ class ThemeListFragment : Fragment() {
         b.root.postDelayed(hideToast, TOAST_MS)
     }
 
-    // ---- Modal Buat / Edit Tema -----------------------------------------------------------
-
     private fun openEditor(target: CustomTheme?) {
-        editingTheme = target
-        binding.tvEditorTitle.setText(
-            if (target == null) R.string.s7_editor_create_title else R.string.s7_editor_edit_title
-        )
-        val initialName = target?.name.orEmpty()
-        val initialCount = target?.imageCount ?: 12
-        binding.etThemeName.setText(initialName)
-        binding.etThemeName.setSelection(initialName.length)
-        binding.seekImageCount.progress = initialCount
-        updateEditorCountUi(initialCount)
-        updateEditorValidation()
-        binding.overlayThemeEditor.isVisible = true
-        binding.etThemeName.requestFocus()
-        showKeyboard(binding.etThemeName)
-    }
-
-    private fun hideEditorModal() {
-        hideKeyboard(binding.etThemeName)
-        binding.overlayThemeEditor.isVisible = false
-        editingTheme = null
-    }
-
-    private fun updateEditorCountUi(count: Int) {
-        val valid = count >= CustomThemeRules.MIN_VALID_IMAGES
-        binding.tvEditorCount.text = getString(
-            R.string.s7_editor_count_label,
-            count,
-            CustomThemeRules.MAX_IMAGES
-        )
-        binding.tvEditorValidityBadge.text = getString(
-            if (valid) R.string.s7_badge_active else R.string.s7_badge_invalid
-        )
-        binding.tvEditorValidityBadge.setBackgroundResource(
-            if (valid) R.drawable.bg_badge_active else R.drawable.bg_badge_invalid
-        )
-        binding.tvEditorValidityBadge.setTextColor(
-            ContextCompat.getColor(
-                requireContext(),
-                if (valid) R.color.ok_success else R.color.ok_danger
-            )
-        )
-        binding.tvEditorCountHint.setText(
-            if (valid) R.string.s7_editor_valid_hint else R.string.s7_editor_invalid_hint
-        )
-        binding.tvEditorCountHint.setTextColor(
-            ContextCompat.getColor(
-                requireContext(),
-                if (valid) R.color.ok_on_surface_muted else R.color.ok_danger
-            )
-        )
-    }
-
-    private fun updateEditorValidation(): Boolean {
-        val validName = CustomThemeRules.isValidName(binding.etThemeName.text?.toString().orEmpty())
-        binding.editorNameContainer.setBackgroundResource(
-            if (validName) R.drawable.bg_s13_input_normal else R.drawable.bg_s13_input_error
-        )
-        binding.tvEditorNameError.isVisible = !validName
-        binding.btnEditorSave.isEnabled = validName
-        binding.btnEditorSave.isClickable = validName
-        binding.btnEditorSave.setTextColor(
-            ContextCompat.getColor(
-                requireContext(),
-                if (validName) R.color.ok_on_primary else R.color.ok_on_surface_muted
-            )
-        )
-        return validName
-    }
-
-    private fun saveEditorTheme() {
-        if (!updateEditorValidation()) return
-        val name = CustomThemeRules.normalizeName(binding.etThemeName.text?.toString().orEmpty())
-        val count = CustomThemeRules.clampImageCount(binding.seekImageCount.progress)
-
-        val currentEditing = editingTheme
-        if (currentEditing == null) {
-            customThemeRepository.createTheme(name, count)
-        } else {
-            val updated = currentEditing.copy(name = name, imageCount = count)
-            customThemeRepository.upsertTheme(updated)
-            if (updated.id == currentActiveThemeId() && !updated.isValid) {
-                activateTheme(
-                    themeId = CustomThemeRules.DEFAULT_THEME_ID,
-                    themeName = CustomThemeRules.DEFAULT_THEME_NAME,
-                    showToast = false,
-                )
-                showToastPill(getString(R.string.s7_toast_invalid_cannot_use))
-            } else if (updated.id == currentActiveThemeId()) {
-                activateTheme(updated.id, updated.name, showToast = false)
-            }
-        }
-
-        themes = customThemeRepository.loadThemes()
-        hideEditorModal()
-        renderAll()
-    }
-
-    private fun showKeyboard(view: View) {
-        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        view.post { imm.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT) }
-    }
-
-    private fun hideKeyboard(view: View) {
-        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        imm.hideSoftInputFromWindow(view.windowToken, 0)
+        (activity as? AppNavigator)?.openThemeEditor(target?.id)
     }
 
     override fun onDestroyView() {
