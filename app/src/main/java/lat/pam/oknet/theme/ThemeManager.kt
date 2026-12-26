@@ -1,21 +1,20 @@
 package lat.pam.oknet.theme
 
+import android.content.Context
 import androidx.annotation.DrawableRes
 import lat.pam.oknet.R
+import java.io.File
 
-/**
- * Konfigurasi tema tile yang sedang aktif digunakan oleh permainan.
- */
 data class ActiveTheme(
     val id: String,
     val name: String,
     @DrawableRes val tileDrawables: List<Int>,
-    @DrawableRes val hammerDrawable: Int = R.drawable.tile_hammer_gold
-)
+    val customImageFiles: List<File> = emptyList(),
+    @DrawableRes val hammerDrawable: Int = R.drawable.tile_hammer_gold,
+) {
+    val isCustom: Boolean get() = customImageFiles.size == CustomThemeRules.MAX_IMAGES
+}
 
-/**
- * Memuat aset tema aktif berdasarkan ID tema yang tersimpan di penyimpanan lokal.
- */
 object ThemeManager {
 
     private val defaultTileDrawables: List<Int> = listOf(
@@ -42,19 +41,40 @@ object ThemeManager {
         R.drawable.tile_default_21,
         R.drawable.tile_default_22,
         R.drawable.tile_default_23,
-        R.drawable.tile_default_24
+        R.drawable.tile_default_24,
     )
 
-    fun loadActiveTheme(themeId: String, themeName: String): ActiveTheme {
-        // Fallback aman ke tema default jika tema custom belum tersedia (PRD §12 poin 2).
-        return ActiveTheme(
-            id = themeId.ifBlank { DEFAULT_THEME_ID },
-            name = themeName.ifBlank { DEFAULT_THEME_NAME },
-            tileDrawables = defaultTileDrawables,
-            hammerDrawable = R.drawable.tile_hammer_gold
-        )
-    }
+    fun loadActiveTheme(themeId: String, themeName: String): ActiveTheme = ActiveTheme(
+        id = themeId.ifBlank { CustomThemeRules.DEFAULT_THEME_ID },
+        name = themeName.ifBlank { CustomThemeRules.DEFAULT_THEME_NAME },
+        tileDrawables = defaultTileDrawables,
+        customImageFiles = emptyList(),
+        hammerDrawable = R.drawable.tile_hammer_gold,
+    )
 
-    private const val DEFAULT_THEME_ID = "default_characters"
-    private const val DEFAULT_THEME_NAME = "Karakter Default"
+    fun loadActiveTheme(context: Context, themeId: String, themeName: String): ActiveTheme {
+        if (themeId.isBlank() || themeId == CustomThemeRules.DEFAULT_THEME_ID) {
+            return loadActiveTheme(
+                CustomThemeRules.DEFAULT_THEME_ID,
+                CustomThemeRules.DEFAULT_THEME_NAME,
+            )
+        }
+        val repo = CustomThemeRepository(context)
+        val theme = repo.findTheme(themeId)
+        val files = theme?.let { repo.getImageFiles(it) }.orEmpty()
+        return if (theme != null && theme.isValid && files.size == CustomThemeRules.MAX_IMAGES && files.all { it.exists() }) {
+            ActiveTheme(
+                id = theme.id,
+                name = theme.name,
+                tileDrawables = defaultTileDrawables,
+                customImageFiles = files,
+                hammerDrawable = R.drawable.tile_hammer_gold,
+            )
+        } else {
+            loadActiveTheme(
+                CustomThemeRules.DEFAULT_THEME_ID,
+                CustomThemeRules.DEFAULT_THEME_NAME,
+            )
+        }
+    }
 }

@@ -18,4 +18,13 @@ interface AppNavigator {
     fun openLeaderboard()
     fun openSettings()
     fun navigateBack()
+    fun openThemeEditor(themeId: String? = null)
+    fun openImageCrop(
+        themeId: String,
+        uris: List<String>,
+        hashes: List<String>,
+        isReplace: Boolean,
+    )
+    fun openBoardPreview(themeName: String, imagePaths: List<String>)
+
 }

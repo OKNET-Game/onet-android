@@ -132,6 +132,29 @@ class MainActivity : AppCompatActivity(), AppNavigator {
         supportFragmentManager.popBackStack()
     }
 
+    override fun openThemeEditor(themeId: String?) {
+        navigateTo(ThemeEditorFragment.newInstance(themeId))
+    }
+
+    override fun openImageCrop(
+        themeId: String,
+        uris: List<String>,
+        hashes: List<String>,
+        isReplace: Boolean,
+    ) {
+        navigateTo(ImageCropFragment.newInstance(themeId, uris, hashes, isReplace))
+    }
+
+    override fun openBoardPreview(themeName: String, imagePaths: List<String>) {
+        // Akan dihubungkan ke BoardPreviewFragment pada OK-28
+        android.widget.Toast.makeText(
+            this,
+            R.string.s8_toast_preview_stub,
+            android.widget.Toast.LENGTH_SHORT,
+        ).show()
+    }
+
+
     override fun onResume() {
         super.onResume()
         if (currentUserData != null) {
