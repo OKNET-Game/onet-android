@@ -221,14 +221,7 @@ class BoardView @JvmOverloads constructor(
     fun playMatch(result: TapResult.Matched, onDone: () -> Unit) {
         matchAnimator?.cancel()
         match = result
-        removingIds = buildSet {
-            add(result.first.id)
-            add(result.second.id)
-            result.bonusPair?.let {
-                add(it.first.id)
-                add(it.second.id)
-            }
-        }
+        removingIds = setOf(result.first.id, result.second.id)
         if (removingIds.any { it in hintIds }) {
             hintAnimator?.cancel()
             hintAnimator = null
@@ -728,14 +721,7 @@ class BoardView @JvmOverloads constructor(
     private fun drawHammerBurst(c: Canvas, m: TapResult.Matched, first: Cell, second: Cell, removeT: Float, overallT: Float) {
         val ringFade = (1f - overallT).coerceIn(0f, 1f)
         val ringEase = DecelerateInterpolator().getInterpolation(overallT)
-        val burstCells = buildList {
-            add(first)
-            add(second)
-            m.bonusPair?.let {
-                add(Cell(rowOf(it.firstIndex), colOf(it.firstIndex)))
-                add(Cell(rowOf(it.secondIndex), colOf(it.secondIndex)))
-            }
-        }
+        val burstCells = listOf(first, second)
         for (cell in burstCells) {
             val cx = centerX(cell.col)
             val cy = centerY(cell.row)

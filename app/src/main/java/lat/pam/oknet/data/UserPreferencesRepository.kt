@@ -70,9 +70,10 @@ class UserPreferencesRepository(private val context: Context) {
     }
 
     /**
-     * Menghapus seluruh data lokal dan mengembalikan pengaturan awal guest.
+     * Menghapus seluruh data lokal (termasuk tema custom) dan mengembalikan pengaturan awal guest.
      */
     suspend fun resetAllData(): LocalUserData {
+        lat.pam.oknet.theme.CustomThemeRepository(context).clearAllThemes()
         context.oknetDataStore.edit { it.clear() }
         return loadOrInitialize()
     }
@@ -116,7 +117,18 @@ class UserPreferencesRepository(private val context: Context) {
     }
 
     /**
-     * Mengganti nama tema aktif.
+     * Mengganti tema aktif (ID & nama).
+     */
+    suspend fun setActiveTheme(themeId: String, themeName: String): LocalUserData {
+        val updated = context.oknetDataStore.edit { prefs ->
+            prefs[Keys.ACTIVE_THEME_ID] = themeId
+            prefs[Keys.ACTIVE_THEME_NAME] = themeName
+        }
+        return mapPreferences(updated)
+    }
+
+    /**
+     * Mengganti nama tema aktif (kompatibilitas dialog tema in-game).
      */
     suspend fun setActiveTheme(themeName: String) {
         context.oknetDataStore.edit { prefs ->

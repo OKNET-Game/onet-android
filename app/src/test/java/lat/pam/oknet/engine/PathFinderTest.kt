@@ -63,7 +63,7 @@ class PathFinderTest {
         board[cellIndex(1, 3)] = Tile(7, 5)
         board[cellIndex(4, 4)] = Tile(8, 5)
 
-        val path = PathFinder.find(board, cellIndex(2, 2), cellIndex(4, 5))
+        val path = PathFinder.find(board, cellIndex(2, 2), cellIndex(4, 5), maxTurns = 3)
         assertNotNull(path)
         assertEquals(3, path!!.turns)
     }

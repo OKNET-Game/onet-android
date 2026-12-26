@@ -32,26 +32,38 @@ object PathFinder {
         val inf = Int.MAX_VALUE
         val dist = IntArray(H * W * 4) { inf }
         val parent = IntArray(H * W * 4) { -1 }
+        val visited = BooleanArray(H * W * 4)
         val deque = ArrayDeque<Int>()
+
         for (d in 0 until 4) {
-            val s = state(startR, startC, d)
-            dist[s] = 0
-            deque.add(s)
+            val npr = startR + DR[d]
+            val npc = startC + DC[d]
+            if (npr < 0 || npr >= H || npc < 0 || npc >= W) continue
+            if (npr == endR && npc == endC) {
+                return Path(listOf(Cell(startR - 1, startC - 1), Cell(endR - 1, endC - 1)))
+            }
+            if (!free(npr, npc)) continue
+            val ns = state(npr, npc, d)
+            dist[ns] = 0
+            parent[ns] = state(startR, startC, d)
+            deque.add(ns)
         }
 
         var bestTurns = inf
         var bestFrom = -1
-        var bestDir = -1
 
         while (deque.isNotEmpty()) {
             val s = deque.pollFirst()
+            if (visited[s]) continue
+            visited[s] = true
+
             val d = s % 4
             val cell = s / 4
             val pr = cell / W
             val pc = cell % W
             val cur = dist[s]
+
             for (nd in 0 until 4) {
-                // Tidak boleh berbalik 180° (tidak menghasilkan jalur lebih baik).
                 if (nd == (d + 2) % 4) continue
                 val turns = cur + if (nd == d) 0 else 1
                 if (turns > maxTurns) continue
@@ -62,7 +74,6 @@ object PathFinder {
                     if (turns < bestTurns) {
                         bestTurns = turns
                         bestFrom = s
-                        bestDir = nd
                     }
                     continue
                 }
@@ -77,14 +88,13 @@ object PathFinder {
         }
         if (bestFrom < 0) return null
 
-        // Susun ulang jalur dari tile asal sampai tile tujuan lalu ringkas menjadi titik belokan.
         val cellsRev = ArrayList<Cell>()
         cellsRev += Cell(endR - 1, endC - 1)
-        var s = bestFrom
-        while (s != -1) {
-            val cell = s / 4
+        var curState = bestFrom
+        while (curState != -1) {
+            val cell = curState / 4
             cellsRev += Cell(cell / W - 1, cell % W - 1)
-            s = parent[s]
+            curState = parent[curState]
         }
         val cells = cellsRev.reversed()
         val points = ArrayList<Cell>()
@@ -98,7 +108,6 @@ object PathFinder {
             if (dir1 != dir2) points += b
         }
         points += cells.last()
-        check(bestDir >= 0)
         return Path(points)
     }
 
