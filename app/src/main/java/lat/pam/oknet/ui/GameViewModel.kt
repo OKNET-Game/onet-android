@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -24,8 +25,11 @@ import lat.pam.oknet.game.GameSession
 import lat.pam.oknet.game.HintResult
 import lat.pam.oknet.game.TapResult
 import lat.pam.oknet.game.Tile
+import lat.pam.oknet.theme.CustomThemeRepository
+import lat.pam.oknet.theme.CustomThemeRules
+import java.io.File
 
-enum class Phase {PLAYING, RESOLVING, PAUSED, DIALOG, ENDED }
+enum class Phase { PLAYING, RESOLVING, PAUSED, DIALOG, ENDED }
 enum class Overlay { NONE, PAUSE, MIX, THEME, QUIT_CONFIRM, RESULT }
 enum class EndReason { CLEARED, TIME_UP, NO_MOVES }
 
@@ -46,9 +50,17 @@ data class GameResult(
     val hasNextLevel: Boolean,
 )
 
-/** Tema (PRD §6). Hanya "Classic" yang punya gambar saat ini; sisanya baru menyimpan pilihan. */
-data class ThemeOption(val name: String, val owned: Int, val total: Int, val chars: List<Int>) {
+/** Pilihan tema pada popup S4: Default + tema kustom dari CustomThemeRepository. */
+data class ThemeOption(
+    val id: String,
+    val name: String,
+    val owned: Int,
+    val total: Int,
+    val chars: List<Int>,
+    val previewFiles: List<File> = emptyList(),
+) {
     val complete: Boolean get() = owned >= total
+    val isDefault: Boolean get() = id == CustomThemeRules.DEFAULT_THEME_ID
 }
 
 data class GameUiState(
@@ -62,7 +74,9 @@ data class GameUiState(
     val mixLeft: Int = 1,
     val hammerPairsTotal: Int = 0,
     val showHammerTooltip: Boolean = false,
+    val activeThemeId: String = CustomThemeRules.DEFAULT_THEME_ID,
     val activeTheme: String,
+    val themeLoaded: Boolean = false,
     val themes: List<ThemeOption>,
     val soundEnabled: Boolean = true,
     val musicEnabled: Boolean = true,
@@ -95,6 +109,7 @@ class GameViewModel(
     private val repository: UserPreferencesRepository,
     private val sessionFactory: (Int) -> GameSession = { GameSession(it) },
     private val tickMs: Long = 100L,
+    private val themeRepository: CustomThemeRepository? = null,
 ) : ViewModel() {
 
     private val levelConfig = LevelCatalog.getLevel(level)
@@ -105,7 +120,13 @@ class GameViewModel(
     private var shuffleBannerJob: Job? = null
     private var baseCumulativeScore: Int = 0
 
-    private val _state = MutableStateFlow(initialState(activeTheme = DEFAULT_THEME))
+    private val _state = MutableStateFlow(
+        initialState(
+            activeThemeId = CustomThemeRules.DEFAULT_THEME_ID,
+            activeTheme = CustomThemeRules.DEFAULT_THEME_NAME,
+            themes = listOf(defaultThemeOption()),
+        )
+    )
     val state: StateFlow<GameUiState> = _state.asStateFlow()
 
     private val _events = MutableSharedFlow<GameEvent>(extraBufferCapacity = 16)
@@ -113,17 +134,23 @@ class GameViewModel(
 
     init {
         viewModelScope.launch {
-            runCatching { repository.loadOrInitialize() }.onSuccess { userData ->
+            val loadedThemes = withContext(Dispatchers.IO) { loadThemesInternal() }
+            val userResult = runCatching { repository.loadOrInitialize() }
+            val userData = userResult.getOrNull()
+
+            if (userData != null) {
                 baseCumulativeScore = userData.cumulativeScore
-                val resolvedTheme = if (userData.activeThemeName == UserPreferencesRepository.DEFAULT_THEME_NAME) {
-                    DEFAULT_THEME
-                } else {
-                    userData.activeThemeName
-                }
+                val resolved = loadedThemes.firstOrNull {
+                    it.id == userData.activeThemeId && it.complete
+                } ?: loadedThemes.first()
                 val shouldShowHammerTip = level == 1 && !userData.hammerTooltipShown
+
                 _state.update {
                     it.copy(
-                        activeTheme = resolvedTheme,
+                        activeThemeId = resolved.id,
+                        activeTheme = resolved.name,
+                        themeLoaded = true,
+                        themes = loadedThemes,
                         soundEnabled = userData.soundEnabled,
                         musicEnabled = userData.musicEnabled,
                         vibrationEnabled = userData.vibrationEnabled,
@@ -133,19 +160,86 @@ class GameViewModel(
                 if (shouldShowHammerTip) {
                     runCatching { repository.setHammerTooltipShown(true) }
                 }
+            } else {
+                val fallback = loadedThemes.first()
+                _state.update {
+                    it.copy(
+                        activeThemeId = fallback.id,
+                        activeTheme = fallback.name,
+                        themeLoaded = true,
+                        themes = loadedThemes,
+                    )
+                }
             }
         }
         startTicker()
     }
 
-    private fun initialState(activeTheme: String) = GameUiState(
+    private fun initialState(
+        activeThemeId: String,
+        activeTheme: String,
+        themes: List<ThemeOption>,
+    ) = GameUiState(
         level = level,
         remainingMs = levelConfig.durationMs,
         totalMs = levelConfig.durationMs,
         hammerPairsTotal = session.hammerPairsTotal,
+        activeThemeId = activeThemeId,
         activeTheme = activeTheme,
-        themes = THEMES,
+        themes = themes,
         board = session.board.snapshot(),
+    )
+
+    // ---- Tema -----------------------------------------------------------------------------
+
+    /** Segarkan daftar tema kustom (dipanggil saat onStart agar perubahan dari S7/S8 ikut terbaca). */
+    fun refreshThemes() {
+        viewModelScope.launch {
+            val loadedThemes = withContext(Dispatchers.IO) { loadThemesInternal() }
+            _state.update { current ->
+                val resolved = loadedThemes.firstOrNull {
+                    it.id == current.activeThemeId && it.complete
+                } ?: loadedThemes.first()
+                current.copy(
+                    themes = loadedThemes,
+                    activeThemeId = if (current.themeLoaded) resolved.id else current.activeThemeId,
+                    activeTheme = if (current.themeLoaded) resolved.name else current.activeTheme,
+                )
+            }
+        }
+    }
+
+    private fun loadThemesInternal(): List<ThemeOption> {
+        val defaultOption = defaultThemeOption()
+        val repo = themeRepository ?: return listOf(defaultOption)
+        val customOptions = runCatching { repo.loadThemes() }
+            .getOrDefault(emptyList())
+            .mapIndexed { index, theme ->
+                val files = runCatching { repo.getImageFiles(theme) }.getOrDefault(emptyList())
+                val existingFiles = files.filter { it.exists() }
+                val owned = if (theme.isValid) {
+                    existingFiles.size.coerceAtMost(CustomThemeRules.MAX_IMAGES)
+                } else {
+                    existingFiles.size.coerceAtMost(CustomThemeRules.MAX_IMAGES - 1)
+                }
+                ThemeOption(
+                    id = theme.id,
+                    name = theme.name,
+                    owned = owned,
+                    total = CustomThemeRules.MAX_IMAGES,
+                    chars = FALLBACK_SWATCHES[index % FALLBACK_SWATCHES.size],
+                    previewFiles = existingFiles.take(4),
+                )
+            }
+        return listOf(defaultOption) + customOptions
+    }
+
+    private fun defaultThemeOption() = ThemeOption(
+        id = CustomThemeRules.DEFAULT_THEME_ID,
+        name = CustomThemeRules.DEFAULT_THEME_NAME,
+        owned = CustomThemeRules.MAX_IMAGES,
+        total = CustomThemeRules.MAX_IMAGES,
+        chars = listOf(0, 1, 2, 3),
     )
 
     // ---- Timer ----------------------------------------------------------------------------
@@ -160,7 +254,10 @@ class GameViewModel(
                 if (s.phase != Phase.PLAYING) continue
                 val left = (s.remainingMs - tickMs).coerceAtLeast(0L)
                 _state.update { it.copy(remainingMs = left) }
-                if (left == 0L) { finish(EndReason.TIME_UP); break }
+                if (left == 0L) {
+                    finish(EndReason.TIME_UP)
+                    break
+                }
             }
         }
     }
@@ -246,14 +343,22 @@ class GameViewModel(
     fun onThemeClicked() {
         if (_state.value.phase != Phase.PLAYING) return
         _state.update { it.copy(phase = Phase.DIALOG, overlay = Overlay.THEME, frozen = true) }
+        refreshThemes()
     }
 
-    fun onThemeConfirm(name: String) {
+    fun onThemeConfirm(themeId: String) {
         if (_state.value.overlay != Overlay.THEME) return
-        val option = THEMES.firstOrNull { it.name == name }
+        val option = _state.value.themes.firstOrNull { it.id == themeId }
         if (option != null && option.complete) {
-            _state.update { it.copy(activeTheme = name) }
-            viewModelScope.launch { repository.setActiveTheme(name) }
+            _state.update {
+                it.copy(
+                    activeThemeId = option.id,
+                    activeTheme = option.name,
+                )
+            }
+            viewModelScope.launch {
+                runCatching { repository.setActiveTheme(option.id, option.name) }
+            }
         }
         closeDialog()
     }
@@ -326,7 +431,12 @@ class GameViewModel(
         pausePending = false
         session = sessionFactory(level)
         _state.update {
-            initialState(it.activeTheme).copy(
+            initialState(
+                activeThemeId = it.activeThemeId,
+                activeTheme = it.activeTheme,
+                themes = it.themes,
+            ).copy(
+                themeLoaded = it.themeLoaded,
                 soundEnabled = it.soundEnabled,
                 musicEnabled = it.musicEnabled,
                 vibrationEnabled = it.vibrationEnabled,
@@ -350,12 +460,18 @@ class GameViewModel(
 
     private fun enterPlaying() {
         _state.update { it.copy(phase = Phase.PLAYING, frozen = false, banner = false) }
-        if (pausePending) { pausePending = false; onPauseClicked() }
+        if (pausePending) {
+            pausePending = false
+            onPauseClicked()
+        }
     }
 
     /** Auto-shuffle (PRD §4.6): banner + animasi, tidak memakai waktu maupun jatah Mix. */
     private fun autoShuffle() {
-        if (!session.shuffle()) { finish(EndReason.NO_MOVES); return }
+        if (!session.shuffle()) {
+            finish(EndReason.NO_MOVES)
+            return
+        }
         _state.update { it.copy(phase = Phase.RESOLVING, frozen = true, banner = true, selectedId = null) }
         _events.tryEmit(GameEvent.Shuffle(session.board.snapshot()))
     }
@@ -424,20 +540,26 @@ class GameViewModel(
         const val LEVEL_TIME_MS = 360_000L
         const val BANNER_HOLD_MS = 1_000L
         val MAX_LEVEL = LevelCatalog.levels.size
-        const val DEFAULT_THEME = "Classic"
+        val DEFAULT_THEME: String = CustomThemeRules.DEFAULT_THEME_NAME
 
-        val THEMES = listOf(
-            ThemeOption("Classic", 24, 24, listOf(0, 1, 2, 3)),
-            ThemeOption("Cute Cats", 24, 24, listOf(4, 5, 8, 12)),
-            ThemeOption("Family", 24, 24, listOf(13, 14, 17, 19)),
-            ThemeOption("Holiday", 5, 24, listOf(20, 22, 9, 7)),
+        private val FALLBACK_SWATCHES = listOf(
+            listOf(4, 5, 8, 12),
+            listOf(13, 14, 17, 19),
+            listOf(20, 22, 9, 7),
+            listOf(1, 3, 10, 15),
         )
 
-        fun factory(application: Application, level: Int): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return GameViewModel(level, UserPreferencesRepository(application.applicationContext)) as T
+        fun factory(application: Application, level: Int): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    val appCtx = application.applicationContext
+                    return GameViewModel(
+                        level = level,
+                        repository = UserPreferencesRepository(appCtx),
+                        themeRepository = CustomThemeRepository(appCtx),
+                    ) as T
+                }
             }
-        }
     }
 }

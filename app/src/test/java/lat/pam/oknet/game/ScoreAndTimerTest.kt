@@ -18,7 +18,7 @@ class ScoreAndTimerTest {
             level = 1,
             remainingMs = GameViewModel.LEVEL_TIME_MS,
             totalMs = GameViewModel.LEVEL_TIME_MS,
-            activeTheme = GameViewModel.THEMES.first().name,
+            activeTheme = GameViewModel.DEFAULT_THEME,
             themes = emptyList(),
             board = emptyList(),
         )
