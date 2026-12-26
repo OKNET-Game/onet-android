@@ -159,6 +159,44 @@
     <string name="s11_global_sign_in">Sign In with Play Games</string>
 
 
+    <!-- S7 Theme List -->
+    <string name="s7_title">Theme List</string>
+    <string name="s7_create_new">+ Create New Theme</string>
+    <string name="s7_section_default">Default</string>
+    <string name="s7_default_readonly">Built-in</string>
+    <string name="s7_default_name">Default Characters</string>
+    <string name="s7_section_custom">Custom</string>
+    <string name="s7_custom_note">Custom themes are saved on this device</string>
+    <string name="s7_custom_note_short">Saved on this device</string>
+    <string name="s7_default_sub">Built-in · read-only</string>
+    <string name="s7_image_count">%1$d / %2$d images</string>
+    <string name="s7_badge_active">Active</string>
+    <string name="s7_badge_invalid">Invalid</string>
+    <string name="s7_action_use">Use</string>
+    <string name="s7_action_edit">Edit</string>
+    <string name="s7_action_duplicate">Duplicate</string>
+    <string name="s7_action_delete">Delete</string>
+    <string name="s7_empty_title">No custom themes yet.</string>
+    <string name="s7_empty_sub">Create a new theme with 8–24 images to use while playing.</string>
+    <string name="s7_toast_invalid_cannot_use">Invalid theme (minimum 8 images) and cannot be used.</string>
+    <string name="s7_toast_activated">Active theme: %1$s</string>
+    <string name="s7_toast_duplicated">Theme duplicated: %1$s</string>
+    <string name="s7_toast_deleted">Theme \"%1$s\" deleted.</string>
+    <string name="s7_toast_deleted_fallback">Active theme deleted. Reverted to Default Characters theme.</string>
+    <string name="s7_delete_title">Delete theme?</string>
+    <string name="s7_delete_body">Theme \"%1$s\" will be permanently deleted from this device.</string>
+    <string name="s7_delete_active_body">Theme \"%1$s\" is currently active. If deleted, the game will automatically revert to the Default Characters theme.</string>
+    <string name="s7_editor_create_title">Create New Theme</string>
+    <string name="s7_editor_edit_title">Edit Theme</string>
+    <string name="s7_editor_name_hint">Theme name</string>
+    <string name="s7_editor_count_label">Image count: %1$d / %2$d</string>
+    <string name="s7_editor_valid_hint">Valid · ready to use (minimum 8 images).</string>
+    <string name="s7_editor_invalid_hint">Invalid · needs at least 8 images to be used.</string>
+    <string name="s7_editor_name_error">Theme name cannot be empty.</string>
+    <string name="s7_editor_save">Save</string>
+    <string name="s7_cd_menu">Theme menu</string>
+
+
     <!-- Leaderboard placeholder hint with live nickname -->
     <string name="dest_leaderboard_live_desc">Player: %1$s · Score: %2$d\nLocal score rankings and Global tab (Coming Soon in v1.1).</string>
 </resources>

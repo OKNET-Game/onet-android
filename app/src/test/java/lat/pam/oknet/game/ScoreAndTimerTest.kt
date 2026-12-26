@@ -4,8 +4,6 @@ import lat.pam.oknet.ui.GameUiState
 import lat.pam.oknet.ui.GameViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -20,7 +18,7 @@ class ScoreAndTimerTest {
             level = 1,
             remainingMs = GameViewModel.LEVEL_TIME_MS,
             totalMs = GameViewModel.LEVEL_TIME_MS,
-            activeTheme = GameViewModel.DEFAULT_THEME,
+            activeTheme = GameViewModel.THEMES.first().name,
             themes = emptyList(),
             board = emptyList(),
         )
@@ -49,14 +47,14 @@ class ScoreAndTimerTest {
 
         val session = GameSession(level = 1, random = Random(42), initialBoard = board)
 
-        // Tap beda jenis -> invalid, skor tidak bertambah & pilihan batal
+        // Tap beda jenis -> invalid, skor tidak bertambah & tile pertama tetap terpilih
         assertEquals(TapResult.Selected(1), session.tap(cellIndex(0, 0)))
         assertEquals(TapResult.Invalid(1, 3), session.tap(cellIndex(1, 0)))
         assertEquals(0, session.score)
         assertEquals(0, session.pairsMatched)
+        assertEquals(1, session.selectedId)
 
-        // Tap pasangan biasa yang valid -> +20
-        assertEquals(TapResult.Selected(1), session.tap(cellIndex(0, 0)))
+        // Tap pasangan biasa yang valid (tile 0,1) -> +20
         val matched = session.tap(cellIndex(0, 1))
         assertTrue(matched is TapResult.Matched)
         matched as TapResult.Matched
@@ -69,7 +67,7 @@ class ScoreAndTimerTest {
     }
 
     @Test
-    fun `match tile palu menambah skor 40 dan menghapus pasangan bonus`() {
+    fun `match tile palu menambah skor 40`() {
         val board = Board()
         board[cellIndex(0, 0)] = Tile(1, HAMMER_KIND)
         board[cellIndex(0, 1)] = Tile(2, HAMMER_KIND)
@@ -88,10 +86,7 @@ class ScoreAndTimerTest {
         assertEquals(SCORE_HAMMER_MATCH, matched.gained)
         assertEquals(40, session.score)
         assertEquals(1, session.hammerPairsMatched)
-        assertEquals(2, session.pairsMatched)
-        assertNotNull(matched.bonusPair)
-        assertTrue(matched.cleared)
-        assertTrue(session.isCleared)
+        assertEquals(1, session.pairsMatched)
     }
 
     @Test
@@ -113,7 +108,6 @@ class ScoreAndTimerTest {
         session.tap(cellIndex(1, 0))
         val hammerMatch = session.tap(cellIndex(1, 1)) as TapResult.Matched
         assertEquals(40, hammerMatch.gained)
-        assertNull(hammerMatch.bonusPair)
         assertEquals(60, session.score)
         assertEquals(2, session.pairsMatched)
         assertEquals(1, session.hammerPairsMatched)

@@ -103,6 +103,7 @@ class MainActivity : AppCompatActivity(), AppNavigator {
             is LevelSelectFragment -> current.refreshUserData()
             is SettingsFragment -> current.refreshUserData()
             is LeaderboardFragment -> current.refreshUserData()
+            is ThemeListFragment -> current.refreshUserData()
             is DestinationPlaceholderFragment -> current.refreshUserData()
         }
     }
@@ -116,11 +117,7 @@ class MainActivity : AppCompatActivity(), AppNavigator {
     }
 
     override fun openThemeList() {
-        navigateTo(
-            DestinationPlaceholderFragment.newInstance(
-                DestinationPlaceholderFragment.Destination.THEME_LIST
-            )
-        )
+        navigateTo(ThemeListFragment())
     }
 
     override fun openLeaderboard() {

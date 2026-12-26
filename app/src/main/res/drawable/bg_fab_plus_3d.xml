@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Saat ditekan: lingkaran kuning turun menutupi bibir bawah -->
+    <item android:state_pressed="true">
+        <layer-list>
+            <item android:top="5dp">
+                <shape android:shape="oval">
+                    <solid android:color="#FFC107" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+
+    <!-- Kondisi normal: ada bibir/bayangan oranye gelap di bawahnya -->
+    <item>
+        <layer-list>
+            <!-- Bayangan 3D bawah -->
+            <item android:top="5dp">
+                <shape android:shape="oval">
+                    <solid android:color="#B27A00" />
+                </shape>
+            </item>
+            <!-- Tombol utama kuning dari Figma -->
+            <item android:bottom="5dp">
+                <shape android:shape="oval">
+                    <solid android:color="#FFC107" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>
