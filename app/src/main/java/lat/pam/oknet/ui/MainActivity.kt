@@ -146,13 +146,9 @@ class MainActivity : AppCompatActivity(), AppNavigator {
     }
 
     override fun openBoardPreview(themeName: String, imagePaths: List<String>) {
-        // Akan dihubungkan ke BoardPreviewFragment pada OK-28
-        android.widget.Toast.makeText(
-            this,
-            R.string.s8_toast_preview_stub,
-            android.widget.Toast.LENGTH_SHORT,
-        ).show()
+        navigateTo(BoardPreviewFragment.newInstance(themeName, imagePaths))
     }
+
 
 
     override fun onResume() {

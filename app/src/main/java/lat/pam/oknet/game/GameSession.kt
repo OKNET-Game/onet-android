@@ -92,13 +92,12 @@ class GameSession(
         val firstIndex = board.indexOfTile(firstId)
         val first = board[firstIndex]!!
         if (first.kind != tile.kind) {
-            selectedId = null
             return TapResult.Invalid(firstId, tile.id)
         }
         val path = PathFinder.find(board, firstIndex, index) ?: run {
-            selectedId = null
             return TapResult.Invalid(firstId, tile.id)
         }
+
 
         // Match: hapus, beri skor (+40 untuk Palu, +20 untuk biasa), lalu kompaksi.
         val gained = if (first.isHammer) SCORE_HAMMER_MATCH else SCORE_MATCH
