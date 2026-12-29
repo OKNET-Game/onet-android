@@ -45,7 +45,7 @@
     <string name="dest_level_select_title">Level Select (S3)</string>
     <string name="dest_level_select_desc">5×2 grid to select Levels 1–10 and preview tile movement mechanics.</string>
     <string name="dest_themes_title">Theme List (S7)</string>
-    <string name="dest_themes_desc">Manage the Default Character theme and local custom themes (8–24 images).</string>
+    <string name="dest_themes_desc">Manage the Default Characters theme and local custom themes (24 images).</string>
     <string name="dest_leaderboard_title">Leaderboard (S11)</string>
     <string name="dest_leaderboard_desc">Local score rankings and Global tab (Coming Soon in v1.1).</string>
     <string name="dest_settings_title">Profile &amp; Settings (S12)</string>
@@ -177,8 +177,8 @@
     <string name="s7_action_duplicate">Duplicate</string>
     <string name="s7_action_delete">Delete</string>
     <string name="s7_empty_title">No custom themes yet.</string>
-    <string name="s7_empty_sub">Create a new theme with 8–24 images to use while playing.</string>
-    <string name="s7_toast_invalid_cannot_use">Invalid theme (minimum 8 images) and cannot be used.</string>
+    <string name="s7_empty_sub">Create a new theme with 24 images to use while playing.</string>
+    <string name="s7_toast_invalid_cannot_use">Incomplete theme (requires 24 images) and cannot be used yet.</string>
     <string name="s7_toast_activated">Active theme: %1$s</string>
     <string name="s7_toast_duplicated">Theme duplicated: %1$s</string>
     <string name="s7_toast_deleted">Theme \"%1$s\" deleted.</string>
@@ -195,6 +195,63 @@
     <string name="s7_editor_name_error">Theme name cannot be empty.</string>
     <string name="s7_editor_save">Save</string>
     <string name="s7_cd_menu">Theme menu</string>
+
+    <!-- S7 status badge update -->
+    <string name="s7_badge_complete">Complete</string>
+    <string name="s7_badge_incomplete">Incomplete</string>
+
+    <!-- S8 Theme Editor -->
+    <string name="s8_name_hint">Theme name</string>
+    <string name="s8_name_error_empty">Theme name cannot be empty.</string>
+    <string name="s8_name_error_too_long">Maximum %1$d characters.</string>
+    <string name="s8_name_error_duplicate">Theme name is already used.</string>
+    <string name="s8_count_label">Image count</string>
+    <string name="s8_count_value">%1$d / %2$d images</string>
+    <string name="s8_ready_hint">Theme is ready to play.</string>
+    <string name="s8_need_more_hint">Add %1$d more image(s) to play this theme.</string>
+    <string name="s8_usage_hint">Tap an image to Replace / Delete. Hold and drag to reorder. Each image is one tile type and appears in pairs.</string>
+    <string name="s8_empty_hint">No images yet. Tap \'+ Add\' to pick from your gallery.</string>
+    <string name="s8_add_label">Add</string>
+    <string name="s8_cd_preview">Preview board</string>
+    <string name="s8_cd_save">Save theme</string>
+    <string name="s8_menu_replace">Replace</string>
+    <string name="s8_menu_delete">Delete</string>
+    <string name="s8_menu_reorder">Reorder</string>
+    <string name="s8_reorder_hint">Drag tiles to reorder</string>
+    <string name="s8_reorder_done">Done</string>
+    <string name="s8_processing">Processing images…</string>
+    <string name="s8_toast_duplicate_image">Duplicate image rejected (already in theme).</string>
+    <string name="s8_toast_duplicates_skipped">Skipped %1$d duplicate image(s).</string>
+    <string name="s8_toast_limit_reached">Maximum 24 images per theme. Extra selection ignored.</string>
+    <string name="s8_toast_saved">Theme \"%1$s\" saved.</string>
+    <string name="s8_toast_saved_incomplete">Saved as Incomplete (%1$d / 24 images).</string>
+    <string name="s8_toast_reverted_default">Theme is incomplete. Active theme reverted to Default Characters.</string>
+    <string name="s8_toast_preview_stub">Board Preview (S10) will be connected in OK-28.</string>
+    <string name="s8_delete_img_title">Delete this image?</string>
+    <string name="s8_delete_img_body">The theme will have fewer than 24 images and can\'t be played until you add a replacement.</string>
+    <string name="s8_discard_title">Discard changes?</string>
+    <string name="s8_discard_body">Your unsaved edits in this theme will be lost.</string>
+    <string name="s8_discard_confirm">Discard</string>
+
+    <!-- S9 Image Crop -->
+    <string name="s9_title">Crop Image</string>
+    <string name="s9_hint_drag">Pinch to zoom, drag to position</string>
+    <string name="s9_zoom_label">Zoom</string>
+    <string name="s9_cd_rotate">Rotate 90 degrees</string>
+    <string name="s9_multi_hint">Multi-select · crop one by one (%1$d of %2$d).</string>
+    <string name="s9_low_res_warn">Image is too small (&lt; 256×256 px). It may look blurry on the board.</string>
+    <string name="s9_load_failed">Failed to load image</string>
+    <string name="s9_save">Save</string>
+    <string name="s9_retry">Retry</string>
+    <string name="s9_saving">Saving 256×256 WebP…</string>
+
+    <!-- S14 Theme Error Dialog -->
+    <string name="s14_ok">OK</string>
+    <string name="s14_storage_full_title">Storage is full</string>
+    <string name="s14_storage_full_body">Not enough device storage to save this image. Free up some space and try again.</string>
+    <string name="s14_corrupt_title">Can\'t read image</string>
+    <string name="s14_corrupt_body">The selected file appears corrupted or unsupported. Please choose another photo.</string>
+
 
 
     <!-- Leaderboard placeholder hint with live nickname -->

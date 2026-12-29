@@ -184,7 +184,7 @@ class UserPreferencesRepository(private val context: Context) {
     companion object {
         const val DEFAULT_NICKNAME = "Guest"
         const val DEFAULT_THEME_ID = "default_characters"
-        const val DEFAULT_THEME_NAME = "Karakter Default"
+        const val DEFAULT_THEME_NAME = "Default Characters"
         const val MAX_LEVEL = LevelProgressCalculator.MAX_LEVEL
     }
 }
