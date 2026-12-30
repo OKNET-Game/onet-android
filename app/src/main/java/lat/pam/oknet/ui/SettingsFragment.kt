@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -27,6 +28,11 @@ import lat.pam.oknet.theme.ThemeManager
 import java.text.NumberFormat
 import java.util.Locale
 
+import androidx.fragment.app.viewModels
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import lat.pam.oknet.data.network.AuthState
+
 /**
  * Layar S12 (Profile & Settings — 3 kolom: Profile, Account, Settings)
  * dan modal overlay S13 (Change Nickname) sesuai desain Figma.
@@ -37,9 +43,35 @@ class SettingsFragment : Fragment() {
     private val binding get() = _binding!!
 
     private lateinit var repository: UserPreferencesRepository
+    private val authViewModel: AuthViewModel by viewModels {
+        AuthViewModel.factory(requireActivity().application)
+    }
+
     private var currentSoundOn = true
     private var currentMusicOn = true
     private var currentVibrationOn = true
+    private var isSwitchingAccount = false
+    private var selectedCustomAvatarUri: String? = null
+
+    private val imagePickerLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val sizeBytes = runCatching {
+            requireContext().contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: 0L
+        }.getOrDefault(0L)
+
+        val maxSizeBytes = 1024L * 1024L // 1 MB
+        if (sizeBytes > maxSizeBytes) {
+            showOknetToast("Image size exceeds 1 MB limit! (${sizeBytes / 1024} KB)")
+            return@registerForActivityResult
+        }
+
+        selectedCustomAvatarUri = uri.toString()
+        binding.ivCustomAvatarPreview.setImageURI(uri)
+        binding.ivCustomAvatarPreview.isVisible = true
+        binding.tvCustomAvatarPlus.isVisible = false
+        binding.avatarOptCustom.setBackgroundResource(R.drawable.bg_level_card_active)
+        showOknetToast("Custom avatar selected (${sizeBytes / 1024} KB)")
+    }
 
     private val backCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
@@ -67,20 +99,84 @@ class SettingsFragment : Fragment() {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backCallback)
 
         binding.btnSignIn.enablePrimaryPressShift()
+        binding.btnLogout.enablePrimaryPressShift()
         binding.btnNicknameSave.enablePrimaryPressShift()
+        binding.btnPostLoginSave.enablePrimaryPressShift()
 
         bindVersionInfo()
         bindUserState((activity as? AppNavigator)?.currentUserData)
         setupListeners()
+        setupPostLoginModalListeners()
 
-        // Pastikan data selalu sinkron dengan DataStore
+        // Pastikan data selalu sinkron dengan DataStore & AuthState
         viewLifecycleOwner.lifecycleScope.launch {
-            runCatching { repository.loadOrInitialize() }.onSuccess { latest ->
+            repository.userDataFlow.collect { latest ->
                 if (_binding != null) {
                     bindUserState(latest)
                     (activity as? AppNavigator)?.onUserDataUpdated(latest)
                 }
             }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            authViewModel.authState.collect { state ->
+                if (_binding == null) return@collect
+                when (state) {
+                    AuthState.Idle -> {
+                        binding.btnSignIn.isEnabled = true
+                        binding.btnLogout.isEnabled = true
+                        binding.btnSwitchAccount.isEnabled = true
+                    }
+                    AuthState.Loading -> {
+                        binding.btnSignIn.isEnabled = false
+                        binding.btnLogout.isEnabled = false
+                        binding.btnSwitchAccount.isEnabled = false
+                        showOknetToast("Processing Google authentication...")
+                    }
+                    is AuthState.Success -> {
+                        binding.btnSignIn.isEnabled = true
+                        binding.btnLogout.isEnabled = true
+                        binding.btnSwitchAccount.isEnabled = true
+                        runCatching { repository.loadOrInitialize() }.onSuccess { updated ->
+                            bindUserState(updated)
+                            (activity as? AppNavigator)?.onUserDataUpdated(updated)
+                            if (isSwitchingAccount) {
+                                isSwitchingAccount = false
+                                showOknetToast("Successfully switched Google account!")
+                            } else if (state.isNewUser) {
+                                showOknetToast(state.message)
+                                showPostLoginModal(state.user.nickname)
+                            } else {
+                                showOknetToast("Welcome back, ${state.user.nickname}!")
+                            }
+                        }
+                    }
+                    is AuthState.Error -> {
+                        binding.btnSignIn.isEnabled = true
+                        binding.btnLogout.isEnabled = true
+                        binding.btnSwitchAccount.isEnabled = true
+                        isSwitchingAccount = false
+                        showOknetToast(state.message)
+                    }
+                }
+            }
+        }
+    }
+
+    private var oknetToastJob: Job? = null
+    private fun showOknetToast(message: String) {
+        val b = _binding ?: return
+        b.tvOknetToast.text = message
+        b.tvOknetToast.alpha = 0f
+        b.tvOknetToast.isVisible = true
+        b.tvOknetToast.animate().alpha(1f).setDuration(200L).start()
+
+        oknetToastJob?.cancel()
+        oknetToastJob = viewLifecycleOwner.lifecycleScope.launch {
+            delay(2600L)
+            b.tvOknetToast.animate().alpha(0f).setDuration(200L).withEndAction {
+                b.tvOknetToast.isVisible = false
+            }.start()
         }
     }
 
@@ -107,6 +203,7 @@ class SettingsFragment : Fragment() {
         val themeName = (activity as? AppNavigator)?.currentTheme?.name
             ?: user?.activeThemeName
             ?: getString(R.string.default_theme_name)
+        val isGuest = user?.isGuest ?: true
 
         binding.tvProfileNickname.text = nickname
         binding.tvCumulativeScore.text = NumberFormat.getIntegerInstance(Locale.US).format(score)
@@ -118,6 +215,21 @@ class SettingsFragment : Fragment() {
         binding.tvLocalId.text = if (localId.isNotBlank()) "ID: $localId" else ""
         binding.tvLocalId.tag = localId
         binding.tvActiveTheme.text = getString(R.string.s12_active_theme_line, themeName)
+
+        if (!isGuest) {
+            binding.tvAccountBadge.text = getString(R.string.badge_logged_in)
+            binding.tvAccountName.text = user?.email.orEmpty().ifBlank { user?.nickname.orEmpty().ifBlank { "Google User" } }
+            binding.btnSignIn.isVisible = false
+            binding.btnLogout.isVisible = true
+            binding.btnSwitchAccount.isVisible = true
+        } else {
+            binding.tvAccountBadge.text = getString(R.string.badge_guest)
+            binding.tvAccountName.text = getString(R.string.badge_guest)
+            binding.btnSignIn.isVisible = true
+            binding.btnSignIn.text = "Login with Google"
+            binding.btnLogout.isVisible = false
+            binding.btnSwitchAccount.isVisible = false
+        }
 
         currentSoundOn = user?.soundEnabled ?: true
         currentMusicOn = user?.musicEnabled ?: true
@@ -161,20 +273,25 @@ class SettingsFragment : Fragment() {
             if (id.isNotBlank()) {
                 val cm = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 cm.setPrimaryClip(ClipData.newPlainText("OKnet Player ID", id))
-                Toast.makeText(requireContext(), R.string.s12_id_copied, Toast.LENGTH_SHORT).show()
+                showOknetToast("ID copied to clipboard")
             }
         }
 
         binding.btnEditNickname.setOnClickListener {
-            showEditNicknameModal()
+            val currentNick = (activity as? AppNavigator)?.currentUserData?.nickname ?: "Player"
+            showPostLoginModal(currentNick, title = "Edit Profile")
         }
 
         binding.btnSignIn.setOnClickListener {
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.dialog_guest_title)
-                .setMessage(R.string.dialog_guest_message)
-                .setPositiveButton(R.string.dialog_guest_later, null)
-                .show()
+            authViewModel.signInWithGoogle(requireContext())
+        }
+
+        binding.btnLogout.setOnClickListener {
+            authViewModel.logout()
+        }
+
+        binding.btnSwitchAccount.setOnClickListener {
+            authViewModel.signInWithGoogle(requireContext())
         }
 
         binding.tvActiveTheme.setOnClickListener {
@@ -211,6 +328,117 @@ class SettingsFragment : Fragment() {
         }
         binding.btnNicknameSave.setOnClickListener {
             saveNickname()
+        }
+    }
+
+    // ---- Post-Login Modal (Nickname [Wajib] & Avatar [Opsional]) -------------------------
+
+    private var selectedAvatarIndex = 0
+
+    private fun setupPostLoginModalListeners() {
+        binding.btnClosePostLogin.setOnClickListener {
+            binding.overlayPostLogin.isVisible = false
+        }
+        binding.avatarOptCustom.setOnClickListener {
+            imagePickerLauncher.launch("image/*")
+        }
+
+        val avatarViews = listOf(
+            binding.avatarOpt1,
+            binding.avatarOpt2,
+            binding.avatarOpt3,
+            binding.avatarOpt4
+        )
+        avatarViews.forEachIndexed { index, view ->
+            view.setOnClickListener {
+                selectedAvatarIndex = index
+                avatarViews.forEachIndexed { i, v ->
+                    v.setBackgroundResource(
+                        if (i == index) R.drawable.bg_level_card_active else R.drawable.bg_avatar_circle
+                    )
+                }
+            }
+        }
+
+        binding.etPostLoginNickname.doAfterTextChanged { text ->
+            updatePostLoginValidationUi(text?.toString().orEmpty())
+        }
+
+        binding.btnPostLoginSave.setOnClickListener {
+            savePostLoginProfile()
+        }
+    }
+
+    private fun showPostLoginModal(initialNickname: String, title: String = "Lengkapi Profil Akun") {
+        binding.tvPostLoginTitle.text = title
+        binding.etPostLoginNickname.setText(initialNickname)
+        binding.etPostLoginNickname.setSelection(initialNickname.length.coerceAtMost(16))
+        updatePostLoginValidationUi(initialNickname)
+        binding.overlayPostLogin.isVisible = true
+        binding.etPostLoginNickname.requestFocus()
+        showKeyboard(binding.etPostLoginNickname)
+    }
+
+    private fun updatePostLoginValidationUi(raw: String): NicknameValidationResult {
+        val result = NicknameValidator.validate(raw)
+        val count = raw.length.coerceAtMost(NicknameValidator.MAX_LENGTH)
+        binding.tvPostLoginNicknameCounter.text = getString(
+            R.string.s13_counter_format,
+            count,
+            NicknameValidator.MAX_LENGTH
+        )
+
+        val isValid = result is NicknameValidationResult.Valid
+        binding.containerPostLoginNickname.setBackgroundResource(
+            if (isValid) R.drawable.bg_s13_input_normal else R.drawable.bg_s13_input_error
+        )
+        binding.tvPostLoginNicknameHelper.text = when (result) {
+            is NicknameValidationResult.Valid -> "Hanya huruf, angka, dan spasi (3-16 karakter)"
+            NicknameValidationResult.Empty -> getString(R.string.s13_error_empty)
+            NicknameValidationResult.TooShort -> getString(R.string.s13_error_too_short)
+            NicknameValidationResult.TooLong -> getString(R.string.s13_error_too_long)
+            NicknameValidationResult.InvalidCharacters -> getString(R.string.s13_error_invalid_chars)
+        }
+        binding.tvPostLoginNicknameHelper.setTextColor(
+            ContextCompat.getColor(
+                requireContext(),
+                if (isValid) R.color.ok_on_surface_muted else R.color.ok_danger
+            )
+        )
+        binding.btnPostLoginSave.isEnabled = isValid
+        binding.btnPostLoginSave.isClickable = isValid
+        binding.btnPostLoginSave.setTextColor(
+            ContextCompat.getColor(
+                requireContext(),
+                if (isValid) R.color.ok_on_primary else R.color.ok_on_surface_muted
+            )
+        )
+        return result
+    }
+
+    private fun savePostLoginProfile() {
+        val raw = binding.etPostLoginNickname.text?.toString().orEmpty()
+        val validation = updatePostLoginValidationUi(raw)
+        if (validation !is NicknameValidationResult.Valid) return
+
+        binding.btnPostLoginSave.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                repository.setNickname(validation.normalized)
+            }.onSuccess { updated ->
+                (activity as? AppNavigator)?.onUserDataUpdated(updated)
+                if (_binding != null) {
+                    bindUserState(updated)
+                    hideKeyboard(binding.etPostLoginNickname)
+                    binding.overlayPostLogin.isVisible = false
+                    showOknetToast("Profile updated successfully: ${updated.nickname}")
+                }
+            }.onFailure {
+                if (_binding != null) {
+                    binding.btnPostLoginSave.isEnabled = true
+                    showOknetToast("Failed to save profile: ${it.localizedMessage}")
+                }
+            }
         }
     }
 
@@ -296,11 +524,7 @@ class SettingsFragment : Fragment() {
                     hideEditNicknameModal()
                 }
                 if (isAdded) {
-                    Toast.makeText(
-                        requireContext(),
-                        getString(R.string.s13_saved_toast, updated.nickname),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    showOknetToast(getString(R.string.s13_saved_toast, updated.nickname))
                 }
             }.onFailure {
                 if (_binding != null) {
@@ -371,7 +595,7 @@ class SettingsFragment : Fragment() {
                     bindUserState(resetData)
                 }
                 if (isAdded) {
-                    Toast.makeText(requireContext(), R.string.s12_reset_done, Toast.LENGTH_SHORT).show()
+                    showOknetToast(getString(R.string.s12_reset_done))
                 }
             }
         }

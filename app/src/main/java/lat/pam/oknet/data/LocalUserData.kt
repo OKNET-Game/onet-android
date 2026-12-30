@@ -15,5 +15,17 @@ data class LocalUserData(
     val soundEnabled: Boolean,
     val musicEnabled: Boolean,
     val vibrationEnabled: Boolean = true,
-    val hammerTooltipShown: Boolean = false
-)
+    val hammerTooltipShown: Boolean = false,
+    val accessToken: String = "",
+    val refreshToken: String = "",
+    val expiresAt: Long = 0L,
+    val userId: String = "",
+    val avatarUrl: String = "",
+    val email: String = "",
+    val googleId: String = "",
+    val baseUrl: String = DEFAULT_BASE_URL
+) {
+    companion object {
+        const val DEFAULT_BASE_URL = "http://10.0.2.2:3000/"
+    }
+}
