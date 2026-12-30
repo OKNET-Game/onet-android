@@ -6,11 +6,14 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import lat.pam.oknet.data.network.AuthSession
+import lat.pam.oknet.data.network.AuthUser
 import java.util.UUID
 
 private val Context.oknetDataStore: DataStore<Preferences> by preferencesDataStore(name = "oknet_prefs")
@@ -32,6 +35,15 @@ class UserPreferencesRepository(private val context: Context) {
         val MUSIC_ENABLED = booleanPreferencesKey("music_enabled")
         val VIBRATION_ENABLED = booleanPreferencesKey("vibration_enabled")
         val HAMMER_TOOLTIP_SHOWN = booleanPreferencesKey("hammer_tooltip_shown")
+
+        val ACCESS_TOKEN = stringPreferencesKey("access_token")
+        val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
+        val EXPIRES_AT = longPreferencesKey("expires_at")
+        val USER_ID = stringPreferencesKey("user_id")
+        val AVATAR_URL = stringPreferencesKey("avatar_url")
+        val EMAIL = stringPreferencesKey("email")
+        val GOOGLE_ID = stringPreferencesKey("google_id")
+        val BASE_URL = stringPreferencesKey("base_url")
 
         fun bestScoreKey(level: Int) = intPreferencesKey("best_score_level_$level")
     }
@@ -142,6 +154,48 @@ class UserPreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun saveAuthSession(
+        session: AuthSession,
+        user: AuthUser? = null
+    ): LocalUserData {
+        val updated = context.oknetDataStore.edit { prefs ->
+            prefs[Keys.ACCESS_TOKEN] = session.accessToken
+            prefs[Keys.REFRESH_TOKEN] = session.refreshToken
+            prefs[Keys.EXPIRES_AT] = session.expiresAt
+            prefs[Keys.IS_GUEST] = false
+
+            if (user != null) {
+                prefs[Keys.USER_ID] = user.id
+                if (user.nickname.isNotBlank()) prefs[Keys.NICKNAME] = user.nickname
+                if (!user.avatarUrl.isNullOrBlank()) prefs[Keys.AVATAR_URL] = user.avatarUrl
+                if (!user.email.isNullOrBlank()) prefs[Keys.EMAIL] = user.email
+            }
+        }
+        return mapPreferences(updated)
+    }
+
+    suspend fun clearAuthSession(): LocalUserData {
+        val updated = context.oknetDataStore.edit { prefs ->
+            prefs[Keys.ACCESS_TOKEN] = ""
+            prefs[Keys.REFRESH_TOKEN] = ""
+            prefs[Keys.EXPIRES_AT] = 0L
+            prefs[Keys.USER_ID] = ""
+            prefs[Keys.AVATAR_URL] = ""
+            prefs[Keys.EMAIL] = ""
+            prefs[Keys.GOOGLE_ID] = ""
+            prefs[Keys.IS_GUEST] = true
+        }
+        return mapPreferences(updated)
+    }
+
+    suspend fun setBaseUrl(url: String): LocalUserData {
+        val cleanUrl = url.trim().ifBlank { LocalUserData.DEFAULT_BASE_URL }
+        val updated = context.oknetDataStore.edit { prefs ->
+            prefs[Keys.BASE_URL] = cleanUrl
+        }
+        return mapPreferences(updated)
+    }
+
     suspend fun setMusicEnabled(enabled: Boolean) {
         context.oknetDataStore.edit { prefs ->
             prefs[Keys.MUSIC_ENABLED] = enabled
@@ -165,10 +219,21 @@ class UserPreferencesRepository(private val context: Context) {
         val bestScores = (1..MAX_LEVEL).associateWith { level ->
             (prefs[Keys.bestScoreKey(level)] ?: 0).coerceAtLeast(0)
         }
+        val accessToken = prefs[Keys.ACCESS_TOKEN].orEmpty()
+        val refreshToken = prefs[Keys.REFRESH_TOKEN].orEmpty()
+        val expiresAt = prefs[Keys.EXPIRES_AT] ?: 0L
+        val userId = prefs[Keys.USER_ID].orEmpty()
+        val avatarUrl = prefs[Keys.AVATAR_URL].orEmpty()
+        val email = prefs[Keys.EMAIL].orEmpty()
+        val googleId = prefs[Keys.GOOGLE_ID].orEmpty()
+        val baseUrl = prefs[Keys.BASE_URL]?.ifBlank { LocalUserData.DEFAULT_BASE_URL }
+            ?: LocalUserData.DEFAULT_BASE_URL
+        val isGuest = prefs[Keys.IS_GUEST] ?: accessToken.isBlank()
+
         return LocalUserData(
             localId = prefs[Keys.LOCAL_ID].orEmpty(),
             nickname = prefs[Keys.NICKNAME]?.ifBlank { DEFAULT_NICKNAME } ?: DEFAULT_NICKNAME,
-            isGuest = prefs[Keys.IS_GUEST] ?: true,
+            isGuest = isGuest,
             cumulativeScore = (prefs[Keys.CUMULATIVE_SCORE] ?: 0).coerceAtLeast(0),
             unlockedLevel = unlockedLevel,
             bestScores = bestScores,
@@ -177,7 +242,15 @@ class UserPreferencesRepository(private val context: Context) {
             soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
             musicEnabled = prefs[Keys.MUSIC_ENABLED] ?: true,
             vibrationEnabled = prefs[Keys.VIBRATION_ENABLED] ?: true,
-            hammerTooltipShown = prefs[Keys.HAMMER_TOOLTIP_SHOWN] ?: false
+            hammerTooltipShown = prefs[Keys.HAMMER_TOOLTIP_SHOWN] ?: false,
+            accessToken = accessToken,
+            refreshToken = refreshToken,
+            expiresAt = expiresAt,
+            userId = userId,
+            avatarUrl = avatarUrl,
+            email = email,
+            googleId = googleId,
+            baseUrl = baseUrl
         )
     }
 
