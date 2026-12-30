@@ -1,5 +1,7 @@
 package lat.pam.oknet.data
 
+import lat.pam.oknet.BuildConfig
+
 /**
  * Representasi data pengguna lokal (guest-first) yang disimpan di DataStore.
  */
@@ -26,6 +28,6 @@ data class LocalUserData(
     val baseUrl: String = DEFAULT_BASE_URL
 ) {
     companion object {
-        const val DEFAULT_BASE_URL = "http://10.0.2.2:3000/"
+        val DEFAULT_BASE_URL: String = BuildConfig.DEFAULT_BASE_URL
     }
 }
