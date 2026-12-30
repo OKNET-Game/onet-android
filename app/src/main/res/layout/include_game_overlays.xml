@@ -150,7 +150,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:divider="@drawable/divider_dialog_button_gap"
-                android:gravity="end"
+                android:gravity="end|center_vertical"
                 android:orientation="horizontal"
                 android:showDividers="middle">
 
@@ -160,21 +160,35 @@
                     android:layout_width="wrap_content"
                     android:layout_height="@dimen/btn_height"
                     android:background="@drawable/bg_secondary_button"
+                    android:backgroundTint="@null"
                     android:fontFamily="@font/inter_semibold"
                     android:text="@string/action_cancel"
                     android:textColor="@color/ok_on_surface" />
 
-                <TextView
+                <LinearLayout
                     android:id="@+id/btnMixConfirm"
-                    style="@style/Widget.OKnet.ButtonText"
                     android:layout_width="wrap_content"
                     android:layout_height="@dimen/btn_primary_height"
                     android:background="@drawable/bg_primary_button"
-                    android:fontFamily="@font/inter_semibold"
+                    android:backgroundTint="@null"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingStart="20dp"
                     android:paddingTop="0dp"
-                    android:paddingBottom="3dp"
-                    android:text="@string/game_mix_confirm"
-                    android:textColor="@color/ok_on_primary" />
+                    android:paddingEnd="20dp"
+                    android:paddingBottom="3dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:includeFontPadding="false"
+                        android:text="@string/game_mix_confirm"
+                        android:textColor="@color/ok_on_primary"
+                        android:textSize="14sp" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>
@@ -245,19 +259,30 @@
                     android:text="@string/action_cancel"
                     android:textColor="@color/ok_accent" />
 
-                <TextView
+                <LinearLayout
                     android:id="@+id/btnThemeUse"
-                    style="@style/Widget.OKnet.ButtonText"
                     android:layout_width="wrap_content"
                     android:layout_height="@dimen/btn_primary_height"
                     android:background="@drawable/bg_primary_button"
-                    android:fontFamily="@font/inter_semibold"
+                    android:backgroundTint="@null"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal"
                     android:paddingStart="20dp"
-                    android:paddingEnd="20dp"
                     android:paddingTop="0dp"
-                    android:paddingBottom="3dp"
-                    android:text="@string/game_theme_use"
-                    android:textColor="@color/ok_on_primary" />
+                    android:paddingEnd="20dp"
+                    android:paddingBottom="3dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:includeFontPadding="false"
+                        android:text="@string/game_theme_use"
+                        android:textColor="@color/ok_on_primary"
+                        android:textSize="14sp" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>
@@ -498,6 +523,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="@dimen/btn_height"
                     android:background="@drawable/bg_secondary_button"
+                    android:backgroundTint="@null"
                     android:fontFamily="@font/inter_semibold"
                     android:text="@string/action_cancel"
                     android:textColor="@color/ok_on_surface" />
@@ -508,6 +534,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="@dimen/btn_height"
                     android:background="@drawable/bg_danger_pill"
+                    android:backgroundTint="@null"
                     android:fontFamily="@font/inter_semibold"
                     android:text="@string/game_quit_confirm_action"
                     android:textColor="@color/ok_on_surface" />

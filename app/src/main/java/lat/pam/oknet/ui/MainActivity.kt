@@ -132,6 +132,25 @@ class MainActivity : AppCompatActivity(), AppNavigator {
         supportFragmentManager.popBackStack()
     }
 
+    override fun openThemeEditor(themeId: String?) {
+        navigateTo(ThemeEditorFragment.newInstance(themeId))
+    }
+
+    override fun openImageCrop(
+        themeId: String,
+        uris: List<String>,
+        hashes: List<String>,
+        isReplace: Boolean,
+    ) {
+        navigateTo(ImageCropFragment.newInstance(themeId, uris, hashes, isReplace))
+    }
+
+    override fun openBoardPreview(themeName: String, imagePaths: List<String>) {
+        navigateTo(BoardPreviewFragment.newInstance(themeName, imagePaths))
+    }
+
+
+
     override fun onResume() {
         super.onResume()
         if (currentUserData != null) {
