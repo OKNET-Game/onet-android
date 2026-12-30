@@ -12,12 +12,15 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import lat.pam.oknet.R
 import lat.pam.oknet.data.LocalUserData
 import lat.pam.oknet.data.UserPreferencesRepository
 import lat.pam.oknet.databinding.ActivityMainBinding
 import lat.pam.oknet.theme.ActiveTheme
+import lat.pam.oknet.theme.ThemeManager
 
 class MainActivity : AppCompatActivity(), AppNavigator {
 
@@ -155,10 +158,15 @@ class MainActivity : AppCompatActivity(), AppNavigator {
         super.onResume()
         if (currentUserData != null) {
             lifecycleScope.launch {
-                runCatching { UserPreferencesRepository(applicationContext).loadOrInitialize() }
-                    .onSuccess { updated ->
-                        onUserDataUpdated(updated)
+                runCatching {
+                    val updated = UserPreferencesRepository(applicationContext).loadOrInitialize()
+                    val theme = withContext(Dispatchers.IO) {
+                        ThemeManager.loadActiveTheme(
+                            applicationContext, updated.activeThemeId, updated.activeThemeName
+                        )
                     }
+                    updated to theme
+                }.onSuccess { (updated, theme) -> onUserDataUpdated(updated, theme) }
             }
         }
     }

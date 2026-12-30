@@ -13,7 +13,7 @@ sealed interface TapResult {
     /** Tile yang sama diketuk lagi → batal pilih. */
     data class Deselected(val tileId: Int) : TapResult
 
-    /** Pasangan tidak valid: tile pertama tetap terpilih. */
+    /** Pasangan tidak valid: pilihan dibatalkan (tidak ada tile terpilih). */
     data class Invalid(val firstId: Int, val secondId: Int) : TapResult
 
     /** Pasangan valid sudah dihapus dan papan sudah dikompaksi pada [Matched.boardAfter]. */
@@ -92,9 +92,11 @@ class GameSession(
         val firstIndex = board.indexOfTile(firstId)
         val first = board[firstIndex]!!
         if (first.kind != tile.kind) {
+            selectedId = null
             return TapResult.Invalid(firstId, tile.id)
         }
         val path = PathFinder.find(board, firstIndex, index) ?: run {
+            selectedId = null
             return TapResult.Invalid(firstId, tile.id)
         }
 

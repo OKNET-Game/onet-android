@@ -1,5 +1,6 @@
 package lat.pam.oknet.ui
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -7,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -48,9 +48,10 @@ class ThemeEditorFragment : Fragment() {
     private val hideToast = Runnable { _binding?.tvS8Toast?.isVisible = false }
 
     private val pickSingleLauncher = registerForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
+        ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
+            persistReadPermission(uri)
             handlePickedUris(listOf(uri.toString()), isReplace = true)
         } else {
             viewModel.pendingReplaceIndex = -1
@@ -58,10 +59,19 @@ class ThemeEditorFragment : Fragment() {
     }
 
     private val pickMultipleLauncher = registerForActivityResult(
-        ActivityResultContracts.PickMultipleVisualMedia(CustomThemeRules.MAX_IMAGES)
+        ActivityResultContracts.OpenMultipleDocuments()
     ) { uris ->
         if (uris.isNotEmpty()) {
+            uris.forEach { persistReadPermission(it) }
             handlePickedUris(uris.map { it.toString() }, isReplace = false)
+        }
+    }
+
+    private fun persistReadPermission(uri: Uri) {
+        runCatching {
+            requireContext().contentResolver.takePersistableUriPermission(
+                uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
         }
     }
 
@@ -296,9 +306,7 @@ class ThemeEditorFragment : Fragment() {
                 when (item.itemId) {
                     MENU_REPLACE -> {
                         viewModel.pendingReplaceIndex = position
-                        pickSingleLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
+                        pickSingleLauncher.launch(IMAGE_MIME_TYPES)
                         true
                     }
                     MENU_DELETE -> {
@@ -320,11 +328,10 @@ class ThemeEditorFragment : Fragment() {
             return
         }
         viewModel.pendingReplaceIndex = -1
-        val req = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
         if (remaining == 1) {
-            pickSingleLauncher.launch(req)
+            pickSingleLauncher.launch(IMAGE_MIME_TYPES)
         } else {
-            pickMultipleLauncher.launch(req)
+            pickMultipleLauncher.launch(IMAGE_MIME_TYPES)
         }
     }
 
@@ -461,6 +468,7 @@ class ThemeEditorFragment : Fragment() {
         private const val MENU_REPLACE = 1
         private const val MENU_DELETE = 2
         private const val TOAST_MS = 2600L
+        private val IMAGE_MIME_TYPES = arrayOf("image/*")
 
         fun newInstance(themeId: String? = null) = ThemeEditorFragment().apply {
             arguments = Bundle().apply {

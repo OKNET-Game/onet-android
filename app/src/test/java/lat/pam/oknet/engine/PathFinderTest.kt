@@ -122,7 +122,7 @@ class PathFinderTest {
     }
 
     @Test
-    fun `tap invalid menjaga tile pertama tetap terpilih`() {
+    fun `tap invalid membatalkan pilihan tile pertama`() {
         val board = Board()
         board[cellIndex(1, 1)] = Tile(1, 0)
         board[cellIndex(1, 2)] = Tile(2, 1) // beda jenis
@@ -140,14 +140,17 @@ class PathFinderTest {
         assertEquals(TapResult.Selected(1), first)
         assertEquals(1, session.selectedId)
 
-        // Beda jenis -> Invalid, tile pertama (id=1) tetap terpilih
+        // Beda jenis -> Invalid, pilihan tile pertama (id=1) dibatalkan
         val diffKind = session.tap(cellIndex(1, 2))
         assertEquals(TapResult.Invalid(1, 2), diffKind)
+        assertNull(session.selectedId)
+
+        // Pilih ulang tile 1, lalu coba pasangan terhalang -> Invalid, pilihan dibatalkan
+        assertEquals(TapResult.Selected(1), session.tap(cellIndex(1, 1)))
         assertEquals(1, session.selectedId)
 
-        // Jenis sama tapi terhalang -> Invalid, tile pertama (id=1) tetap terpilih
         val blockedPath = session.tap(cellIndex(4, 4))
         assertEquals(TapResult.Invalid(1, 4), blockedPath)
-        assertEquals(1, session.selectedId)
+        assertNull(session.selectedId)
     }
 }
