@@ -13,11 +13,7 @@ sealed interface TapResult {
     /** Tile yang sama diketuk lagi → batal pilih. */
     data class Deselected(val tileId: Int) : TapResult
 
-<<<<<<< HEAD:app/src/main/java/app/project/lofa/game/GameSession.kt
     /** Pasangan tidak valid: pilihan tile pertama direset. */
-=======
-    /** Pasangan tidak valid: pilihan dibatalkan (tidak ada tile terpilih). */
->>>>>>> 5c473f60e3974ee2602069e367b823bf438576bc:app/src/main/java/lat/pam/oknet/game/GameSession.kt
     data class Invalid(val firstId: Int, val secondId: Int) : TapResult
 
     /** Pasangan valid sudah dihapus dan papan sudah dikompaksi pada [Matched.boardAfter]. */

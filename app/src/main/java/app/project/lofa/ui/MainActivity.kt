@@ -14,22 +14,12 @@ import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-<<<<<<< HEAD:app/src/main/java/app/project/lofa/ui/MainActivity.kt
 import app.project.lofa.R
 import app.project.lofa.data.LocalUserData
 import app.project.lofa.data.UserPreferencesRepository
 import app.project.lofa.data.repository.ProgressRepository
 import app.project.lofa.databinding.ActivityMainBinding
 import app.project.lofa.theme.ActiveTheme
-=======
-import kotlinx.coroutines.withContext
-import lat.pam.oknet.R
-import lat.pam.oknet.data.LocalUserData
-import lat.pam.oknet.data.UserPreferencesRepository
-import lat.pam.oknet.databinding.ActivityMainBinding
-import lat.pam.oknet.theme.ActiveTheme
-import lat.pam.oknet.theme.ThemeManager
->>>>>>> 5c473f60e3974ee2602069e367b823bf438576bc:app/src/main/java/lat/pam/oknet/ui/MainActivity.kt
 
 class MainActivity : AppCompatActivity(), AppNavigator {
 
