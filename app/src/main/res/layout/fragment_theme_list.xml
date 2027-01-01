@@ -96,7 +96,7 @@
                             android:background="@drawable/bg_tile_frame"
                             android:padding="4dp">
 
-                            <lat.pam.oknet.ui.ThemeThumbView
+                            <app.project.lofa.ui.ThemeThumbView
                                 android:id="@+id/thumb_default"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent" />

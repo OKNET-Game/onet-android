@@ -8,8 +8,8 @@ plugins {
 }
 
 android {
-    namespace = "lat.pam.oknet"
-    compileSdk = 36
+    namespace = "app.project.lofa"
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "app.project.lofa"

@@ -233,56 +233,196 @@
                 </ScrollView>
             </FrameLayout>
 
-            <!-- TAB 2: GLOBAL (Guest CTA / Segera Hadir) -->
-            <LinearLayout
+            <!-- TAB 2: GLOBAL -->
+            <FrameLayout
                 android:id="@+id/panel_global"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="20dp"
                 android:visibility="gone">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_badge_device_only"
-                    android:fontFamily="@font/inter_semibold"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="3dp"
-                    android:text="@string/s11_global_coming_soon"
-                    android:textColor="@color/ok_primary"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_global_cta_text"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:fontFamily="@font/inter"
+                <!-- Guest CTA -->
+                <LinearLayout
+                    android:id="@+id/global_guest_cta"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:gravity="center"
-                    android:text="@string/s11_global_guest_cta"
-                    android:textColor="@color/ok_on_surface_muted"
-                    android:textSize="12sp" />
+                    android:orientation="vertical"
+                    android:padding="20dp"
+                    android:visibility="gone">
 
-                <TextView
-                    android:id="@+id/btn_global_sign_in"
-                    android:layout_width="wrap_content"
-                    android:layout_height="43dp"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_primary_button"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:fontFamily="@font/inter_bold"
+                    <TextView
+                        android:id="@+id/tv_global_cta_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:gravity="center"
+                        android:text="@string/s11_global_guest_cta"
+                        android:textColor="@color/ok_on_surface_muted"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/btn_global_sign_in"
+                        android:layout_width="wrap_content"
+                        android:layout_height="43dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_primary_button"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/inter_bold"
+                        android:gravity="center"
+                        android:paddingHorizontal="20dp"
+                        android:paddingBottom="3dp"
+                        android:text="@string/s11_global_sign_in"
+                        android:textColor="@color/ok_on_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Loading State (Figma S11 Global · loading: 5 skeleton rows) -->
+                <LinearLayout
+                    android:id="@+id/global_loading"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <include layout="@layout/item_leaderboard_skeleton" />
+                    <include layout="@layout/item_leaderboard_skeleton" />
+                    <include layout="@layout/item_leaderboard_skeleton" />
+                    <include layout="@layout/item_leaderboard_skeleton" />
+                    <include layout="@layout/item_leaderboard_skeleton" />
+                </LinearLayout>
+
+                <!-- Error State (Figma S11 Global · load failed) -->
+                <LinearLayout
+                    android:id="@+id/global_error_state"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:gravity="center"
-                    android:paddingHorizontal="20dp"
-                    android:paddingBottom="3dp"
-                    android:text="@string/s11_global_sign_in"
-                    android:textColor="@color/ok_on_primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                    android:orientation="vertical"
+                    android:padding="20dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tv_global_error"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:gravity="center"
+                        android:textColor="@color/ok_on_surface_muted"
+                        android:textSize="13sp"
+                        tools:text="Couldn't load rankings. Check your connection and retry." />
+
+                    <TextView
+                        android:id="@+id/btn_global_retry"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_secondary_button"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/inter_semibold"
+                        android:gravity="center"
+                        android:paddingHorizontal="20dp"
+                        android:text="Retry"
+                        android:textColor="@color/ok_on_surface"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <!-- Global Leaderboard List + Bottom Pinned User Row (Figma S11 Global · success) -->
+                <LinearLayout
+                    android:id="@+id/global_list_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <ScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:fillViewport="false">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_global_empty"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter"
+                                android:gravity="center"
+                                android:padding="24dp"
+                                android:text="Belum ada skor di leaderboard global."
+                                android:textColor="@color/ok_on_surface_muted"
+                                android:textSize="12sp"
+                                android:visibility="gone" />
+
+                            <LinearLayout
+                                android:id="@+id/list_global_entries"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical" />
+                        </LinearLayout>
+                    </ScrollView>
+
+                    <!-- Pinned at bottom when user is outside top 100 (Figma 10:438) -->
+                    <LinearLayout
+                        android:id="@+id/card_global_my_rank"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_leaderboard_user_row"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="12dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tv_global_my_rank"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="28dp"
+                            android:fontFamily="@font/inter_bold"
+                            android:textColor="@color/ok_accent"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            tools:text="#1,204" />
+
+                        <FrameLayout
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_avatar_circle" />
+
+                        <TextView
+                            android:id="@+id/tv_global_my_nickname"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/inter_bold"
+                            android:maxLines="1"
+                            android:textColor="@color/ok_on_surface"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            tools:text="RinaGamer" />
+
+                        <TextView
+                            android:id="@+id/tv_global_my_score"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter_bold"
+                            android:textColor="@color/ok_on_surface"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            tools:text="12,480" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
         </FrameLayout>
 
         <!-- Right Pinned Ranking Summary Card (Figma) -->
