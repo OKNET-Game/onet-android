@@ -8,15 +8,20 @@ plugins {
 }
 
 android {
+<<<<<<< HEAD
     namespace = "app.project.lofa"
     compileSdk = 35
+=======
+    namespace = "lat.pam.oknet"
+    compileSdk = 36
+>>>>>>> 5c473f60e3974ee2602069e367b823bf438576bc
 
     defaultConfig {
         applicationId = "app.project.lofa"
         minSdk = 27
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        targetSdk = 36
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

@@ -67,8 +67,7 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        val themeTiles = (activity as? AppNavigator)?.currentTheme?.tileDrawables.orEmpty()
-        binding.homeDemoBoard.setTileResIds(themeTiles)
+        bindUserState()
         binding.homeDemoBoard.startDemo()
     }
 

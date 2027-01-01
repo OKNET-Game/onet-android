@@ -4,6 +4,7 @@ import app.project.lofa.ui.GameUiState
 import app.project.lofa.ui.GameViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -48,14 +49,15 @@ class ScoreAndTimerTest {
 
         val session = GameSession(level = 1, random = Random(42), initialBoard = board)
 
-        // Tap beda jenis -> invalid, skor tidak bertambah & tile pertama tetap terpilih
+        // Tap beda jenis -> invalid, skor tidak bertambah & pilihan tile dibatalkan
         assertEquals(TapResult.Selected(1), session.tap(cellIndex(0, 0)))
         assertEquals(TapResult.Invalid(1, 3), session.tap(cellIndex(1, 0)))
         assertEquals(0, session.score)
         assertEquals(0, session.pairsMatched)
-        assertEquals(1, session.selectedId)
+        assertNull(session.selectedId)
 
-        // Tap pasangan biasa yang valid (tile 0,1) -> +20
+        // Pilih ulang tile (0,0) lalu tap pasangan biasa yang valid (tile 0,1) -> +20
+        assertEquals(TapResult.Selected(1), session.tap(cellIndex(0, 0)))
         val matched = session.tap(cellIndex(0, 1))
         assertTrue(matched is TapResult.Matched)
         matched as TapResult.Matched

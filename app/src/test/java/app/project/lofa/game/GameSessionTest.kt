@@ -24,13 +24,14 @@ class GameSessionTest {
         assertEquals(1, session.hammerPairsTotal)
         assertEquals(1, session.hammerPairsLeft)
 
-        // Tap first regular tile, then invalid mismatch with hammer
+        // Tap first regular tile, then invalid mismatch with hammer -> selection cleared
         assertTrue(session.tap(cellIndex(0, 0)) is TapResult.Selected)
         val invalid = session.tap(cellIndex(1, 0))
         assertTrue(invalid is TapResult.Invalid)
-        assertEquals(1, session.selectedId)
+        assertNull(session.selectedId)
 
-        // Match regular pair (+20)
+        // Re-select first tile and match regular pair (+20)
+        assertTrue(session.tap(cellIndex(0, 0)) is TapResult.Selected)
         val regularMatch = session.tap(cellIndex(0, 1)) as TapResult.Matched
         assertEquals(SCORE_MATCH, regularMatch.gained)
         assertEquals(20, session.score)
