@@ -904,7 +904,7 @@
                 android:background="@drawable/bg_pill_chip"
                 android:padding="12dp">
 
-                <lat.pam.oknet.ui.MechanicIntroView
+                <app.project.lofa.ui.MechanicIntroView
                     android:id="@+id/mechanicIntroView"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"

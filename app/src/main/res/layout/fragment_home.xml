@@ -58,7 +58,7 @@
             </LinearLayout>
 
             <!-- Center: Full Auto-Play Demo Board -->
-            <lat.pam.oknet.ui.HomeDemoBoardView
+            <app.project.lofa.ui.HomeDemoBoardView
                 android:id="@+id/home_demo_board"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
@@ -345,7 +345,7 @@
                 android:background="@drawable/bg_pill_chip"
                 android:padding="12dp">
 
-                <lat.pam.oknet.ui.MechanicIntroView
+                <app.project.lofa.ui.MechanicIntroView
                     android:id="@+id/mechanicIntroView"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"

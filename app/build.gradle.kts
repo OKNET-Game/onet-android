@@ -8,11 +8,11 @@ plugins {
 }
 
 android {
-    namespace = "lat.pam.oknet"
+    namespace = "app.project.lofa"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "lat.pam.oknet"
+        applicationId = "app.project.lofa"
         minSdk = 27
         targetSdk = 35
         versionCode = 1

@@ -213,7 +213,7 @@
                     android:visibility="gone" />
 
                 <!-- Mini board 4x4 sinkron dengan progress bar hijau -->
-                <lat.pam.oknet.ui.MechanicIntroView
+                <app.project.lofa.ui.MechanicIntroView
                     android:id="@+id/mechanicIntroView"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
