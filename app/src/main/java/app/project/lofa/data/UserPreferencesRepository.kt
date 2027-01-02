@@ -44,6 +44,7 @@ class UserPreferencesRepository(private val context: Context) {
         val EXPIRES_AT = longPreferencesKey("expires_at")
         val USER_ID = stringPreferencesKey("user_id")
         val AVATAR_URL = stringPreferencesKey("avatar_url")
+        val AVATAR_KEY = stringPreferencesKey("avatar_key")
         val EMAIL = stringPreferencesKey("email")
         val GOOGLE_ID = stringPreferencesKey("google_id")
         val BASE_URL = stringPreferencesKey("base_url")
@@ -91,6 +92,7 @@ class UserPreferencesRepository(private val context: Context) {
      * Menghapus seluruh data lokal (termasuk tema custom) dan mengembalikan pengaturan awal guest.
      */
     suspend fun resetAllData(): LocalUserData {
+        AvatarStore.deleteCustom(context)
         _root_ide_package_.app.project.lofa.theme.CustomThemeRepository(context).clearAllThemes()
         context.oknetDataStore.edit { it.clear() }
         return loadOrInitialize()
@@ -192,6 +194,13 @@ class UserPreferencesRepository(private val context: Context) {
         return mapPreferences(updated)
     }
 
+    suspend fun setAvatarKey(key: String): LocalUserData {
+        val updated = context.oknetDataStore.edit { prefs ->
+            prefs[Keys.AVATAR_KEY] = key
+        }
+        return mapPreferences(updated)
+    }
+
     /**
      * Mengganti tema aktif (ID & nama).
      */
@@ -259,6 +268,7 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.EXPIRES_AT] = 0L
             prefs[Keys.USER_ID] = ""
             prefs[Keys.AVATAR_URL] = ""
+            prefs[Keys.AVATAR_KEY] = ""
             prefs[Keys.EMAIL] = ""
             prefs[Keys.GOOGLE_ID] = ""
             prefs[Keys.IS_GUEST] = true
@@ -320,6 +330,7 @@ class UserPreferencesRepository(private val context: Context) {
         val expiresAt = prefs[Keys.EXPIRES_AT] ?: 0L
         val userId = prefs[Keys.USER_ID].orEmpty()
         val avatarUrl = prefs[Keys.AVATAR_URL].orEmpty()
+        val avatarKey = prefs[Keys.AVATAR_KEY].orEmpty()
         val email = prefs[Keys.EMAIL].orEmpty()
         val googleId = prefs[Keys.GOOGLE_ID].orEmpty()
         val baseUrl = prefs[Keys.BASE_URL]?.ifBlank { LocalUserData.DEFAULT_BASE_URL }
@@ -347,6 +358,7 @@ class UserPreferencesRepository(private val context: Context) {
             expiresAt = expiresAt,
             userId = userId,
             avatarUrl = avatarUrl,
+            avatarKey = avatarKey,
             email = email,
             googleId = googleId,
             baseUrl = baseUrl

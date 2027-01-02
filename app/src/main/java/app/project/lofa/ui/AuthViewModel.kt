@@ -38,6 +38,10 @@ class AuthViewModel(
         }
     }
 
+    fun consumeAuthState() {
+        authRepository.consumeAuthState()
+    }
+
     companion object {
         fun factory(application: Application): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")

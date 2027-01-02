@@ -1,11 +1,15 @@
 package app.project.lofa.ui
 
 import android.app.Dialog
+import android.content.Context
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -15,6 +19,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import app.project.lofa.R
+import app.project.lofa.data.AvatarStore
 import app.project.lofa.data.LocalUserData
 import app.project.lofa.data.NicknameValidationResult
 import app.project.lofa.data.NicknameValidator
@@ -44,6 +49,7 @@ class LoginSheetHelper(
     private var profileDialog: Dialog? = null
     private var profileBinding: DialogPostLoginProfileBinding? = null
     private var selectedAvatarUri: Uri? = null
+    private var selectedAvatarKey: String = AvatarStore.DEFAULT_KEYS[0]
     private var observedLifecycle: Any? = null
 
     private val userRepository = UserRepository(prefsRepository)
@@ -64,10 +70,58 @@ class LoginSheetHelper(
             return@registerForActivityResult
         }
         selectedAvatarUri = uri
-        profileBinding?.ivCustomAvatarPreview?.setImageURI(uri)
-        profileBinding?.ivCustomAvatarPreview?.isVisible = true
-        profileBinding?.tvCustomAvatarPlus?.isVisible = false
-        profileBinding?.avatarOptCustom?.setBackgroundResource(R.drawable.bg_level_card_active)
+        selectedAvatarKey = AvatarStore.KEY_CUSTOM
+        profileBinding?.let { renderAvatarSelection(it) }
+    }
+
+    private fun renderAvatarSelection(binding: DialogPostLoginProfileBinding) {
+        val avatarViews = listOf(
+            binding.avatarOpt1,
+            binding.avatarOpt2,
+            binding.avatarOpt3,
+            binding.avatarOpt4
+        )
+        avatarViews.forEachIndexed { index, view ->
+            view.setBackgroundResource(
+                if (selectedAvatarKey == AvatarStore.DEFAULT_KEYS[index]) {
+                    R.drawable.bg_level_card_active
+                } else {
+                    R.drawable.bg_avatar_circle
+                }
+            )
+        }
+
+        val pendingUri = selectedAvatarUri
+        val customFile = AvatarStore.customFile(fragment.requireContext())
+        when {
+            pendingUri != null -> {
+                binding.ivCustomAvatarPreview.setImageURI(pendingUri)
+                binding.ivCustomAvatarPreview.isVisible = true
+                binding.tvCustomAvatarPlus.isVisible = false
+            }
+            customFile.exists() -> {
+                val bmp = BitmapFactory.decodeFile(customFile.absolutePath)
+                if (bmp != null) {
+                    binding.ivCustomAvatarPreview.setImageBitmap(bmp)
+                    binding.ivCustomAvatarPreview.isVisible = true
+                    binding.tvCustomAvatarPlus.isVisible = false
+                } else {
+                    binding.ivCustomAvatarPreview.isVisible = false
+                    binding.tvCustomAvatarPlus.isVisible = true
+                }
+            }
+            else -> {
+                binding.ivCustomAvatarPreview.isVisible = false
+                binding.tvCustomAvatarPlus.isVisible = true
+            }
+        }
+        binding.avatarOptCustom.setBackgroundResource(
+            if (selectedAvatarKey == AvatarStore.KEY_CUSTOM) {
+                R.drawable.bg_level_card_active
+            } else {
+                R.drawable.bg_avatar_circle
+            }
+        )
     }
 
     fun showLoginSheet() {
@@ -174,12 +228,13 @@ class LoginSheetHelper(
                         showAccountLinkingDialog(state)
                     }
                     is AuthState.Success -> {
+                        authViewModel.consumeAuthState()
                         loginDialog?.dismiss()
                         linkingDialog?.dismiss()
                         runCatching { prefsRepository.loadOrInitialize() }.onSuccess { updated ->
                             onAuthCompleted(updated)
                             if (state.isNewUser) {
-                                showPostLoginProfileDialog("")
+                                showPostLoginProfileDialog("", updated.avatarKey, mandatory = true)
                             }
                         }
                     }
@@ -188,19 +243,30 @@ class LoginSheetHelper(
                         loginBinding?.btnSheetSignIn?.text = "Sign in with Google"
                         loginBinding?.tvSheetError?.isVisible = true
                         loginBinding?.tvSheetError?.text = state.message
+                        authViewModel.consumeAuthState()
                     }
                 }
             }
         }
     }
 
-    private fun showPostLoginProfileDialog(initialNickname: String) {
+    private fun showPostLoginProfileDialog(
+        initialNickname: String,
+        currentAvatarKey: String = "",
+        mandatory: Boolean = true
+    ) {
         if (profileDialog?.isShowing == true) return
 
         val context = fragment.requireContext()
         val binding = DialogPostLoginProfileBinding.inflate(LayoutInflater.from(context))
         profileBinding = binding
         selectedAvatarUri = null
+        selectedAvatarKey = if (currentAvatarKey == AvatarStore.KEY_CUSTOM && AvatarStore.hasCustom(context)) {
+            AvatarStore.KEY_CUSTOM
+        } else {
+            currentAvatarKey.takeIf { it in AvatarStore.DEFAULT_KEYS } ?: AvatarStore.DEFAULT_KEYS[0]
+        }
+        renderAvatarSelection(binding)
 
         binding.etPostLoginNickname.setText(initialNickname)
         binding.etPostLoginNickname.setSelection(initialNickname.length.coerceAtMost(16))
@@ -255,14 +321,18 @@ class LoginSheetHelper(
         avatarViews.forEachIndexed { index, view ->
             view.setOnClickListener {
                 selectedAvatarUri = null
-                binding.ivCustomAvatarPreview.isVisible = false
-                binding.tvCustomAvatarPlus.isVisible = true
-                binding.avatarOptCustom.setBackgroundResource(R.drawable.bg_avatar_circle)
-                avatarViews.forEachIndexed { i, v ->
-                    v.setBackgroundResource(
-                        if (i == index) R.drawable.bg_level_card_active else R.drawable.bg_avatar_circle
-                    )
-                }
+                selectedAvatarKey = AvatarStore.DEFAULT_KEYS[index]
+                renderAvatarSelection(binding)
+            }
+        }
+
+        binding.etPostLoginNickname.setOnEditorActionListener { v, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                imm.hideSoftInputFromWindow(v.windowToken, 0)
+                true
+            } else {
+                false
             }
         }
 
@@ -273,7 +343,7 @@ class LoginSheetHelper(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
-            setCancelable(true)
+            setCancelable(!mandatory)
             setOnDismissListener {
                 profileDialog = null
                 profileBinding = null
@@ -282,7 +352,10 @@ class LoginSheetHelper(
         }
 
         binding.btnPostLoginSave.enablePrimaryPressShift()
-        binding.btnClosePostLogin.setOnClickListener { dialog.dismiss() }
+        binding.btnClosePostLogin.isVisible = !mandatory
+        binding.btnClosePostLogin.setOnClickListener {
+            if (!mandatory) dialog.dismiss()
+        }
         binding.avatarOptCustom.setOnClickListener {
             avatarPicker.launch("image/*")
         }
@@ -293,21 +366,26 @@ class LoginSheetHelper(
 
             binding.btnPostLoginSave.isEnabled = false
             binding.btnPostLoginSave.text = "Saving..."
-            fragment.viewLifecycleOwner.lifecycleScope.launch {
+            fragment.lifecycleScope.launch {
                 userRepository.updateProfile(
                     nickname = validation.normalized,
                     avatarUri = selectedAvatarUri,
-                    context = context.applicationContext
+                    context = context.applicationContext,
+                    avatarKey = selectedAvatarKey
                 ).onSuccess { updated ->
+                    if (fragment.isAdded) {
+                        onAuthCompleted(updated)
+                    }
                     dialog.dismiss()
-                    onAuthCompleted(updated)
                 }.onFailure { err ->
-                    binding.btnPostLoginSave.isEnabled = true
-                    binding.btnPostLoginSave.text = "Save"
-                    binding.tvPostLoginNicknameHelper.text = err.localizedMessage ?: "Gagal menyimpan profil"
-                    binding.tvPostLoginNicknameHelper.setTextColor(
-                        ContextCompat.getColor(context, R.color.ok_danger)
-                    )
+                    if (fragment.isAdded) {
+                        binding.btnPostLoginSave.isEnabled = true
+                        binding.btnPostLoginSave.text = "Save"
+                        binding.tvPostLoginNicknameHelper.text = err.localizedMessage ?: "Gagal menyimpan profil"
+                        binding.tvPostLoginNicknameHelper.setTextColor(
+                            ContextCompat.getColor(context, R.color.ok_danger)
+                        )
+                    }
                 }
             }
         }

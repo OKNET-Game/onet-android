@@ -130,7 +130,7 @@ class AuthRepository(
                     previous.isGuest &&
                         (previous.cumulativeScore > 0 || previous.unlockedLevel > 1)
 
-                val userForSession = if (body.isNewUser) body.user.copy(nickname = "") else body.user
+                val userForSession = body.user
                 prefsRepository.saveAuthSession(body.session, userForSession)
 
                 if (hasGuestLocalData) {
@@ -179,6 +179,13 @@ class AuthRepository(
         }
         progressRepository.syncOnLogin()
         _authState.value = AuthState.Success(user = user, isNewUser = isNewUser)
+    }
+
+    fun consumeAuthState() {
+        val current = _authState.value
+        if (current is AuthState.Success || current is AuthState.Error) {
+            _authState.value = AuthState.Idle
+        }
     }
 
     /**

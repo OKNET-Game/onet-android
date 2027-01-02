@@ -26,6 +26,7 @@ data class LocalUserData(
     val expiresAt: Long = 0L,
     val userId: String = "",
     val avatarUrl: String = "",
+    val avatarKey: String = "",
     val email: String = "",
     val googleId: String = "",
     val baseUrl: String = DEFAULT_BASE_URL

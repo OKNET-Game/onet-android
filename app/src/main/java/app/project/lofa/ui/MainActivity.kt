@@ -13,6 +13,8 @@ import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import app.project.lofa.R
@@ -33,6 +35,8 @@ class MainActivity : AppCompatActivity(), AppNavigator {
     override var currentTheme: ActiveTheme? = null
         private set
 
+    private var userDataSyncJob: Job? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -46,6 +50,21 @@ class MainActivity : AppCompatActivity(), AppNavigator {
             supportFragmentManager.commit {
                 replace(R.id.fragment_container, SplashFragment())
             }
+        } else {
+            startObservingUserData()
+        }
+    }
+
+    private fun startObservingUserData() {
+        if (userDataSyncJob != null) return
+        userDataSyncJob = lifecycleScope.launch {
+            UserPreferencesRepository(applicationContext).userDataFlow
+                .distinctUntilChanged()
+                .collect { latest ->
+                    if (currentUserData != latest) {
+                        onUserDataUpdated(latest)
+                    }
+                }
         }
     }
 
@@ -91,6 +110,7 @@ class MainActivity : AppCompatActivity(), AppNavigator {
     override fun onSplashReady(userData: LocalUserData, activeTheme: ActiveTheme) {
         currentUserData = userData
         currentTheme = activeTheme
+        startObservingUserData()
         supportFragmentManager.commit(allowStateLoss = true) {
             setReorderingAllowed(true)
             replace(R.id.fragment_container, HomeFragment())

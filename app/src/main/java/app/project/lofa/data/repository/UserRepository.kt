@@ -2,12 +2,14 @@ package app.project.lofa.data.repository
 
 import android.content.Context
 import android.net.Uri
+import app.project.lofa.data.AvatarStore
 import app.project.lofa.data.LocalUserData
 import app.project.lofa.data.UserPreferencesRepository
 import app.project.lofa.data.network.NetworkModule
 import app.project.lofa.data.network.UpdateProfileRequest
 import app.project.lofa.data.network.UserApiService
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -41,22 +43,30 @@ class UserRepository(
     suspend fun updateProfile(
         nickname: String,
         avatarUri: Uri?,
-        context: Context
+        context: Context,
+        avatarKey: String? = null
     ): Result<LocalUserData> = runCatching {
         val current = prefsRepository.loadOrInitialize()
         if (current.isGuest || current.accessToken.isBlank()) {
-            return@runCatching prefsRepository.setNickname(nickname)
+            prefsRepository.setNickname(nickname)
+            if (avatarUri != null) {
+                AvatarStore.saveCustom(context, avatarUri)
+                prefsRepository.setAvatarKey(AvatarStore.KEY_CUSTOM)
+            } else if (avatarKey != null) {
+                prefsRepository.setAvatarKey(avatarKey)
+            }
+            return@runCatching prefsRepository.loadOrInitialize()
         }
 
         val api = createApiService(current.baseUrl)
         var finalNickname = current.nickname
         var finalAvatarUrl: String? = current.avatarUrl.ifBlank { null }
 
-        if (nickname != current.nickname) {
+        if (nickname.isNotBlank()) {
             val nickRes = api.updateMe(UpdateProfileRequest(nickname = nickname))
             if (nickRes.isSuccessful && nickRes.body() != null) {
                 val user = nickRes.body()!!.user
-                finalNickname = user.nickname
+                finalNickname = user.nickname.ifBlank { nickname }
                 finalAvatarUrl = user.avatarUrl ?: finalAvatarUrl
             } else {
                 val errBody = nickRes.errorBody()?.string().orEmpty()
@@ -87,6 +97,7 @@ class UserRepository(
                 val user = avatarRes.body()!!.user
                 finalNickname = user.nickname
                 finalAvatarUrl = user.avatarUrl ?: finalAvatarUrl
+                AvatarStore.saveCustom(context, avatarUri)
             } else {
                 val errBody = avatarRes.errorBody()?.string().orEmpty()
                 val errMsg = runCatching {
@@ -96,7 +107,14 @@ class UserRepository(
             }
         }
 
-        prefsRepository.updateUserProfile(finalNickname, finalAvatarUrl)
+        withContext(NonCancellable) {
+            prefsRepository.updateUserProfile(finalNickname, finalAvatarUrl)
+            when {
+                avatarUri != null -> prefsRepository.setAvatarKey(AvatarStore.KEY_CUSTOM)
+                avatarKey != null -> prefsRepository.setAvatarKey(avatarKey)
+                else -> prefsRepository.loadOrInitialize()
+            }
+        }
     }
 
     suspend fun deleteAccount(): Result<Unit> = runCatching {

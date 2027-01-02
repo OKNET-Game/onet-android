@@ -9,6 +9,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import app.project.lofa.R
 import app.project.lofa.data.LocalLeaderboardBuilder
@@ -84,13 +85,15 @@ class LeaderboardFragment : Fragment() {
         selectTab(global = false, animate = false)
         bindUserState(lastUserData)
 
-        // Pastikan skor terbaru langsung dimuat dari DataStore
+        // Pastikan skor dan nickname terbaru selalu sinkron dengan DataStore
         viewLifecycleOwner.lifecycleScope.launch {
-            runCatching { repository.loadOrInitialize() }.onSuccess { latest ->
+            repository.userDataFlow.distinctUntilChanged().collect { latest ->
                 if (_binding != null) {
+                    if (lastUserData?.nickname != latest.nickname) {
+                        cachedGlobalResponse = null
+                    }
                     lastUserData = latest
                     bindUserState(latest)
-                    (activity as? AppNavigator)?.onUserDataUpdated(latest)
                 }
             }
         }

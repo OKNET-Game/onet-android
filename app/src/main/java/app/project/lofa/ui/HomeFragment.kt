@@ -6,14 +6,18 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.LinearInterpolator
+import android.widget.ImageView
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import app.project.lofa.R
+import app.project.lofa.data.AvatarStore
+import app.project.lofa.data.LocalUserData
 import app.project.lofa.data.UserPreferencesRepository
 import app.project.lofa.databinding.FragmentHomeBinding
 import app.project.lofa.engine.LevelCatalog
@@ -30,6 +34,7 @@ class HomeFragment : Fragment() {
 
     private var previewJob: Job? = null
     private var previewAnimator: ValueAnimator? = null
+    private lateinit var prefsRepository: UserPreferencesRepository
     private val authViewModel: AuthViewModel by viewModels {
         AuthViewModel.factory(requireActivity().application)
     }
@@ -37,11 +42,11 @@ class HomeFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val prefsRepo = UserPreferencesRepository(requireContext().applicationContext)
+        prefsRepository = UserPreferencesRepository(requireContext().applicationContext)
         loginSheetHelper = LoginSheetHelper(
             fragment = this,
             authViewModel = authViewModel,
-            prefsRepository = prefsRepo,
+            prefsRepository = prefsRepository,
             onAuthCompleted = { updated ->
                 (activity as? AppNavigator)?.onUserDataUpdated(updated)
                 refreshUserData()
@@ -63,6 +68,14 @@ class HomeFragment : Fragment() {
         binding.btnPlay.enablePrimaryPressShift()
         bindUserState()
         setupNavigation()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            prefsRepository.userDataFlow.distinctUntilChanged().collect { latest ->
+                if (_binding != null) {
+                    bindUserState(latest)
+                }
+            }
+        }
     }
 
     override fun onResume() {
@@ -84,9 +97,9 @@ class HomeFragment : Fragment() {
         }
     }
 
-    private fun bindUserState() {
+    private fun bindUserState(userOverride: LocalUserData? = null) {
         val navigator = activity as? AppNavigator
-        val user = navigator?.currentUserData
+        val user = userOverride ?: navigator?.currentUserData
         val theme = navigator?.currentTheme
 
         val nickname = user?.nickname ?: getString(R.string.default_guest_nickname)
@@ -105,6 +118,11 @@ class HomeFragment : Fragment() {
         binding.tvActiveTheme.text = themeName
         binding.tvCurrentLevel.text = getString(R.string.label_level_value, unlockedLevel)
         binding.btnPlay.text = getString(R.string.btn_play_with_level, unlockedLevel)
+
+        if (!AvatarStore.bind(binding.ivProfileAvatar, user?.avatarKey)) {
+            binding.ivProfileAvatar.scaleType = ImageView.ScaleType.FIT_CENTER
+            binding.ivProfileAvatar.setImageResource(R.drawable.ic_person)
+        }
 
         binding.homeDemoBoard.setTileResIds(theme?.tileDrawables.orEmpty())
     }

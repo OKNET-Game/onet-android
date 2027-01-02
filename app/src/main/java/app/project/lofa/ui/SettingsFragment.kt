@@ -3,11 +3,13 @@ package app.project.lofa.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,6 +21,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import app.project.lofa.R
+import app.project.lofa.data.AvatarStore
 import app.project.lofa.data.LocalUserData
 import app.project.lofa.data.NicknameValidationResult
 import app.project.lofa.data.NicknameValidator
@@ -53,6 +56,7 @@ class SettingsFragment : Fragment() {
     private var currentMusicOn = true
     private var currentVibrationOn = true
     private var isSwitchingAccount = false
+    private var isPostLoginMandatory = false
     private var selectedCustomAvatarUri: String? = null
     private var pendingLinkingState: AuthState.AccountLinkingRequired? = null
 
@@ -69,10 +73,8 @@ class SettingsFragment : Fragment() {
         }
 
         selectedCustomAvatarUri = uri.toString()
-        binding.ivCustomAvatarPreview.setImageURI(uri)
-        binding.ivCustomAvatarPreview.isVisible = true
-        binding.tvCustomAvatarPlus.isVisible = false
-        binding.avatarOptCustom.setBackgroundResource(R.drawable.bg_level_card_active)
+        selectedAvatarKey = AvatarStore.KEY_CUSTOM
+        renderAvatarSelection()
         showOknetToast("Custom avatar selected (${sizeBytes / 1024} KB)")
     }
 
@@ -80,6 +82,12 @@ class SettingsFragment : Fragment() {
         override fun handleOnBackPressed() {
             val b = _binding
             when {
+                b?.overlayPostLogin?.isVisible == true -> {
+                    if (!isPostLoginMandatory) {
+                        hideKeyboard(b.etPostLoginNickname)
+                        b.overlayPostLogin.isVisible = false
+                    }
+                }
                 b?.overlayEditNickname?.isVisible == true -> hideEditNicknameModal()
                 b?.overlayConfirmSignOut?.isVisible == true -> b.overlayConfirmSignOut.isVisible = false
                 b?.overlayDeleteAccountStep1?.isVisible == true -> b.overlayDeleteAccountStep1.isVisible = false
@@ -155,6 +163,7 @@ class SettingsFragment : Fragment() {
                         showAccountLinkingModal(state)
                     }
                     is AuthState.Success -> {
+                        authViewModel.consumeAuthState()
                         binding.btnSignIn.isEnabled = true
                         binding.btnLogout.isEnabled = true
                         binding.btnSwitchAccount.isEnabled = true
@@ -166,7 +175,7 @@ class SettingsFragment : Fragment() {
                                 showOknetToast("Successfully switched Google account!")
                             } else if (state.isNewUser) {
                                 showOknetToast(state.message)
-                                showPostLoginModal("")
+                                showPostLoginModal("", mandatory = true)
                             } else {
                                 showOknetToast("Welcome back, ${state.user.nickname}!")
                             }
@@ -178,6 +187,7 @@ class SettingsFragment : Fragment() {
                         binding.btnSwitchAccount.isEnabled = true
                         isSwitchingAccount = false
                         showOknetToast(state.message)
+                        authViewModel.consumeAuthState()
                     }
                 }
             }
@@ -227,6 +237,9 @@ class SettingsFragment : Fragment() {
         val isGuest = user?.isGuest ?: true
 
         binding.tvProfileNickname.text = nickname
+        val avatarShown = AvatarStore.bind(binding.ivProfileAvatar, user?.avatarKey)
+        binding.ivProfileAvatar.isVisible = avatarShown
+        binding.tvAvatarText.isVisible = !avatarShown
         binding.tvCumulativeScore.text = NumberFormat.getIntegerInstance(Locale.US).format(score)
         binding.tvUnlockedLevel.text = getString(
             R.string.s12_highest_level_value,
@@ -458,11 +471,73 @@ class SettingsFragment : Fragment() {
 
     // ---- Post-Login Modal (Nickname [Wajib] & Avatar [Opsional]) -------------------------
 
-    private var selectedAvatarIndex = 0
+    private var selectedAvatarKey: String = AvatarStore.DEFAULT_KEYS[0]
+
+    private fun renderAvatarSelection() {
+        val b = _binding ?: return
+        val avatarViews = listOf(
+            b.avatarOpt1,
+            b.avatarOpt2,
+            b.avatarOpt3,
+            b.avatarOpt4
+        )
+        avatarViews.forEachIndexed { index, view ->
+            view.setBackgroundResource(
+                if (selectedAvatarKey == AvatarStore.DEFAULT_KEYS[index]) {
+                    R.drawable.bg_level_card_active
+                } else {
+                    R.drawable.bg_avatar_circle
+                }
+            )
+        }
+
+        val pendingUri = selectedCustomAvatarUri?.let(Uri::parse)
+        val customFile = AvatarStore.customFile(requireContext())
+        when {
+            pendingUri != null -> {
+                b.ivCustomAvatarPreview.setImageURI(pendingUri)
+                b.ivCustomAvatarPreview.isVisible = true
+                b.tvCustomAvatarPlus.isVisible = false
+            }
+            customFile.exists() -> {
+                val bmp = BitmapFactory.decodeFile(customFile.absolutePath)
+                if (bmp != null) {
+                    b.ivCustomAvatarPreview.setImageBitmap(bmp)
+                    b.ivCustomAvatarPreview.isVisible = true
+                    b.tvCustomAvatarPlus.isVisible = false
+                } else {
+                    b.ivCustomAvatarPreview.isVisible = false
+                    b.tvCustomAvatarPlus.isVisible = true
+                }
+            }
+            else -> {
+                b.ivCustomAvatarPreview.isVisible = false
+                b.tvCustomAvatarPlus.isVisible = true
+            }
+        }
+        b.avatarOptCustom.setBackgroundResource(
+            if (selectedAvatarKey == AvatarStore.KEY_CUSTOM) {
+                R.drawable.bg_level_card_active
+            } else {
+                R.drawable.bg_avatar_circle
+            }
+        )
+    }
 
     private fun setupPostLoginModalListeners() {
         binding.btnClosePostLogin.setOnClickListener {
-            binding.overlayPostLogin.isVisible = false
+            if (!isPostLoginMandatory) {
+                hideKeyboard(binding.etPostLoginNickname)
+                binding.overlayPostLogin.isVisible = false
+            }
+        }
+        binding.etPostLoginNickname.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                hideKeyboard(binding.etPostLoginNickname)
+                true
+            } else {
+                false
+            }
         }
         binding.avatarOptCustom.setOnClickListener {
             imagePickerLauncher.launch("image/*")
@@ -476,12 +551,9 @@ class SettingsFragment : Fragment() {
         )
         avatarViews.forEachIndexed { index, view ->
             view.setOnClickListener {
-                selectedAvatarIndex = index
-                avatarViews.forEachIndexed { i, v ->
-                    v.setBackgroundResource(
-                        if (i == index) R.drawable.bg_level_card_active else R.drawable.bg_avatar_circle
-                    )
-                }
+                selectedAvatarKey = AvatarStore.DEFAULT_KEYS[index]
+                selectedCustomAvatarUri = null
+                renderAvatarSelection()
             }
         }
 
@@ -494,7 +566,22 @@ class SettingsFragment : Fragment() {
         }
     }
 
-    private fun showPostLoginModal(initialNickname: String, title: String = "Complete Your Profile") {
+    private fun showPostLoginModal(
+        initialNickname: String,
+        title: String = "Complete Your Profile",
+        mandatory: Boolean = false
+    ) {
+        isPostLoginMandatory = mandatory
+        binding.btnClosePostLogin.isVisible = !mandatory
+        val currentKey = (activity as? AppNavigator)?.currentUserData?.avatarKey.orEmpty()
+        selectedCustomAvatarUri = null
+        selectedAvatarKey = if (currentKey == AvatarStore.KEY_CUSTOM && AvatarStore.hasCustom(requireContext())) {
+            AvatarStore.KEY_CUSTOM
+        } else {
+            currentKey.takeIf { it in AvatarStore.DEFAULT_KEYS } ?: AvatarStore.DEFAULT_KEYS[0]
+        }
+        renderAvatarSelection()
+
         binding.tvPostLoginTitle.text = title
         binding.etPostLoginNickname.setText(initialNickname)
         binding.etPostLoginNickname.setSelection(initialNickname.length.coerceAtMost(16))
@@ -552,9 +639,11 @@ class SettingsFragment : Fragment() {
             userRepository.updateProfile(
                 nickname = validation.normalized,
                 avatarUri = avatarUri,
-                context = requireContext().applicationContext
+                context = requireContext().applicationContext,
+                avatarKey = selectedAvatarKey
             ).onSuccess { updated ->
                 selectedCustomAvatarUri = null
+                isPostLoginMandatory = false
                 (activity as? AppNavigator)?.onUserDataUpdated(updated)
                 if (_binding != null) {
                     bindUserState(updated)
@@ -645,7 +734,11 @@ class SettingsFragment : Fragment() {
         binding.btnNicknameSave.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
             runCatching {
-                repository.setNickname(validation.normalized)
+                userRepository.updateProfile(
+                    nickname = validation.normalized,
+                    avatarUri = null,
+                    context = requireContext().applicationContext
+                ).getOrThrow()
             }.onSuccess { updated ->
                 (activity as? AppNavigator)?.onUserDataUpdated(updated)
                 if (_binding != null) {
