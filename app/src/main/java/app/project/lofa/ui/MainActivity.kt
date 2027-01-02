@@ -14,12 +14,14 @@ import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import app.project.lofa.R
 import app.project.lofa.data.LocalUserData
 import app.project.lofa.data.UserPreferencesRepository
 import app.project.lofa.data.repository.ProgressRepository
 import app.project.lofa.databinding.ActivityMainBinding
 import app.project.lofa.theme.ActiveTheme
+import app.project.lofa.theme.ThemeManager
 
 class MainActivity : AppCompatActivity(), AppNavigator {
 
@@ -157,27 +159,25 @@ class MainActivity : AppCompatActivity(), AppNavigator {
         super.onResume()
         if (currentUserData != null) {
             lifecycleScope.launch {
-<<<<<<< HEAD:app/src/main/java/app/project/lofa/ui/MainActivity.kt
                 val prefsRepo = UserPreferencesRepository(applicationContext)
-                runCatching { prefsRepo.loadOrInitialize() }
-                    .onSuccess { updated ->
-                        onUserDataUpdated(updated)
-                        if (!updated.isGuest && updated.pendingSyncLevels.isNotEmpty()) {
-                            ProgressRepository(prefsRepo).syncPendingIfNeeded()?.let { synced ->
-                                onUserDataUpdated(synced)
-                            }
-                        }
-=======
                 runCatching {
-                    val updated = UserPreferencesRepository(applicationContext).loadOrInitialize()
+                    val updated = prefsRepo.loadOrInitialize()
                     val theme = withContext(Dispatchers.IO) {
                         ThemeManager.loadActiveTheme(
-                            applicationContext, updated.activeThemeId, updated.activeThemeName
+                            applicationContext,
+                            updated.activeThemeId,
+                            updated.activeThemeName
                         )
->>>>>>> 5c473f60e3974ee2602069e367b823bf438576bc:app/src/main/java/lat/pam/oknet/ui/MainActivity.kt
                     }
                     updated to theme
-                }.onSuccess { (updated, theme) -> onUserDataUpdated(updated, theme) }
+                }.onSuccess { (updated, theme) ->
+                    onUserDataUpdated(updated, theme)
+                    if (!updated.isGuest && updated.pendingSyncLevels.isNotEmpty()) {
+                        ProgressRepository(prefsRepo).syncPendingIfNeeded()?.let { synced ->
+                            onUserDataUpdated(synced, theme)
+                        }
+                    }
+                }
             }
         }
     }
